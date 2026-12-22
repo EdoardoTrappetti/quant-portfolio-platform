@@ -104,7 +104,7 @@ def render_result(result,request):
         st.subheader('Come si distribuisce il tuo investimento')
         frame=pd.DataFrame([{'Area':human_label(r.get('exposure'),r['label']),'Quota':r['weight'],'Importo':r['amount_eur']} for r in rows])
         if not frame.empty:
-            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240,columns=1)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=330,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240,columns=1)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=280+25*frame['Area'].nunique(),background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
             st.altair_chart(chart,width='stretch')
         st.write('Più ETF non significano sempre più diversificazione.')
     with right:
