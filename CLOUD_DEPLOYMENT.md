@@ -50,3 +50,19 @@ Dalla cartella locale `quant-portfolio-platform`:
 La destinazione deve essere nuova ed esterna al repository. L’esportazione non pubblica nulla automaticamente. Per aggiornare il sito occorre pubblicare intenzionalmente la nuova copia nel repository privato di distribuzione.
 
 Fonti: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app e https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app.
+
+## Aggiornamento dal sito e controlli mobile
+
+La chiave FRED va salvata solo nelle impostazioni riservate di Streamlit. Se la chiave manca o l’ambiente del provider non è pronto, il sito spiega il motivo vicino al pulsante e non avvia il lavoro. Prima di modificare il controllo di disponibilità viene verificato il collegamento FRED: un problema di connessione o autorizzazione lascia intatti i dati già validati.
+
+“Aggiorna i dati” avvia un unico lavoro sul server, con avanzamento visibile anche cambiando pagina: elenco del broker, KID, composizioni, prezzi e dati macroeconomici, verifica finale. La proposta resta bloccata durante l’aggiornamento e si riattiva soltanto dopo i controlli. Se un emittente o un provider restituisce dati non idonei, l’aggiornamento può richiedere intervento: non vengono inventati costi o date.
+
+Dopo modifiche alla configurazione di avvio, riavviare l’app dalle impostazioni di Community Cloud e attendere la preparazione dell’ambiente. Il semplice aggiornamento della scheda non riavvia necessariamente le risorse del server.
+
+La verifica del layout comprende larghezze di 360 e 390 pixel, navigazione e download del riepilogo e dello storico. La legenda dell’allocazione usa una sola colonna per mantenere visibili tutte le voci su schermi stretti. Si tratta di una verifica in browser con dimensioni mobili; non sostituisce una prova fisica su iPhone e Android.
+
+Per ripetere i test locali dell’aggiornamento:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -p test_frontend_update.py
+```
