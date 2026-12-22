@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "broker": "Trade Republic",
+  "country": "IT",
+  "observed_on": "2026-12-10",
+  "max_age_days": 30,
+  "fractional_orders": {
+    "minimum_notional_eur": "1",
+    "order_kinds": ["market"],
+    "conditional_venue": "LS Exchange",
+    "quantity_step": null,
+    "per_ISIN_eligibility_required": true,
+    "source": "https://support.traderepublic.com/it-it/1420-Wie-kann-ich-mit-Fractional-Shares-handeln"
+  },
+  "savings_plans": {
+    "minimum_notional_eur": "1",
+    "execution_fee_eur_if_eligible": "0",
+    "sales_are_not_free": true,
+    "per_ISIN_eligibility_required": true,
+    "source": "https://support.traderepublic.com/it-it/760-Stock-savings-plans-explained"
+  },
+  "routing": {
+    "modes_reported_for_stocks_and_etfs": ["Best Price", "Direct Price"],
+    "requires_current_account_order_preview": true,
+    "source": "https://support.traderepublic.com/it-it/39"
+  },
+  "not_inferred": ["live_bid_ask", "ISIN_availability", "quantity_increment", "ETC_tariff_scope", "additional_third_party_costs", "FX_cost", "taxes"],
+  "policy": "Public conditional rules do not establish eligibility or execution terms for an individual account. Contradictions or changed routing require order-preview verification."
+}

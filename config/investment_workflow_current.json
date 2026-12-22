@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog": "config/investment_catalog_frontend.json",
+  "profiles": "config/risk_profiles.json",
+  "cache": "data/raw/frontend_ready_prices",
+  "cache_start": "2010-01-01",
+  "cache_end": "2026-12-10",
+  "vintages": "data/processed/operational_runs/20261210T073710604649_739c5c5d/macro/macro_candidates_vintages.csv",
+  "feature_manifest": "data/processed/expanded_macro/macro_feature_manifest.json",
+  "holdings_directory": "data/holdings",
+  "holdings_max_age_days": 45,
+  "scenario_fee": 1,
+  "scenario_spread_bps": 10,
+  "window": "rolling",
+  "dynamics": "markov",
+  "broker_terms": "config/broker_terms_frontend.json"
+}

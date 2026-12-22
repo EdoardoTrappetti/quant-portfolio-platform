@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog": "config/investment_catalog.json",
+  "profiles": "config/risk_profiles.json",
+  "frozen_market": "data/processed/catalog_extension/market_provenance.json",
+  "frozen_macro": "data/processed/expanded_macro/macro_selected_vintages.csv",
+  "feature_manifest": "data/processed/expanded_macro/macro_feature_manifest.json",
+  "start": "2023-11-01",
+  "end": "2026-10-01",
+  "capital": 10000,
+  "scenario_fee": 1,
+  "scenario_spread_bps": 10,
+  "stages": [
+    "market_audit",
+    "data_review",
+    "broker_terms",
+    "kid_sync",
+    "backtest",
+    "validation"
+  ],
+  "source_policy": "Frozen research inputs are never overwritten by a live refresh",
+  "scheduling": "Manual/cron/launchd invocation of this idempotent runner; no daemon is installed automatically",
+  "forward_protocol": "data/processed/catalog_extension/forward_protocol_v3.json"
+}

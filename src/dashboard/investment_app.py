@@ -1,0 +1,370 @@
+"""Accessible local frontend over the verified planning service."""
+import base64
+import html
+import hashlib
+import json
+from datetime import date
+from pathlib import Path
+import altair as alt
+import pandas as pd
+import streamlit as st
+from ..api.service import InvestmentService,ServiceError
+from ..api.transaction_history import export_csv
+from ..operations.frontend_update import status as update_status,start as start_update,PHASES,ACTIVE
+from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,compass
+from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
+ROOT=Path(__file__).resolve().parents[2]
+
+
+def service():return InvestmentService()
+
+@st.cache_data(ttl=60,show_spinner=False)
+def catalog():return service().public_catalog()
+
+
+def palette():return THEMES[DEFAULT_THEME]['palette']
+
+
+def setup():
+    st.set_page_config(page_title='Io Investo · Trova la tua direzione',page_icon='🧭',layout='wide',initial_sidebar_state='collapsed')
+    st.markdown('<style>'+(ROOT/'src/dashboard/style.css').read_text()+theme_variables(DEFAULT_THEME)+'</style>',unsafe_allow_html=True)
+    st.markdown('<div class="brand"><span class="brand-mark" aria-hidden="true">✧</span><span>io investo<span class="brand-subtitle">Trova la tua direzione.</span></span></div>',unsafe_allow_html=True)
+
+
+def link(page,label,icon):
+    pages=st.session_state.get('_navigation_pages',{})
+    if page.__name__ in pages:st.page_link(pages[page.__name__],label=label,icon=icon)
+
+
+def footer():
+    st.markdown('<div class="footer">Io Investo aiuta a capire e confrontare. Non è un broker e non effettua acquisti.<br>Il valore degli investimenti può scendere. Le simulazioni e le stime non garantiscono risultati futuri.</div>',unsafe_allow_html=True)
+
+
+def load_catalog():
+    st.session_state.pop('data_block_reason',None)
+    if update_status().get('status') in ACTIVE:
+        st.session_state['data_block_reason']='Aggiornamento dei dati in corso. La proposta sarà disponibile al termine dei controlli.'
+        return None
+    try:return catalog()
+    except (ServiceError,OSError,ValueError) as exc:
+        code=getattr(exc,'code','DATA_UNAVAILABLE')
+        messages={'DATA_REFRESH_REQUIRED':'La verifica dei dati è scaduta o non è stata completata. Aggiorna i dati per creare una proposta.',
+                  'DATA_CHANGED':'Sono cambiate alcune fonti: occorre aggiornare e verificare di nuovo i dati.',
+                  'RESTART_REQUIRED':'La configurazione è cambiata. Ricontrolla i dati per caricare la versione aggiornata.',
+                  'DATA_UPDATE_RUNNING':'Aggiornamento dei dati in corso. Attendi il termine dei controlli.'}
+        st.session_state['data_block_reason']=messages.get(code,'I dati non sono disponibili o richiedono una verifica. Aggiornali prima di creare una proposta.')
+        return None
+
+
+@st.fragment(run_every=2)
+def data_controls():
+    state=update_status();mark=(state.get('id'),state.get('status'),state.get('phase'))
+    previous=st.session_state.get('_update_seen')
+    st.session_state['_update_seen']=mark
+    if previous is not None and mark!=previous:
+        catalog.clear();st.rerun(scope='app')
+    active=state.get('status') in ACTIVE
+    if active:
+        st.info(PHASES.get(state.get('phase'),'Aggiornamento dei dati in corso')+'… Puoi cambiare pagina: il lavoro continua.')
+        st.write('Può richiedere diversi minuti. Non chiudere il processo che mantiene attivo il sito.')
+    elif state.get('status')=='succeeded':
+        if st.session_state.get('data_block_reason'):st.write('L’ultimo aggiornamento è terminato, ma è necessaria una nuova verifica dei dati.')
+        else:st.success(state['message'])
+    elif state.get('status')=='failed':st.warning(state.get('message','Aggiornamento interrotto. Puoi riprovare.'))
+    if state.get('problems'):
+        with st.expander('Quali dati richiedono attenzione?'):
+            labels={'KID_NON_VERIFICATO':'documento KID da verificare','KID_REFRESH_RICHIEDE_REVISIONE':'nuovo KID da controllare',
+                    'KID_DA_RICONTROLLARE':'documento KID non recente','PREZZI_O_STORICO_NON_IDONEI':'prezzi o storico non ancora idonei',
+                    'COMPOSIZIONE_NON_VERIFICATA':'composizione da verificare','COMPOSIZIONE_NON_ATTUALE':'composizione da aggiornare',
+                    'COMPOSIZIONE_PARZIALE':'composizione incompleta','COMPOSIZIONE_REFRESH_RICHIEDE_REVISIONE':'nuova composizione da controllare',
+                    'NON_PRESENTE_NELL_ELENCO_PUBBLICO_TR':'strumento non confermato nell’elenco del broker',
+                    'ELENCO_BROKER_SCADUTO':'elenco del broker da aggiornare','TARIFFA_NON_VERIFICATA':'costi del broker da verificare'}
+            for row in state['problems']:st.write(row['ticker']+': '+', '.join(labels.get(r,'dato da verificare') for r in row['reasons']))
+    if st.button('Aggiorna i dati',disabled=active,key='refresh_site_data',icon=':material/refresh:'):
+        try:
+            job=start_update();st.session_state['_update_seen']=(job.get('id'),job.get('status'),job.get('phase'))
+            catalog.clear();st.rerun(scope='app')
+        except OSError:st.error('Non è stato possibile avviare l’aggiornamento. Riprova tra poco.')
+    if st.button('Ricontrolla la disponibilità',disabled=active,key='retry_data'):
+        catalog.clear();st.rerun(scope='app')
+
+
+def render_result(result,request):
+    capital=request.get('capital') if request.get('mode')=='new' else None
+    intro=f"{euros(capital)} · " if capital is not None else 'Conto esistente · '
+    profile=result['profile']['name'].capitalize()
+    st.markdown(f'<div class="result-banner"><h2>Una proposta da capire, prima di scegliere.</h2><p>{html.escape(intro+profile+" · Calcolata il "+result["as_of"])}</p></div>',unsafe_allow_html=True)
+    if result['decision']=='HOLD':st.info('La proposta è mantenere gli investimenti attuali: il modello non trova un cambiamento che giustifichi i costi.')
+    left,right=st.columns([1,1.35],gap='large')
+    rows=[r for r in result['portfolio'] if r['weight']>1e-8]
+    with left:
+        st.subheader('Come si distribuisce il tuo investimento')
+        frame=pd.DataFrame([{'Area':human_label(r.get('exposure'),r['label']),'Quota':r['weight'],'Importo':r['amount_eur']} for r in rows])
+        if not frame.empty:
+            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=330,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+            st.altair_chart(chart,width='stretch')
+        st.write('Più ETF non significano sempre più diversificazione.')
+    with right:
+        st.subheader('Dagli importi agli strumenti')
+        for row in result_rows(result):
+            st.markdown('<div class="allocation-row"><div><div class="allocation-name">'+html.escape(row['Area'])+'</div><div class="allocation-symbol">'+html.escape(row['Strumento'])+'</div></div><div class="allocation-amount">'+html.escape(row['Importo'])+'<div class="allocation-share">'+html.escape(row['Quota'])+'</div></div></div>',unsafe_allow_html=True)
+    a,b,c=st.columns(3,gap='medium')
+    with a:st.markdown(f'<div class="soft-card"><div class="caption">Importo distribuito nella proposta</div><div class="value">{html.escape(euros(sum(r["amount_eur"] for r in rows),2))}</div><p>Dopo i costi ipotizzati per le operazioni.</p></div>',unsafe_allow_html=True)
+    with b:st.markdown(f'<div class="soft-card"><div class="caption">Costi ipotizzati per le operazioni</div><div class="value">{html.escape(euros(result["costs"]["scenario_trading_cost_eur"],2))}</div><p>Una simulazione, non un preventivo del broker.</p></div>',unsafe_allow_html=True)
+    with c:st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">Trade Republic</div><p>Verifica condizioni e prezzi nel tuo conto prima di decidere.</p></div>',unsafe_allow_html=True)
+    scenario=result['costs']['scenario']
+    st.write(f"Costi ipotizzati: {euros(scenario['fixed_fee_per_order'])} per operazione e spread {str(round(scenario['full_bid_ask_spread_bps']/100,2)).replace('.',',')}%. Verifica i costi effettivi nel conto.")
+    alerts=result.get('similarity',{}).get('alerts',[])
+    if alerts:
+        st.subheader('Un aspetto da valutare')
+        for row in alerts:
+            a=row['left'].split('|')[2];b=row['right'].split('|')[2]
+            st.warning(f"{a} e {b} condividono almeno il {percent(row['overlap_lower_bound'])} dei titoli nelle composizioni disponibili. Potrebbero aggiungere meno diversificazione di quanto sembri. La scelta resta tua.")
+    with st.expander('Cosa comprendono i costi?'):
+        st.write('Le operazioni possono avere commissioni e una differenza tra prezzo di acquisto e di vendita. I fondi hanno anche spese proprie, già incorporate nel loro valore: non le sottraiamo una seconda volta dai rendimenti.')
+        for row in rows:
+            internal=row.get('annual_internal_transaction_percent')
+            st.write(f"**{row['ticker']} · {row['name']}** · Gestione e amministrazione: {row['annual_management_administration_percent']}% all’anno."+(f" Transazioni interne stimate nel documento: {internal}%." if internal is not None else ' La stima delle transazioni interne non è disponibile.'))
+            st.markdown(f"[Documento ufficiale · {row['kid_date']}]({row['kid_source']})")
+        st.write('Le obbligazioni sono prestiti a Stati o aziende: anche il loro valore può diminuire. Per oro, argento, petrolio e rame si usano strumenti finanziari dedicati; non acquisti direttamente la materia prima. Alcuni seguono contratti a termine, perciò il loro rendimento può differire dalla variazione del prezzo della materia prima.')
+        st.write('Gli oneri fiscali e gli eventuali costi aggiuntivi mostrati dal broker non sono calcolati qui. Le rate PAC idonee hanno condizioni diverse dagli acquisti singoli; non sono simulate come acquisti immediati gratuiti.')
+    strategy_statistics(result,request)
+    st.subheader('E adesso?')
+    st.write('Prenditi il tempo per valutare la distribuzione e i costi. Se decidi di procedere, cerca gli stessi strumenti nel tuo conto e controlla l’anteprima dell’ordine. Qui non viene effettuato alcun acquisto.')
+    st.download_button('Scarica il riepilogo',summary(result),file_name='io_investo_la_tua_proposta.txt',mime='text/plain',key='save_summary')
+    link(advanced,label='Vedi lo storico delle operazioni simulate',icon=':material/query_stats:')
+
+
+def home():
+    st.markdown('''<section class="hero"><div><div class="kicker">Più comprensione. Scelte più consapevoli.</div><div class="hero-title" role="heading" aria-level="1">Investire, con<br><span>più chiarezza.</span></div><p class="hero-copy">Parti dalle tue preferenze. Esplora una proposta, capisci come si distribuisce il denaro e scopri quali costi considerare con il tuo broker.</p></div>''' + compass() + '''</section>''',unsafe_allow_html=True)
+    st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
+    data=load_catalog()
+    if data:
+        st.markdown(f'<div class="trust-row"><span class="trust-pill">{len(data["assets"])} strumenti con documenti verificati</span><span class="trust-pill">Costi visibili, ipotesi dichiarate</span><span class="trust-pill">Nessun acquisto automatico</span></div>',unsafe_allow_html=True)
+    st.subheader('Cominciamo da te')
+    saved=st.session_state.get('proposal_request',{})
+    mode=st.radio('Da dove parti?',['Inizio da zero','Ho già investimenti'],horizontal=True,index=1 if saved.get('mode')=='existing' else 0,key='journey_mode')
+    assets=data['assets'] if data else []
+    byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
+    picked=[];account=None;invalid_account=False
+    if mode=='Ho già investimenti':
+        with st.container(border=True):
+            st.write('Inserisci le quantità che possiedi, non il loro valore in euro. Non accederemo al tuo conto.')
+            held=st.multiselect('Quali strumenti possiedi?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[k for k in saved.get('account',{}).get('positions',{}) if k in byid],key='held_ids')
+            positions={}
+            for ident in held:positions[ident]=st.number_input(f"Quantità di {byid[ident]['ticker']}",min_value=0.,value=float(saved.get('account',{}).get('positions',{}).get(ident,1.)),step=.00000001,format='%.8f',key='held_q_'+byid[ident]['isin'])
+            cash=st.number_input('Denaro ancora da investire nel conto (€)',min_value=0.,value=float(saved.get('account',{}).get('cash',0.)),step=100.,key='account_cash')
+            account={'currency':'EUR','cash':cash,'positions':positions}
+            st.write('Se possiedi uno strumento fuori catalogo, occorre valutarlo separatamente: non lo omettiamo dal conto.')
+            invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
+            if invalid_account:st.info('Questa proposta non può rappresentare il conto completo. Prima va verificata anche quella parte: non generiamo pesi ignorandola.')
+    with st.expander('Vuoi scegliere tu le aree o gli strumenti?'):
+        custom=st.toggle('Scelgo le aree che mi interessano',value=bool(saved.get('asset_ids')),key='custom_areas')
+        areas=st.multiselect('Dove ti piacerebbe investire?',list(bylabel),format_func=bylabel.get,default=list(dict.fromkeys(byid[k]['exposure'] for k in saved.get('asset_ids',[]) if k in byid)),placeholder='Per esempio: Stati Uniti, Europa, oro',key='areas') if custom else []
+        choices={}
+        if custom:
+            for area in areas:
+                options=[a['asset_id'] for a in assets if a['exposure']==area]
+                preferred=next((k for k in saved.get('asset_ids',[]) if k in options),options[0])
+                choices[area]=st.selectbox(bylabel[area],options,index=options.index(preferred),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",key='choice_'+area)
+            st.write('Le aree sono preferenze, non l’obbligo di assegnare denaro a ciascuna. Alcune combinazioni non rispettano i limiti del profilo scelto.')
+        upload=st.file_uploader('Hai già un documento KID? Puoi caricarlo qui.',type=['pdf'],max_upload_size=10,key='kid_upload',help='È il documento che riassume caratteristiche, rischi e costi dello strumento.')
+        if upload and st.button('Leggi il documento',key='read_kid'):
+            try:
+                pdf=upload.getvalue();isin=find_isin(pdf);verification=service().inspect_kid({'isin':isin,'pdf_base64':base64.b64encode(pdf).decode()})
+                st.session_state['kid_result']=verification
+                st.session_state['kid_pdf_sha']=hashlib.sha256(pdf).hexdigest()
+            except (ServiceError,ValueError,OSError) as exc:st.error('Non riusciamo a verificare questo documento. Controlla che sia il KID ufficiale e leggibile dello strumento.')
+        kid=st.session_state.get('kid_result')
+        if kid and upload and st.session_state.get('kid_pdf_sha')==hashlib.sha256(upload.getvalue()).hexdigest():
+            if kid['eligible_for_planning'] and kid['asset_id'] in byid:
+                st.success(f"Documento ufficiale riconosciuto: {byid[kid['asset_id']]['name']}.")
+                if st.checkbox('Includi questo strumento tra le mie scelte',key='use_kid'):picked.append(kid['asset_id'])
+            else:st.info('Il documento è stato letto, ma richiede una verifica ufficiale prima che lo strumento possa essere usato. Non è stato aggiunto alla proposta.')
+        if st.button('Azzera la scelta da documento',key='clear_kid'):
+            st.session_state.pop('kid_result',None);st.session_state.pop('use_kid',None);st.rerun()
+    with st.form('investment_preferences',border=True):
+        l,r=st.columns([1,1],gap='large')
+        with l:
+            st.markdown('<div class="step-label"><span class="step-number">1</span>Il tuo punto di partenza</div>',unsafe_allow_html=True)
+            amount=st.number_input('Quanto vorresti investire? (€)' if mode=='Inizio da zero' else 'Quanto vuoi aggiungere? (€)',min_value=1. if mode=='Inizio da zero' else 0.,value=float(saved.get('capital',10000.)) if mode=='Inizio da zero' else float(saved.get('contribution',100.)),step=100.,key='amount_'+str(mode=='Inizio da zero'))
+            horizon=st.number_input('Per quanti anni pensi di investire?',min_value=1,max_value=50,value=int(saved.get('horizon_years',5)),step=1,key='horizon')
+            st.selectbox('Quale broker utilizzi?',['Trade Republic'],help='Consideriamo le condizioni documentate del broker. Non accediamo al tuo conto e non effettuiamo operazioni.')
+        with r:
+            st.markdown('<div class="step-label"><span class="step-number">2</span>Il tuo rapporto con il rischio</div>',unsafe_allow_html=True)
+            profile=st.radio('Se il valore del tuo investimento cambia…',list(PROFILES),index=list(PROFILES).index(saved.get('profile','bilanciato')),format_func=lambda x:PROFILES[x][0],key='risk_profile',help='È una preferenza iniziale per confrontare le proposte, non una valutazione completa della tua situazione finanziaria.')
+        with st.expander('Personalizza i limiti della proposta'):
+            unlock=st.checkbox('Consenti di superare il 65% in un singolo ETF',key='unlock_cap',value=bool(saved.get('remove_etf_cap',False)),help='Restano i limiti del profilo e quelli per strumenti tematici e materie prime.')
+        if not data:st.warning('Proposta non disponibile: '+st.session_state.get('data_block_reason','I dati richiedono una verifica.'))
+        if invalid_account:st.warning('Proposta non disponibile: il conto contiene strumenti fuori catalogo. Non possiamo ignorarli nel calcolo.')
+        submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account)
+    data_controls()
+    request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'remove_etf_cap':unlock}
+    if mode=='Inizio da zero':request['capital']=amount
+    else:request.update(account=account,contribution=amount)
+    if custom or picked:
+        selected=list(choices.values()) if custom else [a['asset_id'] for a in assets]
+        for ident in picked:
+            selected=[x for x in selected if byid[x]['exposure']!=byid[ident]['exposure']]+[ident]
+        request['asset_ids']=selected
+    if submitted:
+        try:
+            with st.spinner('Confrontiamo strumenti, rischi e costi. Può servire qualche istante…'):
+                proposal=service().plan(request)
+            st.session_state['proposal']=proposal;st.session_state['proposal_request']=request;st.session_state.pop('proposal_error',None)
+        except ServiceError as exc:
+            st.session_state['proposal_error']=friendly_error(exc.code);st.session_state['proposal_error_code']=exc.code
+        except (OSError,ValueError,TypeError,KeyError):st.session_state['proposal_error']='La proposta non è disponibile in questo momento. Nessun acquisto è stato effettuato.'
+    if st.session_state.get('proposal_error'):st.error(st.session_state['proposal_error'])
+    if st.session_state.get('proposal') and invalid_account:
+        st.info('La proposta precedente è nascosta: non include tutti gli strumenti che possiedi.')
+    if st.session_state.get('proposal') and not invalid_account:
+        old_request=st.session_state['proposal_request']
+        if fingerprint(old_request)!=fingerprint(request):st.info('Hai modificato le preferenze. La proposta qui sotto resta quella precedente: premi “Crea la mia proposta” per aggiornarla.')
+        render_result(st.session_state['proposal'],old_request)
+    else:
+        link(method,label='Prima vuoi capire come funziona?',icon=':material/lightbulb:')
+    footer()
+
+
+def strategy_statistics(proposal,request=None):
+    """Historical context beside the allocation it describes."""
+    try:
+        with st.spinner('Prepariamo lo storico della tua strategia, mantenendo le scelte della proposta…'):
+            report=service().proposal_performance(proposal['id'])
+    except (ServiceError,OSError,ValueError,TypeError,KeyError):
+        st.info('Non è disponibile uno storico coerente con tutti gli strumenti e i parametri della tua proposta. Non mostriamo al suo posto i risultati di un altro portafoglio.')
+        return
+    if report.get('status')!='ok' or report.get('proposal_id')!=proposal['id']:
+        st.error('Il confronto non corrisponde alla proposta selezionata. Crea nuovamente la proposta e riprova.')
+        return
+    spec=report['strategy'];c=report['result']
+    methods={'rolling_independent':'Finestra mobile · classico','rolling_markov':'Finestra mobile · Markov','expanding_independent':'Campione espansivo · classico','expanding_markov':'Campione espansivo · Markov'}
+    method_name=methods[spec['window']+'_'+spec['dynamics']]
+    st.subheader('La strategia del tuo percorso')
+    st.write(f"**{spec['profile']['name'].capitalize()} · {method_name}**")
+    limit='nessun limite generale per ETF' if spec['max_weight']==1 else f"limite generale per ETF {percent(spec['max_weight'])}"
+    st.write(f"Simulazione con un capitale iniziale di **{euros(spec['capital'])}**.")
+    month_names=('gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre')
+    def month_label(value):
+        d=date.fromisoformat(value);return f"{month_names[d.month-1]} {d.year}"
+    period=f"Lo storico disponibile copre {report['complete_months']} mesi, da {month_label(report['start'])} a {month_label(report['end'])}."
+    st.markdown('<div class="history-period-note"><p>'+html.escape(period)+'</p><p class="history-promise"><strong>I rendimenti del passato non sono una garanzia per il futuro.</strong></p></div>',unsafe_allow_html=True)
+    a,b=st.columns(2)
+    cost,d=st.columns(2)
+    a.metric('Variazione nel periodo',percent(c['total_net_return']),help='Variazione nell’intero periodo della simulazione, con il capitale della proposta.')
+    b.metric('Oscillazioni annualizzate',percent(c['annualized_volatility_daily']),help='Quanto il valore ha oscillato; non è una perdita massima prevista.')
+    cost.metric('Calo massimo osservato',percent(c['maximum_drawdown_daily']),help='La discesa più ampia da un massimo precedente nella simulazione.')
+    d.metric('Costi simulati',euros(c['trading_cost'],2))
+    frame=pd.DataFrame([{'Data':r['date'],'Valore':r['value']} for r in c['daily']])
+    if not frame.empty:
+        chart=alt.Chart(frame).mark_line(strokeWidth=2.5,color=palette()[0]).encode(x=alt.X('Data:T',title=None),y=alt.Y('Valore:Q',title='Valore simulato (€)',scale=alt.Scale(zero=False)),tooltip=['Data:T',alt.Tooltip('Valore:Q',format=',.2f')]).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+        st.altair_chart(chart,width='stretch')
+    if (request or {}).get('mode')=='existing':
+        st.write('Per il confronto partiamo dall’equivalente del patrimonio attuale, come nuovo investimento storico. Non ricostruiamo versamenti e operazioni personali passati.')
+    with st.expander('Quali scelte sono state mantenute?'):
+        st.write(f"Orizzonte di investimento: {spec['horizon_years']:g} anni; {limit}.")
+        st.write(f"Avversione al rischio del profilo: {spec['profile']['gamma']}.")
+        st.write('Strumenti candidati, inclusi quelli che oggi hanno peso zero: '+', '.join(a.split('|')[2] for a in spec['assets'])+'.')
+        st.write(f"Costi dello stesso scenario: {euros(spec['fee'])} per operazione e differenza ipotizzata tra prezzo di acquisto e vendita {str(spec['spread_bps']/100).replace('.',',')}%.")
+        st.write('Il limite generale per ETF e i limiti complessivi del profilo sono gli stessi della proposta. Le spese annue del fondo sono già incorporate nei rendimenti.')
+        if spec.get('inflation') is not None:st.write('L’ipotesi di inflazione della proposta è usata nel criterio di scelta dei pesi. I risultati storici qui mostrati restano nominali, in euro.')
+    with st.expander('Come leggere metodi e numeri'):
+        st.write('**Finestra mobile:** usa un numero limitato di mesi recenti. **Campione espansivo:** aggiunge i nuovi dati mantenendo anche quelli iniziali.')
+        st.write('**Classico:** stima il contesto economico dai dati disponibili. **Markov:** considera anche la probabilità di passare da un contesto a un altro.')
+        st.write('I calcoli vengono aggiornati ogni mese usando informazioni disponibili prima della decisione. L’orizzonte scelto serve al calcolo dei pesi; non allunga artificialmente il periodo storico disponibile.')
+    with st.expander('Stime e dettagli della proposta attuale'):
+        st.write('Stime annue del modello, separate dai risultati storici e non garantite:')
+        st.write(f"Rendimento stimato: {percent(proposal['annual_expected_return'])} · Oscillazioni stimate: {percent(proposal['annual_volatility'])}")
+        st.write(f"Dati dei prezzi del {proposal['methodology']['price_date']}. Informazioni per la stima disponibili prima del {proposal['methodology']['information_before']}.")
+        st.json(proposal['coverage'],expanded=False)
+        st.download_button('Scarica i dettagli della proposta',json.dumps(proposal,indent=2,ensure_ascii=False),file_name='io_investo_proposta_dettagli.json',mime='application/json')
+    with st.expander('Limiti del confronto'):
+        st.write(f"Sedute effettive: {report['first_execution']} → {report['final_valuation']}. Strumenti considerati: {len(spec['assets'])}.")
+        if report['period_shortened']:st.write('Il periodo mostrato è quello coperto da tutti gli strumenti scelti, con uno storico iniziale sufficiente per stimare il modello.')
+        if report.get('model_unavailable_months'):
+            st.write(f"In {len(report['model_unavailable_months'])} mesi i segnali non erano sufficientemente disponibili: il test usa la regola prudente di mantenimento o ripristino dei limiti del profilo, senza inventare nuove previsioni.")
+        st.write('Questi risultati descrivono una simulazione passata, non il rendimento futuro della proposta né la performance reale del tuo conto. I pesi vengono ricalcolati ogni mese: non applichiamo al passato i pesi scelti oggi.')
+        st.write('Gli strumenti sono quelli selezionati oggi e restano fissi nel test: la scelta retrospettiva può introdurre distorsioni. Non è un confronto finale indipendente.')
+        st.write('Le quotazioni sono gli storici attualmente archiviati, non tutte le loro revisioni storiche. Le composizioni correnti non sono applicate retroattivamente e le condizioni di esecuzione restano ipotetiche.')
+    st.download_button('Scarica le statistiche della mia strategia',json.dumps(report,indent=2,ensure_ascii=False),file_name='io_investo_statistiche_strategia.json',mime='application/json')
+
+
+
+def advanced():
+    st.markdown('<div class="kicker">Le operazioni della strategia</div>',unsafe_allow_html=True)
+    st.title('Statistiche avanzate')
+    st.write('Lo storico completo delle operazioni simulate per la strategia della tua ultima proposta, con quantità, volumi e costi.')
+    link(home,label='Torna al tuo percorso',icon=':material/arrow_back:')
+    proposal=st.session_state.get('proposal')
+    if not proposal:
+        st.info('Prima crea una proposta in “Il tuo percorso”. Lo storico sarà collegato a quella scelta.')
+        footer();return
+    try:
+        with st.spinner('Ricostruiamo le operazioni registrate dalla simulazione…'):
+            history=service().proposal_transactions(proposal['id'])
+        if history.get('status')!='ok' or history.get('proposal_id')!=proposal['id'] or history.get('simulation') is not True:raise ValueError('Mismatched transaction history')
+    except (ServiceError,OSError,ValueError,TypeError,KeyError):
+        st.info('Lo storico coerente con questa proposta non è disponibile. Non lo sostituiamo con le operazioni di un altro portafoglio.')
+        footer();return
+    st.info('Sono operazioni della simulazione storica, non transazioni effettuate sul tuo conto. Nessun ordine è stato inviato al broker.')
+    st.write(f"Proposta del {proposal['as_of']} · Profilo {history['profile']} · Periodo simulato {history['start']} → {history['end']}.")
+    totals=history['totals'];a,b=st.columns(2)
+    c,d=st.columns(2)
+    a.metric('Operazioni simulate',str(totals['orders']))
+    b.metric('Volume totale scambiato',euros(totals['volume_eur'],2))
+    c.metric('Commissioni simulate',euros(totals['commissions_eur'],2))
+    d.metric('Costi totali simulati',euros(totals['total_cost_eur'],2))
+    st.write(f"Acquisti: {euros(totals['buy_volume_eur'],2)} · Vendite: {euros(totals['sell_volume_eur'],2)} · Spread: {euros(totals['spread_eur'],2)} · Cambio: {euros(totals['fx_eur'],2)}.")
+    rows=history['rows'];identity=history['proposal_id']
+    with st.container(border=True):
+        st.subheader('Esplora le operazioni')
+        instruments=sorted({r['asset_id'] for r in rows},key=lambda x:x.split('|')[2])
+        chosen=st.multiselect('Strumenti',instruments,format_func=lambda x:x.split('|')[2],placeholder='Tutti gli strumenti',key='ledger_assets_'+identity)
+        side=st.selectbox('Operazione',['Tutte','Acquisti','Vendite'],key='ledger_side_'+identity)
+        dates=st.date_input('Periodo delle operazioni',value=(date.fromisoformat(history['start']),date.fromisoformat(history['end'])),
+            min_value=date.fromisoformat(history['start']),max_value=date.fromisoformat(history['end']),key='ledger_dates_'+identity)
+    if len(dates)!=2:
+        st.info('Seleziona entrambe le date per vedere le operazioni del periodo.')
+        footer();return
+    selected=[r for r in rows if (not chosen or r['asset_id'] in chosen) and (side=='Tutte' or r['side']==('BUY' if side=='Acquisti' else 'SELL')) and str(dates[0])<=r['date']<=str(dates[1])]
+    st.write(f"**{len(selected)} operazioni visualizzate su {len(rows)}.** I totali in alto si riferiscono all’intero periodo.")
+    if selected:
+        frame=pd.DataFrame([{'Data':r['date'],'Strumento':r['ticker'],'Operazione':'Acquisto' if r['side']=='BUY' else 'Vendita',
+            'Quantità simulate':r['quantity_model_units'],'Prezzo simulato (€)':r['execution_price_eur'],'Controvalore (€)':r['execution_value_eur'],
+            'Commissioni (€)':r['commission_eur'],'Spread (€)':r['spread_cost_eur'],'Cambio (€)':r['fx_cost_eur'],
+            'Costi totali (€)':r['total_cost_eur'],'Flusso di cassa (€)':r['cash_flow_eur']} for r in selected])
+        st.dataframe(frame,hide_index=True,width='stretch',column_config={'Quantità simulate':st.column_config.NumberColumn(format='%.8f'),**{k:st.column_config.NumberColumn(format='%.2f') for k in frame.columns if '(€)' in k}})
+        st.write(f"Volume filtrato: {euros(sum(r['execution_value_eur'] for r in selected),2)} · Costi filtrati: {euros(sum(r['total_cost_eur'] for r in selected),2)}.")
+    else:st.info('Nessuna operazione corrisponde ai filtri selezionati.')
+    with st.expander('Come leggere volumi e costi'):
+        st.write('Il volume somma acquisti e vendite: non indica il capitale investito o il rendimento. I costi totali comprendono commissioni, spread e cambio; le spese annue dei fondi sono già nei prezzi.')
+        st.write('Le quantità frazionate sono teoriche. Il prezzo include già lo spread, che non viene addebitato due volte.')
+    with st.expander('Decisioni mensili, inclusi i mesi senza operazioni'):
+        st.dataframe(pd.DataFrame([{'Data':r['date'],'Decisione':'Mantieni' if r['decision']=='HOLD' else 'Ribilancia','Operazioni':r['orders'],
+            'Volume (€)':r['volume_eur'],'Costi (€)':r['cost_eur'],'Segnale macro':'Disponibile' if r['model_status']=='ok' else 'Regola prudente per segnale non disponibile'} for r in history['months']]),hide_index=True,width='stretch')
+    st.download_button('Scarica operazioni visualizzate (CSV)',export_csv(selected).encode('utf-8-sig'),file_name='io_investo_operazioni.csv',mime='text/csv')
+    st.download_button('Scarica storico completo (JSON)',json.dumps(history,indent=2,ensure_ascii=False),file_name='io_investo_storico_simulato.json',mime='application/json')
+    footer()
+
+
+def method():
+    st.markdown('<div class="kicker">Il metodo, senza formule</div>',unsafe_allow_html=True)
+    st.title('Capire cosa c’è dietro.')
+    st.write('Un ETF raccoglie più investimenti in un unico strumento. Per alcune materie prime si usano invece ETC, con caratteristiche diverse.')
+    for number,title,text in [('1','Partiamo dalle tue preferenze','Importo, tempo a disposizione e rapporto con le oscillazioni ci aiutano a costruire una proposta da confrontare. Il profilo scelto qui non sostituisce una valutazione completa della tua situazione.'),('2','Confrontiamo strumenti e costi','Usiamo prezzi disponibili, documenti ufficiali e condizioni pubbliche del broker. Controlliamo anche quando fondi diversi contengono molti degli stessi titoli.'),('3','Ti mostriamo una distribuzione','L’analisi considera contesto economico, rischio e costi. Non obbliga a comprare tutti gli strumenti disponibili e può suggerire di mantenere le posizioni attuali.'),('4','La decisione rimane tua','Puoi scegliere altri strumenti del catalogo, modificare le preferenze o prenderti tempo. Non ci colleghiamo al conto per effettuare operazioni.')]:
+        with st.container(border=True):st.subheader(number+' · '+title);st.write(text)
+    st.subheader('Fonti e limiti del servizio')
+    st.write('Non creiamo nuovi risultati con fonti scadute e non trasformiamo dati mancanti in costi pari a zero. La disponibilità nell’elenco pubblico del broker va confermata nel conto, insieme a prezzi, frazioni e costi effettivi.')
+    st.write('Le condizioni possono differire tra un acquisto singolo e un piano di accumulo. I costi di gestione del fondo sono già nel suo valore; le imposte non sono calcolate nella proposta.')
+    link(home,label='Inizia il tuo percorso',icon=':material/arrow_forward:')
+    link(advanced,label='Esplora le statistiche avanzate',icon=':material/query_stats:')
+    footer()
+
+
+def main():
+    setup()
+    pages={'home':st.Page(home,title='Il tuo percorso',icon=':material/auto_awesome:',default=True,url_path='percorso'),'method':st.Page(method,title='Come funziona',icon=':material/lightbulb:',url_path='metodo'),'advanced':st.Page(advanced,title='Statistiche avanzate',icon=':material/query_stats:',url_path='statistiche')}
+    st.session_state['_navigation_pages']=pages
+    page=st.navigation(list(pages.values()),position='top')
+    page.run()

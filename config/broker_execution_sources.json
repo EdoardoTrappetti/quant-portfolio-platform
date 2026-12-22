@@ -1,0 +1,47 @@
+{
+  "reviewed_on": "2026-12-09",
+  "purpose": "Public execution evidence; not proof of availability on a specific user account",
+  "automatic_instrument_availability": false,
+  "live_bid_ask_available": false,
+  "entries": [
+    {
+      "broker": "Trade Republic",
+      "scope": "eligible instruments; manual fractional orders",
+      "fractional_trading_supported_conditionally": true,
+      "order_types": [
+        "market"
+      ],
+      "source": "https://support.traderepublic.com/it-it/3208-Come-faccio-a-negoziare-le-azioni-frazionate",
+      "quantity_step": null,
+      "minimum_quantity": null,
+      "requires": [
+        "Per-ISIN eligibility",
+        "Account order preview and current quote"
+      ],
+      "note": "Selling whole and fractional positions in separate instructions can produce two charges; do not model both as a single guaranteed execution."
+    },
+    {
+      "broker": "Scalable Capital",
+      "scope": "eligible savings plans only",
+      "fractional_trading_supported_conditionally": true,
+      "buy_quantity_step": "0.000001",
+      "source": "https://help.scalable.capital/it/piani-di-accumulo-78cce1af/perch%C3%A9-non-%C3%A8-stato-investito-limporto-completo-del-mio-f1799230",
+      "sell_quantity_step": null,
+      "requires": [
+        "Per-ISIN savings plan eligibility",
+        "Current account terms and execution schedule"
+      ],
+      "note": "Savings-plan rounding evidence does not establish a general manual buy/sell increment."
+    },
+    {
+      "broker": "Directa",
+      "scope": "ETF savings plan service",
+      "source": "https://www.directa.it/help-supporto/servizi-di-investimento/pac-in-etf-cosa-sono",
+      "quantity_step": null,
+      "requires": [
+        "Verify current eligible ISIN list and per-listing lot before generating orders"
+      ]
+    }
+  ],
+  "policy": "Do not synthesize executable quotes or copy general broker rules into per-instrument availability evidence."
+}

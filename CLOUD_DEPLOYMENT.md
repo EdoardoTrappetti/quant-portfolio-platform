@@ -1,0 +1,52 @@
+# Io Investo senza il Mac acceso
+
+Destinazione: Streamlit Community Cloud, piano gratuito. L’app usa un URL fisso `*.streamlit.app`; può sospendersi dopo inattività e risvegliarsi quando viene visitata. Non offre una garanzia di disponibilità continua. Non è necessario acquistare un dominio.
+
+## Preparazione completata
+
+- `app_cloud.py` avvia la stessa applicazione e lo stesso motore del sito locale.
+- `cloud_bundle` esporta solo codice, configurazioni e fonti necessarie ai dati verificati; controlla le impronte delle fonti prima della copia.
+- Conti caricati, proposte personali, credenziali, tunnel locali, log e archivi di simulazioni dell’utente sono esclusi.
+- I percorsi locali vengono resi portabili; i tempi originali delle fonti vengono conservati. La data del caricamento sul cloud non viene usata come data di acquisizione dei documenti.
+- Al primo avvio viene installato un ambiente separato per il provider OpenBB e ricontrollata l’idoneità dei dati. Non si azzerano costi mancanti né si eliminano i controlli sulla freschezza.
+
+## Pubblicazione
+
+Da https://share.streamlit.io accedere con GitHub e autorizzare il repository privato di distribuzione `EdoardoTrappetti/quant-portfolio-platform-cloud`.
+
+Creare l’app con:
+
+- Repository: `EdoardoTrappetti/quant-portfolio-platform-cloud`
+- Branch: `main`
+- Main file path: `app_cloud.py`
+- Python: `3.13` nelle impostazioni avanzate
+- Nome URL: scegliere un sottodominio disponibile (il nome definitivo non è assegnato finché non viene confermata la creazione).
+
+Nelle impostazioni riservate **Secrets** aggiungere la propria chiave FRED se si vogliono aggiornare le serie macro dal sito:
+
+```toml
+FRED_API_KEY = "inserire-la-propria-chiave"
+```
+
+Non caricare `.env` o token ngrok su GitHub e non incollarli in chat. La chiave FRED è sufficiente; la copia pubblicabile non usa credenziali ngrok. Per un’app aperta al pubblico cambiare la visibilità dell’app nelle impostazioni di Community Cloud; il repository del codice può rimanere privato.
+
+Al primo avvio l’installazione delle dipendenze del provider e la verifica dei documenti possono richiedere diversi minuti. Controllare i log della piattaforma se l’app non completa la preparazione. I test su macOS non sostituiscono la verifica finale del processo Linux sulla piattaforma.
+
+## Limiti della versione gratuita
+
+È una versione dimostrativa: i file scritti sul server non sono un archivio permanente del conto e possono andare persi dopo ricreazione/redeploy. Scaricare i riepiloghi di interesse. Per un prodotto con utenti e professionisti occorrono login, separazione degli archivi per utente, conservazione controllata, database e backup esterni.
+
+Gli aggiornamenti delle fonti continuano a usare i controlli esistenti: possono essere bloccati da documenti incerti, dati vecchi o errori dei provider. Non si può garantire un servizio commerciale sempre aggiornato con un hosting gratuito e con i soli file temporanei.
+
+## Rigenerare e verificare la copia
+
+Dalla cartella locale `quant-portfolio-platform`:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -p test_cloud_deployment.py
+.venv/bin/python -m src.operations.cloud_bundle --output /percorso/nuova-cartella-cloud
+```
+
+La destinazione deve essere nuova ed esterna al repository. L’esportazione non pubblica nulla automaticamente. Per aggiornare il sito occorre pubblicare intenzionalmente la nuova copia nel repository privato di distribuzione.
+
+Fonti: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app e https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app.

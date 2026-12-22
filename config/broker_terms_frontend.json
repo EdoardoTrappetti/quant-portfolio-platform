@@ -1,0 +1,630 @@
+{
+  "schema_version": 1,
+  "max_source_age_days": 30,
+  "scope": "Documented order-fee components only; instrument availability and execution constraints require separate evidence",
+  "entries": [
+    {
+      "id": "tr_manual",
+      "broker": "Trade Republic",
+      "plan": "standard",
+      "country": "IT",
+      "venues": [
+        "BROKER_DEFAULT"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL",
+        "PAC_SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://traderepublic.com/it-it?openModal=pricing-scheme",
+      "components": [
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "execution_mode": "broker_default"
+      },
+      "excluded_costs": [
+        "spread",
+        "additional_third_party_costs_if_applicable"
+      ],
+      "source_note": "Known external settlement charge; no historical tariff inferred."
+    },
+    {
+      "id": "tr_pac",
+      "broker": "Trade Republic",
+      "plan": "standard",
+      "country": "IT",
+      "venues": [
+        "BROKER_DEFAULT"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "PAC_INITIAL",
+        "PAC_RECURRING"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://support.traderepublic.com/it-it/760-What-are-savings-plans",
+      "components": [
+        {
+          "fixed_fee": "0"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "pac_eligible": true
+      },
+      "minimum_order_value": "1",
+      "excluded_costs": [
+        "spread",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "sc_free_standard_eix",
+      "broker": "Scalable Capital",
+      "plan": "FREE",
+      "country": "IT",
+      "venues": [
+        "EIX"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL",
+        "PAC_SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://it.scalable.capital/costi-broker",
+      "components": [
+        {
+          "fixed_fee": ".99"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_fields": [
+        "prime_etf_eligible"
+      ],
+      "excluded_costs": [
+        "spread",
+        "product_costs"
+      ],
+      "priority": 10,
+      "supersedes": "sc_free_standard"
+    },
+    {
+      "id": "sc_free_prime_buy_eix",
+      "broker": "Scalable Capital",
+      "plan": "FREE",
+      "country": "IT",
+      "venues": [
+        "EIX"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://it.scalable.capital/costi-broker",
+      "components": [
+        {
+          "fixed_fee": "0"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "prime_etf_eligible": true
+      },
+      "minimum_order_value": "250",
+      "priority": 100,
+      "excluded_costs": [
+        "spread",
+        "product_costs"
+      ],
+      "supersedes": "sc_free_prime_buy"
+    },
+    {
+      "id": "sc_pac",
+      "broker": "Scalable Capital",
+      "plan": "FREE",
+      "country": "IT",
+      "venues": [
+        "BROKER_PAC"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "PAC_INITIAL",
+        "PAC_RECURRING"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://it.scalable.capital/costi-broker",
+      "components": [
+        {
+          "fixed_fee": "0"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "pac_eligible": true
+      },
+      "minimum_order_value": "1",
+      "excluded_costs": [
+        "spread",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "sc_gettex_xetra_current",
+      "broker": "Scalable Capital",
+      "plan": "FREE",
+      "country": "IT",
+      "venues": [
+        "GETTEX",
+        "XETRA"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://it.scalable.capital/costi-broker",
+      "components": [
+        {
+          "fixed_fee": "1.99"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "product_costs"
+      ],
+      "source_note": "Current public page differs from older factsheets; current observed terms only, no historical inference.",
+      "supersedes": "sc_xetra"
+    },
+    {
+      "id": "directa_simple_milan",
+      "broker": "Directa",
+      "plan": "Semplice",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "fixed_fee": "5"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "maximum_order_value": "500000",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "directa_variable_milan",
+      "broker": "Directa",
+      "plan": "Variabile",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "percentage_rate": ".19",
+          "minimum_fee": "1.50",
+          "maximum_fee": "18"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "maximum_order_value": "500000",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "directa_xetra_semplice",
+      "broker": "Directa",
+      "plan": "Semplice",
+      "country": "IT",
+      "venues": [
+        "XETRA"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "percentage_rate": ".025",
+          "minimum_fee": "9.50"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "directa_xetra_variabile",
+      "broker": "Directa",
+      "plan": "Variabile",
+      "country": "IT",
+      "venues": [
+        "XETRA"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "percentage_rate": ".025",
+          "minimum_fee": "9.50"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "degiro_noncore",
+      "broker": "DEGIRO",
+      "plan": "standard",
+      "country": "IT",
+      "venues": [
+        "MILAN",
+        "XETRA",
+        "EURONEXT"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.degiro.it/investire/comprare-etfs",
+      "components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "core_selection": false
+      },
+      "excluded_costs": [
+        "spread",
+        "exchange_connectivity_fee",
+        "taxes",
+        "product_costs"
+      ],
+      "source_note": "Core Selection and annual connection fees require separate evidence and are not inferred."
+    },
+    {
+      "id": "fineco_trading",
+      "broker": "Fineco",
+      "plan": "Trading",
+      "country": "IT",
+      "venues": [
+        "MILAN",
+        "XETRA",
+        "EURONEXT"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://landing.finecobank.com/focus-etf/",
+      "components": [
+        {
+          "percentage_rate": ".19",
+          "minimum_fee": "2.95",
+          "maximum_fee": "19"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "promotion_eligible": false,
+        "account_tariff": "Trading_standard"
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "directa_simple_milan_over500k",
+      "broker": "Directa",
+      "plan": "Semplice",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "fixed_fee": "10"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ],
+      "minimum_order_value_exclusive": "500000",
+      "source_note": "Official footnote: double commissions for Italian-market executed orders over EUR 500,000."
+    },
+    {
+      "id": "directa_variable_milan_over500k",
+      "broker": "Directa",
+      "plan": "Variabile",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "percentage_rate": ".38",
+          "minimum_fee": "3",
+          "maximum_fee": "36"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "promotion_eligible": false
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ],
+      "minimum_order_value_exclusive": "500000",
+      "source_note": "Official footnote: double commissions for Italian-market executed orders over EUR 500,000."
+    },
+    {
+      "id": "directa_pac_semplice",
+      "broker": "Directa",
+      "plan": "Semplice",
+      "country": "IT",
+      "venues": [
+        "BROKER_PAC"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "PAC_INITIAL",
+        "PAC_RECURRING"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "fixed_fee": "0"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "pac_eligible": true
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "directa_pac_variabile",
+      "broker": "Directa",
+      "plan": "Variabile",
+      "country": "IT",
+      "venues": [
+        "BROKER_PAC"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "PAC_INITIAL",
+        "PAC_RECURRING"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-09",
+      "valid_from": "2026-12-09",
+      "valid_until": null,
+      "source": "https://www.directa.it/commissioni",
+      "components": [
+        {
+          "fixed_fee": "0"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "pac_eligible": true
+      },
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "product_costs"
+      ]
+    },
+    {
+      "id": "tr_manual_etc_20261210",
+      "broker": "Trade Republic",
+      "plan": "standard",
+      "country": "IT",
+      "venues": [
+        "BROKER_DEFAULT"
+      ],
+      "product_types": [
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL",
+        "PAC_SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-10",
+      "valid_from": "2026-12-10",
+      "valid_until": null,
+      "source": "https://support.traderepublic.com/it-it/719-How-expensive-is-it-to-open-a-securities-account",
+      "components": [
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "coverage_basis": "current_terms_observed_not_historical_effective_date",
+      "required_context": {
+        "execution_mode": "broker_default"
+      },
+      "excluded_costs": [
+        "spread",
+        "additional_third_party_costs_if_applicable"
+      ],
+      "source_note": "Published general securities order charge. Instrument listing checked separately against official IT universe; account execution and extra costs still require preview."
+    }
+  ]
+}

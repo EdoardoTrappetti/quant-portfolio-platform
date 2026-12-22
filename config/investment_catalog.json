@@ -1,0 +1,837 @@
+{
+  "schema_version": 1,
+  "purpose": "User-selectable investment catalogue. No suitability ranking or automatic inclusion in portfolios.",
+  "notes": [
+    "EUNL and SXR8 overlap: do not interpret number of ETFs as independent risks.",
+    "Fund currency differs from trading currency; EUR listing does not remove underlying FX exposure.",
+    "No invented TER or broker tariff. Expense acquisition remains the KID pipeline.",
+    "User choices restrict the universe; no obligation to hold every chosen asset with positive weight.",
+    "Physical metals are ETCs. Oil/copper are futures-index ETCs. No leveraged/inverse products.",
+    "Some candidates may be catalogued but blocked for the chosen historical window.",
+    "2026-12-09 extension: prior 9 unresolved instruments disabled; historical experiment uses an immutable catalogue snapshot. MIBA needs its own historical eligibility check."
+  ],
+  "assets": [
+    {
+      "isin": "IE00B4L5Y983",
+      "ticker": "EUNL",
+      "provider_symbol": "EUNL.DE",
+      "name": "iShares Core MSCI World UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251882/ishares-core-msci-world-ucits-etf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00B5BMR087",
+      "ticker": "SXR8",
+      "provider_symbol": "SXR8.DE",
+      "name": "iShares Core S&P 500 UCITS ETF USD (Acc)",
+      "exposure": "us_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.blackrock.com/uk/individual/products/253743/ishares-sp-500-b-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BKM4GZ66",
+      "ticker": "IS3N",
+      "provider_symbol": "IS3N.DE",
+      "name": "iShares Core MSCI EM IMI UCITS ETF USD (Acc)",
+      "exposure": "emerging_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/professionelle-anleger/de/literature/fact-sheet/eimi-ishares-core-msci-em-imi-ucits-etf-fund-fact-sheet-en-de.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BDBRDM35",
+      "ticker": "EUNA",
+      "provider_symbol": "EUNA.DE",
+      "name": "iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc)",
+      "exposure": "global_aggregate_bonds_eur_hedged",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/privatanleger/de/literature/kiid/eu-priips-ishares-core-global-aggregate-bond-ucits-etf-eur-hedged-acc-ie00bdbrdm35-en.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "LU0290355717",
+      "ticker": "XGLE",
+      "provider_symbol": "XGLE.DE",
+      "name": "Xtrackers II Eurozone Government Bond UCITS ETF 1C",
+      "exposure": "eurozone_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://etf.deutsche-am.com/download/asset/c20c6b6d-d1d1-4b23-85a3-7b472b341115",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "listing_source": "https://live.deutsche-boerse.com/en/etf/xtrackers-ii-eurozone-government-bond-ucits-etf-1c/price-history/historical-prices-and-volumes",
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "LU0478205379",
+      "ticker": "D5BG",
+      "provider_symbol": "D5BG.DE",
+      "name": "Xtrackers II EUR Corporate Bond UCITS ETF 1C",
+      "exposure": "eur_investment_grade_corporate_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://etf.deutsche-am.com/download/asset/de822568-70bf-4c56-a1c7-b1a8d5a3d3c4",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "listing_source": "https://live.deutsche-boerse.com/en/etf/xtrackers-ii-eur-corporate-bond-ucits-etf-1c",
+      "mapping_note": "Current Xetra ticker D5BG; provider symbol D5BG.DE. The older Reuters XBLC.DE code printed in the issuer factsheet is not accepted by Yahoo.",
+      "provider_mapping_source": "https://finance.yahoo.com/quote/D5BG.DE/",
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BK5BQT80",
+      "ticker": "VWCE",
+      "exchange": "XETRA",
+      "provider_symbol": "VWCE.DE",
+      "name": "Vanguard FTSE All-World UCITS ETF USD Acc",
+      "exposure": "global_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.vanguard.co.uk/professional/product/etf/equity/9679/IE00BK5BQT80",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00B4K48X80",
+      "ticker": "EUNK",
+      "exchange": "XETRA",
+      "provider_symbol": "EUNK.DE",
+      "name": "iShares Core MSCI Europe UCITS ETF EUR Acc",
+      "exposure": "europe_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.blackrock.com/de/privatanleger/produkt/251861/ishares-msci-europe-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00B4L5YX21",
+      "ticker": "EUNN",
+      "exchange": "XETRA",
+      "provider_symbol": "EUNN.DE",
+      "name": "iShares Core MSCI Japan IMI UCITS ETF USD Acc",
+      "exposure": "japan_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/privatanleger/de/produkte/251867/ishares-core-msci-japan-imi-ucits-etf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00B53L4X51",
+      "ticker": "CSMIB",
+      "exchange": "MILAN",
+      "provider_symbol": "CSMIB.MI",
+      "name": "iShares FTSE MIB UCITS ETF EUR Acc",
+      "exposure": "italy_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.borsaitaliana.it/borsa/etf/listino-ufficiale.html?isin=IE00B53L4X51&lang=it&mic=ETFP",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00B53HP851",
+      "ticker": "SXRW",
+      "exchange": "XETRA",
+      "provider_symbol": "SXRW.DE",
+      "name": "iShares Core FTSE 100 UCITS ETF GBP Acc",
+      "exposure": "uk_equity",
+      "fund_currency": "GBP",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://live.deutsche-boerse.com/en/etf/ishares-core-ftse-100-ucits-etf-gbp-acc?currency=EUR",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00BQT3WG13",
+      "ticker": "36BZ",
+      "exchange": "XETRA",
+      "provider_symbol": "36BZ.DE",
+      "name": "iShares MSCI China A UCITS ETF USD Acc",
+      "exposure": "china_a_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/professionelle-anleger/de/produkte/273192/ishares-msci-china-a-ucits-etf-36bz",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "China A exposure is not the whole Chinese equity market."
+      ]
+    },
+    {
+      "isin": "IE00BZCQB185",
+      "ticker": "QDV5",
+      "exchange": "XETRA",
+      "provider_symbol": "QDV5.DE",
+      "name": "iShares MSCI India UCITS ETF USD Acc",
+      "exposure": "india_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.blackrock.com/gls-download/literature/kiid/ucits_kiid-ishares-msci-india-ucits-etf-usd-acc-gb-ie00bzcqb185-en.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00B52SF786",
+      "ticker": "SXR2",
+      "exchange": "XETRA",
+      "provider_symbol": "SXR2.DE",
+      "name": "iShares MSCI Canada UCITS ETF USD Acc",
+      "exposure": "canada_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00B52SF786-XAMS.html?lang=it",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/gls-download/literature/prospectus/ishares-vii-plc-prospectus-en-ch.pdf"
+    },
+    {
+      "isin": "IE00B52MJY50",
+      "ticker": "SXR1",
+      "exchange": "XETRA",
+      "provider_symbol": "SXR1.DE",
+      "name": "iShares Core MSCI Pacific ex-Japan UCITS ETF USD Acc",
+      "exposure": "pacific_ex_japan_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/professionelle-anleger/de/produkte/253735/ishares-msci-pacific-ex-japan-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00B53SZB19",
+      "ticker": "SXRV",
+      "exchange": "XETRA",
+      "provider_symbol": "SXRV.DE",
+      "name": "iShares NASDAQ 100 UCITS ETF USD Acc",
+      "exposure": "us_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/gls-download/literature/kiid/eu-priips-ishares-nasdaq-100-ucits-etf-usd-acc-ie00b53szb19-en.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "NASDAQ 100 is concentrated and is not interchangeable with broad US equity risk."
+      ],
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00BDVPNG13",
+      "ticker": "WTAI",
+      "exchange": "MILAN",
+      "provider_symbol": "WTAI.MI",
+      "name": "WisdomTree Artificial Intelligence UCITS ETF USD Acc",
+      "exposure": "ai_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.wisdomtree.com/it/products/equities/wisdomtree-artificial-intelligence-ucits-etf---usd-acc",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BF0H7608",
+      "ticker": "BIOT",
+      "exchange": "MILAN",
+      "provider_symbol": "BIOT.MI",
+      "name": "L&G Pharma Breakthrough UCITS ETF USD Acc",
+      "exposure": "pharma_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00BF0H7608-ETFP.html?lang=it",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "Pharma innovation/biotechnology theme, not a pure diversified global pharmaceutical index."
+      ]
+    },
+    {
+      "isin": "IE00B43HR379",
+      "ticker": "QDVG",
+      "exchange": "XETRA",
+      "provider_symbol": "QDVG.DE",
+      "name": "iShares S&P 500 Health Care Sector UCITS ETF USD Acc",
+      "exposure": "healthcare_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.tradegatebsx.com/orderbuch.php?isin=IE00B43HR379&lang=en",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "US healthcare includes more than pharmaceuticals."
+      ]
+    },
+    {
+      "isin": "IE00B42NKQ00",
+      "ticker": "QDVF",
+      "exchange": "XETRA",
+      "provider_symbol": "QDVF.DE",
+      "name": "iShares S&P 500 Energy Sector UCITS ETF USD Acc",
+      "exposure": "energy_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/privatanleger/de/produkte/280503/",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "Energy company equities; not oil spot or oil futures exposure."
+      ]
+    },
+    {
+      "isin": "IE00BMC38736",
+      "ticker": "SMH",
+      "exchange": "MILAN",
+      "provider_symbol": "SMH.MI",
+      "name": "VanEck Semiconductor UCITS ETF",
+      "exposure": "semiconductor_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.vaneck.com/globalassets/home/ucits/documents/kids/KID_VanEck-Semiconductor-UCITS-ETF_en-IE.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "LU1598691050",
+      "ticker": "BTP13",
+      "exchange": "MILAN",
+      "provider_symbol": "BTP13.MI",
+      "name": "Amundi Italy BTP Government Bond 1-3Y UCITS ETF Acc",
+      "exposure": "italy_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.amundietf.it/pdfDocuments/monthly-factsheet/LU1598691050/ITA/ITA/RETAIL/ETF",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "historical_distributions": true,
+      "notes": [
+        "Distribution policy changed to accumulation on 2026-07-13. Earlier dividends require a ledger; close-only historical backtest must not treat it as accumulating throughout."
+      ],
+      "history_source": "https://www.amundi.lu/retail/files/nuxeo/dl/4c1a28fd-25af-4f5e-8008-9ab4a0483710?inline=",
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00B3VWN393",
+      "ticker": "SXRL",
+      "exchange": "XETRA",
+      "provider_symbol": "SXRL.DE",
+      "name": "iShares USD Treasury Bond 3-7yr UCITS ETF USD Acc",
+      "exposure": "us_government_bonds",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/professionelle-anleger/de/produkte/253744/ishares-usd-government-bond-37-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "notes": [
+        "EUR listing, unhedged USD underlying currency exposure."
+      ],
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "LU0643975161",
+      "ticker": "X03G",
+      "exchange": "XETRA",
+      "provider_symbol": "X03G.DE",
+      "name": "Xtrackers II Germany Government Bond UCITS ETF 1C",
+      "exposure": "germany_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://etf.deutsche-am.com/download/asset/25dd9810-a166-42ac-ab04-72bf8d2fb9e0",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "IE00B4ND3602",
+      "ticker": "PPFB",
+      "exchange": "XETRA",
+      "provider_symbol": "PPFB.DE",
+      "name": "iShares Physical Gold ETC",
+      "exposure": "gold",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "NoIncome",
+      "source": "https://www.ishares.com/it/investitore-privato/it/literature/kiid/eu-priips-ishares-physical-gold-etc-ie00b4nd3602-en.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": false,
+      "product_type": "ETC",
+      "leverage": 1,
+      "inverse": false,
+      "replication": "physical_metal",
+      "notes": [
+        "ETC debt security, not a UCITS ETF."
+      ],
+      "exclusion_reason": "Historical data review unresolved; kept out of recommendations and new allocations"
+    },
+    {
+      "isin": "JE00B1VS3333",
+      "ticker": "PHAG",
+      "exchange": "MILAN",
+      "provider_symbol": "PHAG.MI",
+      "name": "WisdomTree Physical Silver",
+      "exposure": "silver",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "NoIncome",
+      "source": "https://www.wisdomtree.com/no/products/commodities/wisdomtree-physical-silver",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETC",
+      "leverage": 1,
+      "inverse": false,
+      "replication": "physical_metal",
+      "notes": [
+        "ETC debt security, not a UCITS ETF."
+      ]
+    },
+    {
+      "isin": "GB00B15KXV33",
+      "ticker": "CRUD",
+      "exchange": "MILAN",
+      "provider_symbol": "CRUD.MI",
+      "name": "WisdomTree WTI Crude Oil",
+      "exposure": "oil_wti",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "NoIncome",
+      "source": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-wti-crude-oil",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETC",
+      "leverage": 1,
+      "inverse": false,
+      "replication": "futures_index",
+      "notes": [
+        "ETC debt security, not a UCITS ETF.",
+        "Futures-index exposure with embedded roll effects; does not track the spot commodity one-for-one."
+      ]
+    },
+    {
+      "isin": "GB00B15KXQ89",
+      "ticker": "COPA",
+      "exchange": "MILAN",
+      "provider_symbol": "COPA.MI",
+      "name": "WisdomTree Copper",
+      "exposure": "copper",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "NoIncome",
+      "source": "https://www.wisdomtree.com/gb/resource-library/prospectus-and-regulatory-reports",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETC",
+      "leverage": 1,
+      "inverse": false,
+      "replication": "futures_index",
+      "notes": [
+        "ETC debt security, not a UCITS ETF.",
+        "Futures-index exposure with embedded roll effects; does not track the spot commodity one-for-one."
+      ]
+    },
+    {
+      "isin": "JE00B1VS3770",
+      "ticker": "PHAU",
+      "exchange": "MILAN",
+      "provider_symbol": "PHAU.MI",
+      "name": "WisdomTree Physical Gold",
+      "exposure": "gold",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "NoIncome",
+      "source": "https://www.wisdomtree.com/it/products/commodities/wisdomtree-physical-gold",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETC",
+      "leverage": 1,
+      "inverse": false,
+      "replication": "physical_metal",
+      "notes": [
+        "ETC debt security backed by physical gold, not a UCITS ETF."
+      ]
+    },
+    {
+      "isin": "IE00B0M62X26",
+      "ticker": "IBCI",
+      "provider_symbol": "IBCI.MI",
+      "name": "iShares EUR Inflation Linked Govt Bond UCITS ETF EUR (Acc)",
+      "exposure": "eurozone_inflation_linked_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "MILAN",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251739/ishares-inflation-linked-govt-bond-ucits-etf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BF4RFH31",
+      "ticker": "IUSN",
+      "provider_symbol": "IUSN.DE",
+      "name": "iShares MSCI World Small Cap UCITS ETF USD (Acc)",
+      "exposure": "developed_small_cap_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/296576/ishares-msci-world-small-cap-ucits-etf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "FR0014002H76",
+      "ticker": "MIBA",
+      "provider_symbol": "MIBA.MI",
+      "name": "Amundi FTSE MIB UCITS ETF Acc",
+      "exposure": "italy_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "MILAN",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.amundietf.it/it/privati/products/equity/amundi-ftse-mib-ucits-etf-acc/fr0014002h76",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    }
+  ],
+  "exposures": {
+    "developed_equity": {
+      "label": "Azioni paesi sviluppati",
+      "aliases": [
+        "world",
+        "msci world",
+        "sviluppati"
+      ]
+    },
+    "global_equity": {
+      "label": "Azioni globali sviluppati ed emergenti",
+      "aliases": [
+        "globale",
+        "all world",
+        "mondo completo"
+      ]
+    },
+    "us_equity": {
+      "label": "Azioni USA",
+      "aliases": [
+        "usa",
+        "america",
+        "azioni america",
+        "stati uniti",
+        "azioni usa"
+      ]
+    },
+    "europe_equity": {
+      "label": "Azioni Europa",
+      "aliases": [
+        "europa",
+        "azioni europa"
+      ]
+    },
+    "italy_equity": {
+      "label": "Azioni Italia",
+      "aliases": [
+        "italia",
+        "azioni italia"
+      ]
+    },
+    "japan_equity": {
+      "label": "Azioni Giappone",
+      "aliases": [
+        "giappone",
+        "japan"
+      ]
+    },
+    "uk_equity": {
+      "label": "Azioni Regno Unito",
+      "aliases": [
+        "regno unito",
+        "uk"
+      ]
+    },
+    "china_a_equity": {
+      "label": "Azioni Cina A",
+      "aliases": [
+        "cina",
+        "china",
+        "cina a"
+      ]
+    },
+    "india_equity": {
+      "label": "Azioni India",
+      "aliases": [
+        "india"
+      ]
+    },
+    "canada_equity": {
+      "label": "Azioni Canada",
+      "aliases": [
+        "canada"
+      ]
+    },
+    "pacific_ex_japan_equity": {
+      "label": "Azioni Pacifico escluso Giappone",
+      "aliases": [
+        "pacifico",
+        "pacific ex japan"
+      ]
+    },
+    "emerging_equity": {
+      "label": "Azioni mercati emergenti",
+      "aliases": [
+        "emergenti",
+        "mercati emergenti",
+        "emerging markets"
+      ]
+    },
+    "ai_equity": {
+      "label": "Intelligenza artificiale",
+      "aliases": [
+        "ai",
+        "intelligenza artificiale",
+        "artificial intelligence"
+      ]
+    },
+    "pharma_equity": {
+      "label": "Innovazione farmaceutica e biotecnologie",
+      "aliases": [
+        "pharma",
+        "farmaceutico",
+        "farmaceutica"
+      ]
+    },
+    "healthcare_equity": {
+      "label": "Salute e sanità USA",
+      "aliases": [
+        "healthcare",
+        "salute",
+        "sanita"
+      ]
+    },
+    "energy_equity": {
+      "label": "Società energetiche USA",
+      "aliases": [
+        "energetico",
+        "energia",
+        "energy"
+      ]
+    },
+    "semiconductor_equity": {
+      "label": "Semiconduttori",
+      "aliases": [
+        "semiconduttori",
+        "semiconductors"
+      ]
+    },
+    "italy_government_bonds": {
+      "label": "Bond governativi Italia 1–3 anni",
+      "aliases": [
+        "bond italia",
+        "btp",
+        "obbligazioni italiane"
+      ]
+    },
+    "us_government_bonds": {
+      "label": "Bond governativi USA 3–7 anni",
+      "aliases": [
+        "bond usa",
+        "treasury",
+        "obbligazioni usa"
+      ]
+    },
+    "germany_government_bonds": {
+      "label": "Bond governativi Germania",
+      "aliases": [
+        "bond germania",
+        "bund"
+      ]
+    },
+    "eurozone_government_bonds": {
+      "label": "Bond governativi Eurozona",
+      "aliases": [
+        "bond eurozona",
+        "governativi euro"
+      ]
+    },
+    "global_aggregate_bonds_eur_hedged": {
+      "label": "Bond globali con copertura EUR",
+      "aliases": [
+        "bond globali",
+        "global aggregate"
+      ]
+    },
+    "eur_investment_grade_corporate_bonds": {
+      "label": "Bond societari investment grade EUR",
+      "aliases": [
+        "bond societari",
+        "corporate eur"
+      ]
+    },
+    "gold": {
+      "label": "Oro fisico",
+      "aliases": [
+        "oro",
+        "gold"
+      ]
+    },
+    "silver": {
+      "label": "Argento fisico",
+      "aliases": [
+        "argento",
+        "silver"
+      ]
+    },
+    "oil_wti": {
+      "label": "Petrolio WTI tramite futures",
+      "aliases": [
+        "oil",
+        "petrolio",
+        "wti"
+      ]
+    },
+    "copper": {
+      "label": "Rame tramite futures",
+      "aliases": [
+        "rame",
+        "copper"
+      ]
+    },
+    "eurozone_inflation_linked_bonds": {
+      "label": "Bond governativi Eurozona indicizzati all’inflazione",
+      "aliases": [
+        "inflation linked",
+        "obbligazioni indicizzate inflazione",
+        "bond inflazione"
+      ]
+    },
+    "developed_small_cap_equity": {
+      "label": "Azioni small cap paesi sviluppati",
+      "aliases": [
+        "small cap",
+        "small caps",
+        "piccole imprese globali"
+      ]
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "excluded_series": [
+    "STLFSI4"
+  ],
+  "features": [
+    {
+      "feature": "WTI_MOM",
+      "series_id": "DCOILWTICO",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "commodities",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "GAS_MOM",
+      "series_id": "MHHNGSP",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "commodities",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "ENERGY_CPI_MOM",
+      "series_id": "CPIENGSL",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "inflation",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "BANK_LENDING",
+      "series_id": "DRTSCILM",
+      "aggregation": "carry",
+      "transform": "level",
+      "category": "credit",
+      "max_carry_months": 5
+    },
+    {
+      "feature": "VIX",
+      "series_id": "VIXCLS",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "financial_conditions",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "CREDIT_SPREAD",
+      "series_id": "BAA10Y",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "financial_conditions",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "HIGH_YIELD_SPREAD",
+      "series_id": "BAMLH0A0HYM2",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "financial_conditions",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "NFCI",
+      "series_id": "NFCI",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "financial_conditions",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "ANFCI",
+      "series_id": "ANFCI",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "financial_conditions",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "CPI_YOY",
+      "series_id": "CPIAUCSL",
+      "aggregation": "last",
+      "transform": "yoy",
+      "category": "inflation",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "CORE_CPI_YOY",
+      "series_id": "CPILFESL",
+      "aggregation": "last",
+      "transform": "yoy",
+      "category": "inflation",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "PCE_YOY",
+      "series_id": "PCEPI",
+      "aggregation": "last",
+      "transform": "yoy",
+      "category": "inflation",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "CORE_PCE_YOY",
+      "series_id": "PCEPILFE",
+      "aggregation": "last",
+      "transform": "yoy",
+      "category": "inflation",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "INDUSTRIAL_PRODUCTION_MOM",
+      "series_id": "INDPRO",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "activity",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "PAYROLLS_MOM",
+      "series_id": "PAYEMS",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "labor",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "UNEMPLOYMENT",
+      "series_id": "UNRATE",
+      "aggregation": "last",
+      "transform": "level",
+      "category": "labor",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "INITIAL_CLAIMS",
+      "series_id": "ICSA",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "labor",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "HOUSING_STARTS_MOM",
+      "series_id": "HOUST",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "housing",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "BUILDING_PERMITS_MOM",
+      "series_id": "PERMIT",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "housing",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "RETAIL_SALES_MOM",
+      "series_id": "RSAFS",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "consumption",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "CONSUMER_SENTIMENT",
+      "series_id": "UMCSENT",
+      "aggregation": "last",
+      "transform": "level",
+      "category": "consumption",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "FED_FUNDS",
+      "series_id": "FEDFUNDS",
+      "aggregation": "last",
+      "transform": "level",
+      "category": "rates",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "TREASURY_10Y",
+      "series_id": "GS10",
+      "aggregation": "last",
+      "transform": "level",
+      "category": "rates",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "TREASURY_2Y",
+      "series_id": "GS2",
+      "aggregation": "last",
+      "transform": "level",
+      "category": "rates",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "YIELD_CURVE",
+      "series_id": "T10Y2Y",
+      "aggregation": "mean",
+      "transform": "level",
+      "category": "rates",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "MONEY_SUPPLY_YOY",
+      "series_id": "M2SL",
+      "aggregation": "last",
+      "transform": "yoy",
+      "category": "money",
+      "max_carry_months": 0
+    },
+    {
+      "feature": "DOLLAR_MOM",
+      "series_id": "DTWEXBGS",
+      "aggregation": "last",
+      "transform": "mom",
+      "category": "currency",
+      "max_carry_months": 0
+    }
+  ]
+}

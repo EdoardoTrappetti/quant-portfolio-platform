@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "purpose": "User-selectable investment catalogue. No suitability ranking or automatic inclusion in portfolios.",
+  "notes": [
+    "EUNL and SXR8 overlap: do not interpret number of ETFs as independent risks.",
+    "Fund currency differs from trading currency; EUR listing does not remove underlying FX exposure.",
+    "No invented TER or broker tariff. Expense acquisition remains the KID pipeline.",
+    "User choices restrict the universe; no obligation to hold every chosen asset with positive weight.",
+    "Physical metals are ETCs. Oil/copper are futures-index ETCs. No leveraged/inverse products.",
+    "Some candidates may be catalogued but blocked for the chosen historical window.",
+    "2026-12-09 extension: prior 9 unresolved instruments disabled; historical experiment uses an immutable catalogue snapshot. MIBA needs its own historical eligibility check."
+  ],
+  "assets": [
+    {
+      "isin": "IE00BYZK4552",
+      "ticker": "2B76",
+      "provider_symbol": "2B76.DE",
+      "name": "iShares Automation & Robotics UCITS ETF USD (Acc)",
+      "exposure": "ai_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/284219/ishares-automation-robotics-ucits-etf",
+      "reviewed_on": "2026-12-10",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BYZK4776",
+      "ticker": "2B78",
+      "provider_symbol": "2B78.DE",
+      "name": "iShares Healthcare Innovation UCITS ETF USD (Acc)",
+      "exposure": "pharma_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/284216/ishares-healthcare-innovation-ucits-etf",
+      "reviewed_on": "2026-12-10",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BG47KH54",
+      "ticker": "VAGF",
+      "provider_symbol": "VAGF.DE",
+      "name": "Vanguard Global Aggregate Bond UCITS ETF EUR Hedged Accumulating",
+      "exposure": "global_aggregate_bonds_eur_hedged",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.vanguard.co.uk/professional/product/etf/bond/9443/global-aggregate-bond-ucits",
+      "reviewed_on": "2026-12-10",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    }
+  ],
+  "exposures": {
+    "developed_equity": {
+      "label": "Azioni paesi sviluppati",
+      "aliases": [
+        "world",
+        "msci world",
+        "sviluppati"
+      ]
+    },
+    "global_equity": {
+      "label": "Azioni globali sviluppati ed emergenti",
+      "aliases": [
+        "globale",
+        "all world",
+        "mondo completo"
+      ]
+    },
+    "us_equity": {
+      "label": "Azioni USA",
+      "aliases": [
+        "usa",
+        "america",
+        "azioni america",
+        "stati uniti",
+        "azioni usa"
+      ]
+    },
+    "europe_equity": {
+      "label": "Azioni Europa",
+      "aliases": [
+        "europa",
+        "azioni europa"
+      ]
+    },
+    "italy_equity": {
+      "label": "Azioni Italia",
+      "aliases": [
+        "italia",
+        "azioni italia"
+      ]
+    },
+    "japan_equity": {
+      "label": "Azioni Giappone",
+      "aliases": [
+        "giappone",
+        "japan"
+      ]
+    },
+    "uk_equity": {
+      "label": "Azioni Regno Unito",
+      "aliases": [
+        "regno unito",
+        "uk"
+      ]
+    },
+    "china_a_equity": {
+      "label": "Azioni Cina A",
+      "aliases": [
+        "cina",
+        "china",
+        "cina a"
+      ]
+    },
+    "india_equity": {
+      "label": "Azioni India",
+      "aliases": [
+        "india"
+      ]
+    },
+    "canada_equity": {
+      "label": "Azioni Canada",
+      "aliases": [
+        "canada"
+      ]
+    },
+    "pacific_ex_japan_equity": {
+      "label": "Azioni Pacifico escluso Giappone",
+      "aliases": [
+        "pacifico",
+        "pacific ex japan"
+      ]
+    },
+    "emerging_equity": {
+      "label": "Azioni mercati emergenti",
+      "aliases": [
+        "emergenti",
+        "mercati emergenti",
+        "emerging markets"
+      ]
+    },
+    "ai_equity": {
+      "label": "Intelligenza artificiale",
+      "aliases": [
+        "ai",
+        "intelligenza artificiale",
+        "artificial intelligence"
+      ]
+    },
+    "pharma_equity": {
+      "label": "Innovazione farmaceutica e biotecnologie",
+      "aliases": [
+        "pharma",
+        "farmaceutico",
+        "farmaceutica"
+      ]
+    },
+    "healthcare_equity": {
+      "label": "Salute e sanit\u00e0 USA",
+      "aliases": [
+        "healthcare",
+        "salute",
+        "sanita"
+      ]
+    },
+    "energy_equity": {
+      "label": "Societ\u00e0 energetiche USA",
+      "aliases": [
+        "energetico",
+        "energia",
+        "energy"
+      ]
+    },
+    "semiconductor_equity": {
+      "label": "Semiconduttori",
+      "aliases": [
+        "semiconduttori",
+        "semiconductors"
+      ]
+    },
+    "italy_government_bonds": {
+      "label": "Bond governativi Italia 1\u20133 anni",
+      "aliases": [
+        "bond italia",
+        "btp",
+        "obbligazioni italiane"
+      ]
+    },
+    "us_government_bonds": {
+      "label": "Bond governativi USA 3\u20137 anni",
+      "aliases": [
+        "bond usa",
+        "treasury",
+        "obbligazioni usa"
+      ]
+    },
+    "germany_government_bonds": {
+      "label": "Bond governativi Germania",
+      "aliases": [
+        "bond germania",
+        "bund"
+      ]
+    },
+    "eurozone_government_bonds": {
+      "label": "Bond governativi Eurozona",
+      "aliases": [
+        "bond eurozona",
+        "governativi euro"
+      ]
+    },
+    "global_aggregate_bonds_eur_hedged": {
+      "label": "Bond globali con copertura EUR",
+      "aliases": [
+        "bond globali",
+        "global aggregate"
+      ]
+    },
+    "eur_investment_grade_corporate_bonds": {
+      "label": "Bond societari investment grade EUR",
+      "aliases": [
+        "bond societari",
+        "corporate eur"
+      ]
+    },
+    "gold": {
+      "label": "Oro fisico",
+      "aliases": [
+        "oro",
+        "gold"
+      ]
+    },
+    "silver": {
+      "label": "Argento fisico",
+      "aliases": [
+        "argento",
+        "silver"
+      ]
+    },
+    "oil_wti": {
+      "label": "Petrolio WTI tramite futures",
+      "aliases": [
+        "oil",
+        "petrolio",
+        "wti"
+      ]
+    },
+    "copper": {
+      "label": "Rame tramite futures",
+      "aliases": [
+        "rame",
+        "copper"
+      ]
+    },
+    "eurozone_inflation_linked_bonds": {
+      "label": "Bond governativi Eurozona indicizzati all\u2019inflazione",
+      "aliases": [
+        "inflation linked",
+        "obbligazioni indicizzate inflazione",
+        "bond inflazione"
+      ]
+    },
+    "developed_small_cap_equity": {
+      "label": "Azioni small cap paesi sviluppati",
+      "aliases": [
+        "small cap",
+        "small caps",
+        "piccole imprese globali"
+      ]
+    }
+  }
+}

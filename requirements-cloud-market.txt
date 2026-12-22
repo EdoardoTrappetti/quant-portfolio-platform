@@ -1,0 +1,5 @@
+# Isolated provider environment matching the research provider versions.
+openbb-yfinance==1.6.3
+openbb-core==1.6.13
+yfinance==1.7.0
+python-dotenv==1.2.4

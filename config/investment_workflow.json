@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog": "config/investment_catalog.json",
+  "profiles": "config/risk_profiles.json",
+  "cache": "data/raw/openbb_bars",
+  "cache_start": "2010-01-01",
+  "cache_end": "2026-11-05",
+  "vintages": "data/processed/expanded_macro/macro_selected_vintages.csv",
+  "feature_manifest": "data/processed/expanded_macro/macro_feature_manifest.json",
+  "holdings_directory": "data/holdings",
+  "holdings_max_age_days": 45,
+  "scenario_fee": 1,
+  "scenario_spread_bps": 10,
+  "window": "rolling",
+  "dynamics": "markov"
+}

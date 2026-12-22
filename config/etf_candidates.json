@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "purpose": "Research candidates; current metadata, not point-in-time universe or broker availability",
+  "notes": [
+    "EUNL and SXR8 overlap: do not interpret number of ETFs as independent risks.",
+    "Fund currency differs from trading currency; EUR listing does not remove underlying FX exposure.",
+    "No invented TER or broker tariff. Expense acquisition remains the KID pipeline."
+  ],
+  "assets": [
+    {
+      "isin": "IE00B4L5Y983",
+      "ticker": "EUNL",
+      "provider_symbol": "EUNL.DE",
+      "name": "iShares Core MSCI World UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251882/ishares-core-msci-world-ucits-etf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true
+    },
+    {
+      "isin": "IE00B5BMR087",
+      "ticker": "SXR8",
+      "provider_symbol": "SXR8.DE",
+      "name": "iShares Core S&P 500 UCITS ETF USD (Acc)",
+      "exposure": "us_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.blackrock.com/uk/individual/products/253743/ishares-sp-500-b-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-09",
+      "enabled": true
+    },
+    {
+      "isin": "IE00BKM4GZ66",
+      "ticker": "IS3N",
+      "provider_symbol": "IS3N.DE",
+      "name": "iShares Core MSCI EM IMI UCITS ETF USD (Acc)",
+      "exposure": "emerging_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/professionelle-anleger/de/literature/fact-sheet/eimi-ishares-core-msci-em-imi-ucits-etf-fund-fact-sheet-en-de.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true
+    },
+    {
+      "isin": "IE00BDBRDM35",
+      "ticker": "EUNA",
+      "provider_symbol": "EUNA.DE",
+      "name": "iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc)",
+      "exposure": "global_aggregate_bonds_eur_hedged",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/de/privatanleger/de/literature/kiid/eu-priips-ishares-core-global-aggregate-bond-ucits-etf-eur-hedged-acc-ie00bdbrdm35-en.pdf",
+      "reviewed_on": "2026-12-09",
+      "enabled": true
+    },
+    {
+      "isin": "LU0290355717",
+      "ticker": "XGLE",
+      "provider_symbol": "XGLE.DE",
+      "name": "Xtrackers II Eurozone Government Bond UCITS ETF 1C",
+      "exposure": "eurozone_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://etf.deutsche-am.com/download/asset/c20c6b6d-d1d1-4b23-85a3-7b472b341115",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "listing_source": "https://live.deutsche-boerse.com/en/etf/xtrackers-ii-eurozone-government-bond-ucits-etf-1c/price-history/historical-prices-and-volumes"
+    },
+    {
+      "isin": "LU0478205379",
+      "ticker": "D5BG",
+      "provider_symbol": "D5BG.DE",
+      "name": "Xtrackers II EUR Corporate Bond UCITS ETF 1C",
+      "exposure": "eur_investment_grade_corporate_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://etf.deutsche-am.com/download/asset/de822568-70bf-4c56-a1c7-b1a8d5a3d3c4",
+      "reviewed_on": "2026-12-09",
+      "enabled": true,
+      "listing_source": "https://live.deutsche-boerse.com/en/etf/xtrackers-ii-eur-corporate-bond-ucits-etf-1c",
+      "mapping_note": "Current Xetra ticker D5BG; provider symbol D5BG.DE. The older Reuters XBLC.DE code printed in the issuer factsheet is not accepted by Yahoo.",
+      "provider_mapping_source": "https://finance.yahoo.com/quote/D5BG.DE/"
+    }
+  ]
+}

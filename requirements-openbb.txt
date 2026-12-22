@@ -1,0 +1,4 @@
+# Use a separate virtual environment for the OpenBB V4 provider interface.
+openbb==4.7.2
+openbb-yfinance==1.6.3
+python-dotenv==1.2.4

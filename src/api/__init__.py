@@ -1,0 +1,1 @@
+"""Frontend investment planning API."""

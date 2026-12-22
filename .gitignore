@@ -218,3 +218,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ETF Database
+data/etf/*.sqlite
+.tools/
+
+.local_share/
+
+# Local datasets, customer accounts, research outputs and backups
+/data/
+/backups/
+/*.json
+.DS_Store
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/config/frontend_update.json
+.cloud_runtime/
