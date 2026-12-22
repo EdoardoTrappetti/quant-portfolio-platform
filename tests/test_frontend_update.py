@@ -25,6 +25,32 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(command[1:4],['-u','-m','src.operations.frontend_update'])
             self.assertNotIn('shell',launch.call_args.kwargs)
 
+    def cloud(self):
+        (self.root/'cloud_manifest.json').write_text('{}')
+        (self.root/'config').mkdir()
+        python=self.root/'market-python';python.touch()
+        (self.root/'config/frontend_update.json').write_text(json.dumps({'market_python':str(python)}))
+
+    def test_missing_cloud_secret_preserves_ready_data_and_never_launches(self):
+        self.cloud();original=self.gate.read_bytes()
+        with patch.dict(job.os.environ,{},clear=True),patch.object(job.subprocess,'Popen') as launch:
+            with self.assertRaisesRegex(ValueError,'non è ancora configurato'):job.start(self.root)
+            launch.assert_not_called()
+        self.assertEqual(self.gate.read_bytes(),original)
+
+    def test_invalid_cloud_connection_preserves_data_and_hides_credentials(self):
+        self.cloud();original=self.gate.read_bytes()
+        with patch.dict(job.os.environ,{'FRED_API_KEY':'private-fixture'}),patch.object(job.requests,'get',side_effect=job.requests.ConnectionError('api_key=private-fixture')),patch.object(job.subprocess,'Popen') as launch:
+            with self.assertRaises(ValueError) as error:job.start(self.root)
+            self.assertNotIn('private-fixture',str(error.exception));launch.assert_not_called()
+        self.assertEqual(self.gate.read_bytes(),original)
+
+    def test_cloud_preflight_allows_verified_connection(self):
+        self.cloud();response=Mock(status_code=200);response.json.return_value={'seriess':[{'id':'CPIAUCSL'}]}
+        process=Mock(pid=321);process.poll.return_value=None
+        with patch.dict(job.os.environ,{'FRED_API_KEY':'private-fixture'}),patch.object(job.requests,'get',return_value=response),patch.object(job.subprocess,'Popen',return_value=process):
+            self.assertEqual(job.start(self.root)['status'],'queued')
+
     def seed(self):
         job.write(self.root,{'id':'a'*32,'status':'queued','pid':999999})
 

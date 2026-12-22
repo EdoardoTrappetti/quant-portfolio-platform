@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import uuid
+import requests
 
 ROOT=Path(__file__).resolve().parents[2]
 ACTIVE={'queued','running'}
@@ -48,14 +49,41 @@ def status(root=ROOT):
     return state
 
 
+def configuration_issue(root=ROOT):
+    root=Path(root)
+    if not (root/'cloud_manifest.json').is_file():return None
+    if not os.getenv('FRED_API_KEY','').strip():
+        return 'L’aggiornamento sul server non è ancora configurato. Il gestore deve completare il collegamento ai dati macroeconomici.'
+    config=root/'config/frontend_update.json'
+    try:python=json.loads(config.read_text()).get('market_python')
+    except (OSError,ValueError):python=None
+    if not python or not (root/Path(python)).is_file():
+        return 'L’ambiente per aggiornare i dati sul server non è pronto. Il gestore deve completare la preparazione.'
+    return None
+
+
+def check_cloud_connection(root=ROOT):
+    if not (Path(root)/'cloud_manifest.json').is_file():return
+    try:
+        response=requests.get('https://api.stlouisfed.org/fred/series',
+            params={'series_id':'CPIAUCSL','api_key':os.environ.get('FRED_API_KEY'),'file_type':'json'},timeout=(5,15))
+        valid=response.status_code==200 and bool(response.json().get('seriess'))
+    except (requests.RequestException,ValueError):valid=False
+    if not valid:raise ValueError('Il collegamento ai dati macroeconomici non risponde o non è autorizzato. Riprova o contatta il gestore; i dati disponibili non sono stati modificati.')
+
+
 def start(root=ROOT):
     """Fixed server-side command only. Repeated clicks reuse the existing job."""
-    root=Path(root);out=folder(root);out.mkdir(parents=True,exist_ok=True)
+    root=Path(root)
+    issue=configuration_issue(root)
+    if issue:raise ValueError(issue)
+    out=folder(root);out.mkdir(parents=True,exist_ok=True)
     with (out/'update.lock').open('a') as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:return status(root)
         current=status(root)
         if current.get('status') in ACTIVE:return current
+        check_cloud_connection(root)
         ident=uuid.uuid4().hex
         state={'id':ident,'status':'queued','phase':'queued','started_at':datetime.now(timezone.utc).isoformat()}
         with (out/(ident+'.log')).open('wb') as log:

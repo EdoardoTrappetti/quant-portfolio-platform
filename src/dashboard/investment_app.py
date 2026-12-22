@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
-from ..operations.frontend_update import status as update_status,start as start_update,PHASES,ACTIVE
+from ..operations.frontend_update import status as update_status,start as start_update,PHASES,ACTIVE,configuration_issue
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,compass
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
@@ -66,7 +66,7 @@ def data_controls():
     active=state.get('status') in ACTIVE
     if active:
         st.info(PHASES.get(state.get('phase'),'Aggiornamento dei dati in corso')+'… Puoi cambiare pagina: il lavoro continua.')
-        st.write('Può richiedere diversi minuti. Non chiudere il processo che mantiene attivo il sito.')
+        st.write('Può richiedere diversi minuti. Puoi lasciare aperta questa pagina per seguire l’avanzamento.')
     elif state.get('status')=='succeeded':
         if st.session_state.get('data_block_reason'):st.write('L’ultimo aggiornamento è terminato, ma è necessaria una nuova verifica dei dati.')
         else:st.success(state['message'])
@@ -80,10 +80,13 @@ def data_controls():
                     'NON_PRESENTE_NELL_ELENCO_PUBBLICO_TR':'strumento non confermato nell’elenco del broker',
                     'ELENCO_BROKER_SCADUTO':'elenco del broker da aggiornare','TARIFFA_NON_VERIFICATA':'costi del broker da verificare'}
             for row in state['problems']:st.write(row['ticker']+': '+', '.join(labels.get(r,'dato da verificare') for r in row['reasons']))
-    if st.button('Aggiorna i dati',disabled=active,key='refresh_site_data',icon=':material/refresh:'):
+    issue=configuration_issue()
+    if issue:st.info(issue)
+    if st.button('Aggiorna i dati',disabled=active or bool(issue),key='refresh_site_data',icon=':material/refresh:'):
         try:
             job=start_update();st.session_state['_update_seen']=(job.get('id'),job.get('status'),job.get('phase'))
             catalog.clear();st.rerun(scope='app')
+        except ValueError as exc:st.error(str(exc))
         except OSError:st.error('Non è stato possibile avviare l’aggiornamento. Riprova tra poco.')
     if st.button('Ricontrolla la disponibilità',disabled=active,key='retry_data'):
         catalog.clear();st.rerun(scope='app')
@@ -101,7 +104,7 @@ def render_result(result,request):
         st.subheader('Come si distribuisce il tuo investimento')
         frame=pd.DataFrame([{'Area':human_label(r.get('exposure'),r['label']),'Quota':r['weight'],'Importo':r['amount_eur']} for r in rows])
         if not frame.empty:
-            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=330,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240,columns=1)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=330,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
             st.altair_chart(chart,width='stretch')
         st.write('Più ETF non significano sempre più diversificazione.')
     with right:
