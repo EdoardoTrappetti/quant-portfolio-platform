@@ -60,5 +60,16 @@ def ensure_market_environment(root=ROOT):
 
 def refresh_gate(root=ROOT):
     from .frontend_readiness import build
+    from datetime import datetime, timezone
+    root = Path(root)
+    config = json.loads((root / 'config/investment_workflow_frontend.json').read_text())
+    if config.get('model_cadence') == 'monthly':
+        # A monthly model does not extend the validity of the broker's public list.
+        record = root / 'data/brokers/official_universe/it_universe.json'
+        metadata = json.loads(record.read_text())
+        pdf = record.parent / (metadata['sha256'] + '.pdf')
+        if datetime.now(timezone.utc).timestamp() - pdf.stat().st_mtime > 29 * 86400:
+            from .prepare_frontend import refresh_public_universe
+            refresh_public_universe(root)
     # Revalidate existing evidence; never change source observation dates or costs.
     return build(root)

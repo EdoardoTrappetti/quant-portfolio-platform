@@ -78,7 +78,8 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
         input_files['vintages']={'path':str(vintages),'sha256':digest(vintages)}
         catalog=load_catalog(path('catalog'));all_keys=list(dict.fromkeys(a['exposure'] for a in catalog['assets'] if a.get('enabled',True)))
         keys=[resolve(catalog,e) for e in exposures] if exposures else all_keys
-        available,_,diagnostics=eligible_candidates(catalog,keys,cache,start,end,as_of.replace(day=1),as_of,36)
+        model_as_of=date.fromisoformat(config['model_as_of']) if config.get('model_cadence')=='monthly' and not refresh else as_of
+        available,_,diagnostics=eligible_candidates(catalog,keys,cache,start,end,model_as_of.replace(day=1),model_as_of,36)
         checks={'candidate_checks':diagnostics,'as_of':str(as_of),'live_request':as_of==today,
             'provider_payload_audit':str(folder/'market/provider_payload_audit.json') if refresh else None,
             'data_policy':'No allocation on stale/missing quotes or unavailable macro; no historical holdings injected into earlier decisions'}
@@ -86,10 +87,16 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
             keys=[k for k in keys if any(a['exposure']==k for a,_ in available.values())]
             checks['excluded_exposures']=[k for k in all_keys if k not in keys]
         if not keys:raise ValueError('No currently eligible exposure')
+        monthly_args={}
+        if config.get('model_cadence')=='monthly' and not refresh:
+            from ..data_collection.recent_quotes import obtain
+            quotes,evidence=obtain(root,path('catalog'),list(available),as_of)
+            input_files['recent_quotes']=evidence
+            monthly_args={'model_as_of':model_as_of,'execution_quotes':quotes}
         report=(proposer or propose)(catalog_path=path('catalog'),profiles_path=path('profiles'),profile_name=profile,as_of=as_of,
             cache=cache,cache_start=start,cache_end=end,vintages=vintages,feature_manifest=path('feature_manifest'),exposures=keys,choices=choices or {},
             capital=capital if capital is not None else 10000,holdings=account if mode=='existing' else None,contribution=contribution,
-            fee=config['scenario_fee'],spread_bps=config['scenario_spread_bps'],gamma=gamma,cap=max_weight,horizon=horizon_years,inflation=inflation,window=window or config.get('window','rolling'),dynamics=dynamics or config.get('dynamics','markov'))
+            fee=config['scenario_fee'],spread_bps=config['scenario_spread_bps'],gamma=gamma,cap=max_weight,horizon=horizon_years,inflation=inflation,window=window or config.get('window','rolling'),dynamics=dynamics or config.get('dynamics','markov'),**monthly_args)
     except (OSError,ValueError,TypeError,KeyError,RuntimeError,subprocess.SubprocessError) as exc:
         report={'schema_version':1,'status':'blocked','reason':str(exc),'as_of':str(as_of),'profile_name':profile}
     if policy_snapshot(root,{})['code_sha256']!=policy['code_sha256']:

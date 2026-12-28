@@ -97,6 +97,8 @@ def render_result(result,request):
     intro=f"{euros(capital)} · " if capital is not None else 'Conto esistente · '
     profile=result['profile']['name'].capitalize()
     st.markdown(f'<div class="result-banner"><h2>Una proposta da capire, prima di scegliere.</h2><p>{html.escape(intro+profile+" · Calcolata il "+result["as_of"])}</p></div>',unsafe_allow_html=True)
+    if result.get('methodology',{}).get('pricing_mode')=='recent_completed_close':
+        st.write('Modello aggiornato al '+result['methodology']['model_as_of']+' · Prezzi di chiusura del '+result['methodology']['price_date']+'. Verifica il prezzo effettivo nel broker.')
     if result['decision']=='HOLD':st.info('La proposta è mantenere gli investimenti attuali: il modello non trova un cambiamento che giustifichi i costi.')
     left,right=st.columns([1,1.35],gap='large')
     rows=[r for r in result['portfolio'] if r['weight']>1e-8]

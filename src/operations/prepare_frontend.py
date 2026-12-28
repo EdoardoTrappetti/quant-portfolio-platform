@@ -32,7 +32,7 @@ def refresh_public_universe(root=ROOT):
     target=folder/'it_universe.json';tmp=target.with_suffix('.tmp');tmp.write_text(json.dumps(record));tmp.replace(target)
     return record
 
-def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None):
+def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None,monthly_model=False):
     notify=progress or (lambda phase: print(phase,flush=True))
     root=Path(root);config_path=root/'config/investment_workflow_frontend.json';config=json.loads(config_path.read_text());out=root/'data/processed/frontend_ready';out.mkdir(parents=True,exist_ok=True)
     if refresh:
@@ -50,6 +50,8 @@ def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None):
         result=run(config_path=config_path,mode='new',capital=10000,as_of=datetime.now(ZoneInfo('Europe/Rome')).date(),refresh=True,market_python=market_python,root=root)
         if result['status']!='ok':raise ValueError('Operational refresh blocked; inspect '+str(result['folder']))
         folder=Path(result['folder']);config.update(cache=str((folder/'price_cache').relative_to(root)),cache_end=str(datetime.now(ZoneInfo('Europe/Rome')).date()),vintages=str((folder/'macro/macro_candidates_vintages.csv').relative_to(root)))
+        if monthly_model or config.get('model_cadence')=='monthly':
+            config.update(model_cadence='monthly',model_as_of=config['cache_end'])
         temp=config_path.with_suffix('.tmp');temp.write_text(json.dumps(config,indent=2)+'\n');temp.replace(config_path)
         print('Inputs updated. Restart any running API after validation.',flush=True)
     notify('validation')
@@ -59,7 +61,7 @@ def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None):
     return result
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--refresh',action='store_true');p.add_argument('--market-python',type=Path);a=p.parse_args()
-    result=prepare(refresh=a.refresh,market_python=a.market_python)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--refresh',action='store_true');p.add_argument('--market-python',type=Path);p.add_argument('--monthly-model',action='store_true');a=p.parse_args()
+    result=prepare(refresh=a.refresh,market_python=a.market_python,monthly_model=a.monthly_model)
     return 0 if result['ready_for_frontend_planning'] else 2
 if __name__=='__main__':raise SystemExit(main())

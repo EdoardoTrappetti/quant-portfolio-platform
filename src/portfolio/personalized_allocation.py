@@ -93,7 +93,7 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
             vintages,feature_manifest,exposures=None,choices=None,capital=10000,holdings=None,
             contribution=0,gamma=None,cap=.65,fee,spread_bps,horizon=1,
             inflation=None,window='rolling',dynamics='markov',training_months=120,
-            min_months=36,components=6):
+            min_months=36,components=6,model_as_of=None,execution_quotes=None):
     if (as_of>date.today() or as_of<=cache_start or not math.isfinite(capital) or capital<=0
         or not math.isfinite(contribution) or contribution<0 or min_months<24
         or training_months<min_months): raise ValueError('Invalid date, capital or training interval')
@@ -106,10 +106,15 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
     user_choices={resolve(catalog,k):v for k,v in (choices or {}).items()}
     # Validate explicit ISIN/category assignments before inspecting alternatives.
     build_selection(catalog_path,keys,user_choices)
-    cutoff=as_of.replace(day=1)
-    available,sources,diagnostics=eligible_candidates(catalog,keys,cache,cache_start,cache_end,cutoff,as_of,min_months)
+    reference=model_as_of or as_of
+    if reference>as_of or (model_as_of and (as_of-reference).days>35):
+        raise ValueError('Monthly model is future-dated or older than 35 days')
+    if model_as_of and execution_quotes is None:raise ValueError('Monthly model requires recent execution quotes')
+    cutoff=reference.replace(day=1)
+    available,sources,diagnostics=eligible_candidates(catalog,keys,cache,cache_start,cache_end,cutoff,reference,min_months)
     base={'schema_version':1,'mode':'research_personalized_allocation','as_of':str(as_of),'information_before':str(cutoff),
         'profile':p,'requested_exposures':keys,'explicit_user_choices':user_choices,'data_diagnostics':diagnostics,
+        'model_as_of':str(reference),'pricing_mode':'recent_completed_close' if execution_quotes is not None else 'cached_research_close',
         'catalog_sha256':digest(catalog_path),'profile_policy_sha256':digest(profiles_path),
         'strategy_settings':{'training_months':training_months,'min_months':min_months,'components':components},
         'scenario':{'fixed_fee_per_order':fee,'full_bid_ask_spread_bps':spread_bps,
@@ -130,8 +135,8 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
                 return {**base,'status':'blocked','reason':'Explicit user choice fails data checks; no automatic replacement'}
     ids=list(available)
     common=sorted(set.intersection(*(set(rows) for _,rows in available.values())))
-    quote_days=[d for d in common if d<as_of]
-    if not quote_days or (as_of-max(quote_days)).days>7:
+    quote_days=[d for d in common if d<reference]
+    if not quote_days or (reference-max(quote_days)).days>7:
         return {**base,'status':'blocked','reason':'No fresh common quote before as_of'}
     if any(weekdays_between(left,right)>5 for left,right in zip(common,common[1:])):
         return {**base,'status':'blocked','reason':'Common-session gaps require review; no silent filling'}
@@ -156,9 +161,13 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
     moments=estimate(macro,ReturnPanel(returns,ids),min_months=min_months)
     if moments['status']!='ok': return {**base,'status':'blocked','reason':moments['reason'],'macro':macro,'moments':moments}
     _,estimate_ids,mu,cov=select_estimate({'currency':'EUR','returns_basis':'net_of_ongoing_costs',
-                                        'calibrations':[moments]},str(as_of),'EUR')
+                                        'calibrations':[moments]},str(reference),'EUR')
     if list(estimate_ids)!=ids: raise RuntimeError('Estimate asset ordering differs')
     quote=prices[quote_day]
+    if execution_quotes is not None:
+        from ..data_collection.recent_quotes import prices_for
+        quote_day,current_prices=prices_for(ids,execution_quotes,as_of)
+        quote=np.array(current_prices)
     if holdings is not None:
         if not isinstance(holdings,dict) or not isinstance(holdings.get('positions'),dict) or 'cash' not in holdings:
             raise ValueError('Holdings require currency, cash and a positions object')

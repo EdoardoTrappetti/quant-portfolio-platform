@@ -2,9 +2,13 @@
 
 ## Stato
 
-Il codice e il modello di lavoro automatico sono predisposti. Il lavoro rimane disattivato finché non viene impostata la variabile `MONTHLY_DATA_ENABLED=true` nel repository **privato** di distribuzione e configurato il Secret `FRED_API_KEY` per GitHub Actions. La chiave già presente su Streamlit non viene copiata automaticamente a un altro servizio.
+Il lavoro usa il repository **privato** di distribuzione, la variabile `MONTHLY_DATA_ENABLED=true` e il Secret `FRED_API_KEY` di GitHub Actions. La chiave viene configurata separatamente da Streamlit, soltanto dopo autorizzazione del gestore; non compare nei file del progetto.
 
-La scelta tra prezzi mensili di riferimento e prezzi recenti per gli importi deve precedere l’attivazione. I controlli attuali sulla freschezza restano rigorosi: programmare un download mensile, da solo, non rende idonei prezzi vecchi per una proposta corrente.
+La modalità adottata è **modello mensile e prezzi recenti**. Il pacchetto congela lo storico ETF, i dati macro e la data del modello (`model_as_of`). La stima viene ricostruita da questi stessi input anche al cambio di mese, fino al prossimo snapshot verificato; dopo 35 giorni il modello richiede un aggiornamento.
+
+Quando si crea una proposta vengono acquisiti separatamente gli ultimi prezzi di chiusura completati, attraverso OpenBB/yfinance. La richiesta usa una cache della sola giornata e una seduta osservata comune, strettamente precedente alla data della proposta e non più vecchia di sette giorni di calendario. Questi prezzi aggiornano valorizzazioni, quantità e valutazione dei costi senza entrare nello storico del modello mensile. Non sono quotazioni live bid/ask né prezzi di esecuzione garantiti. La data del modello e quella dei prezzi sono mostrate nel risultato.
+
+I controlli su documenti, composizioni e condizioni del broker restano applicati alla data attuale e vengono ripetuti giornalmente al primo utilizzo del sito. L’elenco pubblico del broker viene riacquisito quando necessario, prima della scadenza del controllo; non vengono prolungate artificialmente le date dei documenti. Un errore nel prezzo recente blocca la nuova proposta, senza usare silenziosamente i prezzi del modello.
 
 ## Funzionamento
 
@@ -34,6 +38,7 @@ Dal repository principale, per verificare isolamento, mancata pubblicazione su e
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -p test_monthly_refresh.py
+.venv/bin/python -m unittest discover -s tests -p test_recent_quotes.py
 ```
 
 Per leggere la ricevuta dell’ultimo snapshot automatico di una copia cloud:
@@ -42,7 +47,7 @@ Per leggere la ricevuta dell’ultimo snapshot automatico di una copia cloud:
 .venv/bin/python -m src.operations.monthly_refresh status --root /percorso/copia-cloud
 ```
 
-Prima dell’attivazione è normale leggere `not_yet_published`.
+Prima della prima pubblicazione riuscita è normale leggere `not_yet_published`. La ricevuta descrive l’ultimo snapshot automatico; non certifica che un vecchio documento sia ancora valido oggi.
 
 Per preparare una release locale senza pubblicarla, con `FRED_API_KEY` già nell’ambiente e un interprete con il provider configurato:
 

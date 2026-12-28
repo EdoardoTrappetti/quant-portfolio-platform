@@ -26,7 +26,10 @@ def build(root=ROOT,now=None):
     review_isins={r['isin'] for r in latest_kid_refresh.get('coverage',[]) if r.get('status') not in ('verified_kid','cached_verified_cost','excluded_instrument')}
     active=[a for a in catalog['assets'] if a.get('enabled',True)];keys=list(dict.fromkeys(a['exposure'] for a in active))
     from datetime import date
-    available,_,diags=eligible_candidates(catalog,keys,root/config['cache'],date.fromisoformat(config['cache_start']),date.fromisoformat(config['cache_end']),today.replace(day=1),today,36)
+    model_day=date.fromisoformat(config['model_as_of']) if config.get('model_cadence')=='monthly' else today
+    if model_day>today or (config.get('model_cadence')=='monthly' and (today-model_day).days>35):
+        raise ValueError('Monthly model requires a new verified snapshot')
+    available,_,diags=eligible_candidates(catalog,keys,root/config['cache'],date.fromisoformat(config['cache_start']),date.fromisoformat(config['cache_end']),model_day.replace(day=1),model_day,36)
     diagnostics={r['asset_id']:r for r in diags}
     public_path=root/'data/brokers/official_universe/it_universe.json';public=json.loads(public_path.read_text())
     pdf=public_path.parent/(public['sha256']+'.pdf')
@@ -76,7 +79,7 @@ def build(root=ROOT,now=None):
             for e in snapshot.get('raw_evidence',[]):fingerprints[e['path']]=e['sha256']
         market=row.get('market',{}).get('source') or {}
         if isinstance(market,dict) and market.get('cache'):fingerprints[str(Path(market['cache']).resolve())]=digest(market['cache'])
-    result={'schema_version':1,'generated_at':now.isoformat(),'status':'ready_for_planning' if rows and all(r['eligible_for_planning'] for r in rows) else 'blocked',
+    result={'schema_version':1,'generated_at':now.isoformat(),'model_as_of':str(model_day),'model_cadence':config.get('model_cadence','request_month'),'status':'ready_for_planning' if rows and all(r['eligible_for_planning'] for r in rows) else 'blocked',
         'ready_for_frontend_planning':bool(rows and all(r['eligible_for_planning'] for r in rows)),
         'broker_execution_ready':False,'assets':rows,'input_sha256':fingerprints,'public_broker_universe':{'source':public['source'],'sha256':public['sha256'],'observed_at':observed.isoformat()},
         'excluded':[{'isin':a['isin'],'name':a['name'],'reason':a.get('exclusion_reason'),'replacement_isin':a.get('replacement_isin')} for a in catalog['assets'] if not a.get('enabled',True)],

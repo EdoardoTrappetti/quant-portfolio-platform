@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.parse import quote, quote_plus
 
 from .cloud_bundle import PRIVATE, digest, export
 from .cloud_runtime import initialize
@@ -22,6 +23,17 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT = 'data/processed/frontend_ready/monthly_snapshot.json'
 MAX_FILE_BYTES = 95_000_000
 MAX_BUNDLE_BYTES = 250_000_000
+
+
+def safe_diagnostics(path):
+    from .backend_pipeline import redact
+    text = Path(path).read_text(errors='replace')
+    for key in ('FRED_API_KEY', 'GITHUB_TOKEN', 'GH_TOKEN'):
+        value = os.environ.get(key, '')
+        if value:
+            for encoded in (value, quote(value, safe=''), quote_plus(value)):
+                text = text.replace(encoded, '[REDACTED]')
+    return '\n'.join(redact(text).splitlines()[-45:])[-12000:]
 
 
 def manifest_files(root):
@@ -84,14 +96,20 @@ def create(root=ROOT, *, output, market_python=None, executor=None):
             shutil.copy2(root / name, dest)
         shutil.copy2(root / 'cloud_manifest.json', working / 'cloud_manifest.json')
         initialize(working)
-        command = [sys.executable, '-u', '-m', 'src.operations.prepare_frontend', '--refresh']
+        command = [sys.executable, '-u', '-m', 'src.operations.prepare_frontend', '--refresh', '--monthly-model']
         if market_python:
             command += ['--market-python', str(Path(market_python).resolve())]
         # Provider output may contain credential URLs: retain only inside the temporary folder.
-        with (Path(temp) / 'refresh.log').open('wb') as log:
-            result = (executor or subprocess.run)(command, cwd=working, stdout=log,
-                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=2400, check=False)
+        logfile = Path(temp) / 'refresh.log'
+        try:
+            with logfile.open('wb') as log:
+                result = (executor or subprocess.run)(command, cwd=working, stdout=log,
+                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=2400, check=False)
+        except subprocess.SubprocessError:
+            print(safe_diagnostics(logfile), file=sys.stderr)
+            raise
         if result.returncode:
+            print(safe_diagnostics(logfile), file=sys.stderr)
             raise ValueError('Acquisizione o controlli falliti: lo snapshot pubblicato è invariato')
         gate = json.loads((working / 'data/processed/frontend_ready/readiness.json').read_text())
         if not gate.get('ready_for_frontend_planning'):

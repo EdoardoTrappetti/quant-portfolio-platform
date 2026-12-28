@@ -132,7 +132,7 @@ class InvestmentService:
                 'required_actions':['Verificare nell’app idoneità, frazioni e tipo di ordine per gli ISIN scelti.','Controllare quotazioni e costi nell’anteprima prima di confermare.'],'orders_submitted':False},
             'similarity':{k:v for k,v in raw['similarity_advice'].items() if k not in ('evidence','catalog_sha256')},'coverage':raw['overlap']['dimensions'],'warnings':r['warnings'],
             'advanced_url':f'/v1/allocations/{ident}/advanced','methodology':{'window':raw['model']['window'],'dynamics':raw['model']['dynamics'],
-                'information_before':raw['information_before'],'price_date':raw['quote_date'],'search':'approximate_deterministic','long_only':True}}
+                'information_before':raw['information_before'],'model_as_of':raw.get('model_as_of',raw['as_of']),'price_date':raw['quote_date'],'pricing_mode':raw.get('pricing_mode','cached_research_close'),'search':'approximate_deterministic','long_only':True}}
     def allocation(self,ident,advanced=False):
         if not re.fullmatch('[a-f0-9]{32}',ident):raise ServiceError(404,'NOT_FOUND','Proposta non trovata.')
         path=self.runs/ident/('advanced.json' if advanced else 'response.json')
