@@ -90,7 +90,9 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
         monthly_args={}
         if config.get('model_cadence')=='monthly' and not refresh:
             from ..data_collection.recent_quotes import obtain
+            checks['recent_quotes_status']='pending'
             quotes,evidence=obtain(root,path('catalog'),list(available),as_of)
+            checks['recent_quotes_status']='verified'
             input_files['recent_quotes']=evidence
             monthly_args={'model_as_of':model_as_of,'execution_quotes':quotes}
         report=(proposer or propose)(catalog_path=path('catalog'),profiles_path=path('profiles'),profile_name=profile,as_of=as_of,
@@ -98,6 +100,7 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
             capital=capital if capital is not None else 10000,holdings=account if mode=='existing' else None,contribution=contribution,
             fee=config['scenario_fee'],spread_bps=config['scenario_spread_bps'],gamma=gamma,cap=max_weight,horizon=horizon_years,inflation=inflation,window=window or config.get('window','rolling'),dynamics=dynamics or config.get('dynamics','markov'),**monthly_args)
     except (OSError,ValueError,TypeError,KeyError,RuntimeError,subprocess.SubprocessError) as exc:
+        if checks.get('recent_quotes_status')=='pending':checks['recent_quotes_status']='unavailable'
         report={'schema_version':1,'status':'blocked','reason':str(exc),'as_of':str(as_of),'profile_name':profile}
     if policy_snapshot(root,{})['code_sha256']!=policy['code_sha256']:
         report={'status':'blocked','as_of':str(as_of),'reason':'Source code changed during run; retry with a stable version'}

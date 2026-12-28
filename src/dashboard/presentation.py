@@ -54,6 +54,7 @@ def friendly_error(code):
     return {'ALLOCATION_NOT_FEASIBLE':'Con questo importo e queste preferenze non troviamo una proposta che rispetti i vincoli. Puoi ampliare le aree scelte o rivedere importo e profilo.',
       'LEGACY_HOLDINGS_REVIEW':'Una delle tue posizioni non fa più parte del catalogo verificato. Serve valutarla separatamente: non la venderemo né la sostituiremo in automatico.',
       'DATA_REFRESH_REQUIRED':'I dati hanno bisogno di essere aggiornati. La proposta tornerà disponibile dopo i controlli.',
+      'RECENT_QUOTES_UNAVAILABLE':'I prezzi recenti non sono disponibili o non hanno superato i controlli. Riprova più tardi.',
       'DATA_CHANGED':'Sono cambiate alcune fonti: stiamo proteggendo la coerenza della proposta. Occorre ripetere i controlli sui dati.',
       'RESTART_REQUIRED':'La configurazione è stata aggiornata. Riapri la pagina per caricare la nuova versione.',
       'EXCLUDED_ASSET':'Questo strumento non è disponibile nel catalogo verificato. Scegli una delle alternative indicate.',

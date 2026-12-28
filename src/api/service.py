@@ -111,7 +111,10 @@ class InvestmentService:
             horizon_years=horizon,inflation=inflation,window=window,dynamics=dynamics)
         raw=json.loads(Path(summary['allocation']).read_text());(job/'advanced.json').write_text(json.dumps(raw,allow_nan=False))
         view=self.present(raw,ident);(job/'response.json').write_text(json.dumps(view,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
-        if raw['status']!='ok':raise ServiceError(409,'ALLOCATION_NOT_FEASIBLE','Nessuna proposta ammissibile con questi dati e vincoli.',{'id':ident,'reason':raw.get('reason')})
+        if raw['status']!='ok':
+            if raw.get('operational_checks',{}).get('recent_quotes_status')=='unavailable':
+                raise ServiceError(503,'RECENT_QUOTES_UNAVAILABLE','I prezzi recenti non sono disponibili o richiedono una verifica. Riprova più tardi.',{'id':ident})
+            raise ServiceError(409,'ALLOCATION_NOT_FEASIBLE','Nessuna proposta ammissibile con questi dati e vincoli.',{'id':ident,'reason':raw.get('reason')})
         return view
     def present(self,raw,ident):
         if raw.get('status')!='ok':return {'schema_version':1,'id':ident,'status':'blocked','reason':raw.get('reason')}

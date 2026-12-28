@@ -30,7 +30,7 @@ Le versioni valide rimangono nella cronologia del repository privato, indipenden
 
 Il lavoro usa un runner Linux standard, ha un limite di 45 minuti, non crea cache o artifact di Actions e impedisce l’esecuzione contemporanea di due aggiornamenti. L’esecuzione usa le risorse incluse nel piano GitHub; la disponibilità gratuita dipende dalla quota residua dell’account. Non vengono acquistate risorse aggiuntive né modificati i limiti di spesa.
 
-I dati possono far crescere la cronologia Git: ogni file è limitato a 95 MB e il pacchetto a 250 MB. Questa soluzione è adatta al prototipo; volumi maggiori richiederanno un archivio dedicato. Il salvataggio dei dati dal pulsante del sito continua a essere locale al server: questa procedura rende persistenti gli snapshot pubblicati dal lavoro automatico.
+I dati possono far crescere la cronologia Git: ogni file è limitato a 95 MB e il pacchetto a 250 MB. Questa soluzione è adatta al prototipo; volumi maggiori richiederanno un archivio dedicato. La pagina pubblica mostra la data dell’ultimo aggiornamento verificato e non espone comandi di acquisizione. Il gestore può avviare il lavoro manualmente da GitHub Actions: gli snapshot pubblicati da questa procedura rimangono persistenti.
 
 ## Comandi locali
 

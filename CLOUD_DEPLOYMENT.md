@@ -51,11 +51,11 @@ La destinazione deve essere nuova ed esterna al repository. L’esportazione non
 
 Fonti: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app e https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app.
 
-## Aggiornamento dal sito e controlli mobile
+## Stato dei dati nella pagina pubblica e controlli mobile
 
-La chiave FRED va salvata solo nelle impostazioni riservate di Streamlit. Se la chiave manca o l’ambiente del provider non è pronto, il sito spiega il motivo vicino al pulsante e non avvia il lavoro. Prima di modificare il controllo di disponibilità viene verificato il collegamento FRED: un problema di connessione o autorizzazione lascia intatti i dati già validati.
+La pagina pubblica mostra la data dell’ultimo snapshot verificato, letta dalla ricevuta dell’aggiornamento mensile. Non usa la data di riapertura del sito o dell’ultimo controllo giornaliero. Se la ricevuta manca o non è valida, la data è indicata come non disponibile.
 
-“Aggiorna i dati” avvia un unico lavoro sul server, con avanzamento visibile anche cambiando pagina: elenco del broker, KID, composizioni, prezzi e dati macroeconomici, verifica finale. La proposta resta bloccata durante l’aggiornamento e si riattiva soltanto dopo i controlli. Se un emittente o un provider restituisce dati non idonei, l’aggiornamento può richiedere intervento: non vengono inventati costi o date.
+Gli aggiornamenti completi sono gestiti automaticamente da GitHub Actions e possono essere avviati manualmente dal gestore nella scheda Actions del repository privato. Il pulsante pubblico di acquisizione è stato rimosso. Quando i dati non sono idonei, la proposta resta bloccata e un messaggio invita a riprovare più tardi. Il comando “Ricontrolla la disponibilità” compare solo in questa situazione e rilegge lo stato senza avviare download. Se mancano prezzi recenti, il messaggio indica esplicitamente l’indisponibilità dei prezzi.
 
 Dopo modifiche alla configurazione di avvio, riavviare l’app dalle impostazioni di Community Cloud e attendere la preparazione dell’ambiente. Il semplice aggiornamento della scheda non riavvia necessariamente le risorse del server.
 

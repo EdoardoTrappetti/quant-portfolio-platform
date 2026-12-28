@@ -3,14 +3,15 @@ import base64
 import html
 import hashlib
 import json
-from datetime import date
+from datetime import date,datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import altair as alt
 import pandas as pd
 import streamlit as st
 from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
-from ..operations.frontend_update import status as update_status,start as start_update,PHASES,ACTIVE,configuration_issue
+from ..operations.frontend_update import status as update_status,ACTIVE
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,compass
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
@@ -48,47 +49,42 @@ def load_catalog():
     try:return catalog()
     except (ServiceError,OSError,ValueError) as exc:
         code=getattr(exc,'code','DATA_UNAVAILABLE')
-        messages={'DATA_REFRESH_REQUIRED':'La verifica dei dati è scaduta o non è stata completata. Aggiorna i dati per creare una proposta.',
-                  'DATA_CHANGED':'Sono cambiate alcune fonti: occorre aggiornare e verificare di nuovo i dati.',
-                  'RESTART_REQUIRED':'La configurazione è cambiata. Ricontrolla i dati per caricare la versione aggiornata.',
-                  'DATA_UPDATE_RUNNING':'Aggiornamento dei dati in corso. Attendi il termine dei controlli.'}
-        st.session_state['data_block_reason']=messages.get(code,'I dati non sono disponibili o richiedono una verifica. Aggiornali prima di creare una proposta.')
+        messages={'DATA_REFRESH_REQUIRED':'I dati non sono disponibili o richiedono una verifica. L’aggiornamento è automatico: riprova più tardi.',
+                  'DATA_CHANGED':'Stiamo verificando i dati aggiornati. La proposta sarà disponibile al termine dei controlli.',
+                  'RESTART_REQUIRED':'Il servizio si sta aggiornando. Riapri la pagina tra qualche istante.',
+                  'DATA_UPDATE_RUNNING':'Aggiornamento automatico dei dati in corso. Riprova tra qualche minuto.'}
+        st.session_state['data_block_reason']=messages.get(code,'I dati non sono disponibili in questo momento. Riprova più tardi.')
         return None
 
 
-@st.fragment(run_every=2)
+def last_data_update(root=ROOT):
+    """Use the last verified snapshot, never the daily check or checkout time."""
+    try:
+        receipt=json.loads((Path(root)/'data/processed/frontend_ready/monthly_snapshot.json').read_text())
+        if not isinstance(receipt,dict) or receipt.get('status')!='verified':return None
+        stamp=datetime.fromisoformat(receipt['completed_at'])
+        if stamp.tzinfo is None:return None
+        day=stamp.astimezone(ZoneInfo('Europe/Rome')).date()
+        if day>datetime.now(ZoneInfo('Europe/Rome')).date():return None
+        months=('gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre')
+        return f'{day.day} {months[day.month-1]} {day.year}'
+    except (OSError,ValueError,TypeError,KeyError):return None
+
+
+@st.fragment(run_every=15)
 def data_controls():
     state=update_status();mark=(state.get('id'),state.get('status'),state.get('phase'))
     previous=st.session_state.get('_update_seen')
     st.session_state['_update_seen']=mark
     if previous is not None and mark!=previous:
         catalog.clear();st.rerun(scope='app')
+    updated=last_data_update()
+    if updated:st.write(f'Ultimo aggiornamento dei dati: **{updated}**.')
+    else:st.write('La data dell’ultimo aggiornamento non è disponibile.')
     active=state.get('status') in ACTIVE
     if active:
-        st.info(PHASES.get(state.get('phase'),'Aggiornamento dei dati in corso')+'… Puoi cambiare pagina: il lavoro continua.')
-        st.write('Può richiedere diversi minuti. Puoi lasciare aperta questa pagina per seguire l’avanzamento.')
-    elif state.get('status')=='succeeded':
-        if st.session_state.get('data_block_reason'):st.write('L’ultimo aggiornamento è terminato, ma è necessaria una nuova verifica dei dati.')
-        else:st.success(state['message'])
-    elif state.get('status')=='failed':st.warning(state.get('message','Aggiornamento interrotto. Puoi riprovare.'))
-    if state.get('problems'):
-        with st.expander('Quali dati richiedono attenzione?'):
-            labels={'KID_NON_VERIFICATO':'documento KID da verificare','KID_REFRESH_RICHIEDE_REVISIONE':'nuovo KID da controllare',
-                    'KID_DA_RICONTROLLARE':'documento KID non recente','PREZZI_O_STORICO_NON_IDONEI':'prezzi o storico non ancora idonei',
-                    'COMPOSIZIONE_NON_VERIFICATA':'composizione da verificare','COMPOSIZIONE_NON_ATTUALE':'composizione da aggiornare',
-                    'COMPOSIZIONE_PARZIALE':'composizione incompleta','COMPOSIZIONE_REFRESH_RICHIEDE_REVISIONE':'nuova composizione da controllare',
-                    'NON_PRESENTE_NELL_ELENCO_PUBBLICO_TR':'strumento non confermato nell’elenco del broker',
-                    'ELENCO_BROKER_SCADUTO':'elenco del broker da aggiornare','TARIFFA_NON_VERIFICATA':'costi del broker da verificare'}
-            for row in state['problems']:st.write(row['ticker']+': '+', '.join(labels.get(r,'dato da verificare') for r in row['reasons']))
-    issue=configuration_issue()
-    if issue:st.info(issue)
-    if st.button('Aggiorna i dati',disabled=active or bool(issue),key='refresh_site_data',icon=':material/refresh:'):
-        try:
-            job=start_update();st.session_state['_update_seen']=(job.get('id'),job.get('status'),job.get('phase'))
-            catalog.clear();st.rerun(scope='app')
-        except ValueError as exc:st.error(str(exc))
-        except OSError:st.error('Non è stato possibile avviare l’aggiornamento. Riprova tra poco.')
-    if st.button('Ricontrolla la disponibilità',disabled=active,key='retry_data'):
+        st.info('Aggiornamento automatico in corso. La proposta sarà disponibile al termine dei controlli.')
+    if st.session_state.get('data_block_reason') and not active and st.button('Ricontrolla la disponibilità',key='retry_data'):
         catalog.clear();st.rerun(scope='app')
 
 

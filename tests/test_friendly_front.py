@@ -1,6 +1,8 @@
 """User journeys: simple language, explicit calculation, secondary analysis and honest errors."""
 import copy
+import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import Mock,patch
 from streamlit.testing.v1 import AppTest
@@ -22,6 +24,7 @@ def proposal():
 class SimpleFrontTests(unittest.TestCase):
  def setUp(self):
   self.updates=patch('src.dashboard.investment_app.update_status',return_value={'status':'idle'});self.updates.start();self.addCleanup(self.updates.stop)
+  self.updated=patch('src.dashboard.investment_app.last_data_update',return_value='28 dicembre 2026');self.updated.start();self.addCleanup(self.updated.stop)
   self.backend=Mock();self.backend.plan.return_value=proposal()
   self.p1=patch('src.dashboard.investment_app.catalog',return_value=CAT);self.p2=patch('src.dashboard.investment_app.service',return_value=self.backend)
   self.p1.start();self.p2.start();self.addCleanup(self.p1.stop);self.addCleanup(self.p2.stop)
@@ -31,6 +34,8 @@ class SimpleFrontTests(unittest.TestCase):
   app=self.app();self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called();self.assertEqual(len(app.metric),0)
   self.assertTrue(any(r.label=='Da dove parti?' for r in app.radio));self.assertTrue(any(b.label=='Crea la mia proposta' for b in app.button))
   self.assertFalse(any(x.label=='Metodo da esplorare' for x in app.selectbox))
+  self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
+  self.assertTrue(any('Ultimo aggiornamento dei dati: **28 dicembre 2026**' in x.value for x in app.markdown))
  def test_explicit_submit_uses_backend_and_displays_distribution(self):
   app=self.app();self.button(app,'Crea la mia proposta').click().run()
   self.assertEqual(len(app.exception),0);request=self.backend.plan.call_args.args[0]
@@ -61,26 +66,37 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0);self.assertTrue(any('non troviamo una proposta' in x.value for x in app.error));self.assertFalse(any('solver details' in x.value for x in app.error))
   self.p1.stop();self.p1=patch('src.dashboard.investment_app.catalog',side_effect=ServiceError(503,'DATA_REFRESH_REQUIRED','stale'));self.p1.start();self.addCleanup(self.p1.stop)
   app=self.app();self.assertTrue(self.button(app,'Crea la mia proposta').disabled);self.assertEqual(len(app.exception),0)
- def test_block_reason_is_next_to_disabled_submit_and_refresh_is_available(self):
+ def test_block_reason_is_next_to_disabled_submit_without_public_refresh(self):
   self.p1.stop();self.p1=patch('src.dashboard.investment_app.catalog',side_effect=ServiceError(503,'DATA_REFRESH_REQUIRED','stale'));self.p1.start();self.addCleanup(self.p1.stop)
   with patch('src.dashboard.investment_app.update_status',return_value={'status':'idle'}):
    app=self.app();self.assertEqual(len(app.exception),0)
    self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
-   self.assertTrue(any('verifica dei dati è scaduta' in w.value for w in app.warning))
-   self.assertFalse(self.button(app,'Aggiorna i dati').disabled)
- def test_update_click_starts_once_and_disables_new_calculations(self):
-  state={'status':'idle'}
-  def start():
-   state.update(id='job',status='running',phase='kid');return state.copy()
-  with patch('src.dashboard.investment_app.update_status',side_effect=lambda:state.copy()),patch('src.dashboard.investment_app.start_update',side_effect=start) as launch:
-   app=self.app();self.button(app,'Aggiorna i dati').click().run()
-   self.assertEqual(len(app.exception),0);launch.assert_called_once()
+   self.assertTrue(any('L’aggiornamento è automatico: riprova più tardi' in w.value for w in app.warning))
+   self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
+   with patch('src.operations.frontend_update.start') as launch:
+    self.button(app,'Ricontrolla la disponibilità').click().run()
+    launch.assert_not_called();self.assertEqual(len(app.exception),0)
+ def test_background_update_disables_calculations_and_recovers_without_public_refresh(self):
+  state={'id':'job','status':'running','phase':'kid'}
+  with patch('src.dashboard.investment_app.update_status',side_effect=lambda:state.copy()),patch('src.operations.frontend_update.start') as launch:
+   app=self.app();self.assertEqual(len(app.exception),0);launch.assert_not_called()
    self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
-   self.assertTrue(self.button(app,'Aggiorna i dati').disabled)
+   self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
+   self.assertTrue(any('Aggiornamento automatico in corso' in x.value for x in app.info))
    self.backend.plan.assert_not_called()
    state.update(status='succeeded',phase='complete',message='Dati aggiornati e verificati.')
    app.run();self.assertEqual(len(app.exception),0)
    self.assertFalse(self.button(app,'Crea la mia proposta').disabled)
+ def test_missing_update_date_is_explicit_and_never_uses_today_as_a_substitute(self):
+  with patch('src.dashboard.investment_app.last_data_update',return_value=None):
+   app=self.app();self.assertEqual(len(app.exception),0)
+   self.assertTrue(any('La data dell’ultimo aggiornamento non è disponibile.' in x.value for x in app.markdown))
+ def test_recent_price_outage_is_explained_without_asking_user_to_refresh_sources(self):
+  self.backend.plan.side_effect=ServiceError(503,'RECENT_QUOTES_UNAVAILABLE','provider details')
+  app=self.app();self.button(app,'Crea la mia proposta').click().run()
+  self.assertEqual(len(app.exception),0)
+  self.assertTrue(any('I prezzi recenti non sono disponibili' in x.value for x in app.error))
+  self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
  def test_final_purple_ignores_old_style_choice(self):
   app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
   app.session_state['visual_style']='Petrolio · naturale';app.run()
@@ -171,6 +187,17 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called();self.assertTrue(any('Non ci colleghiamo al conto' in w.value for w in app.markdown))
 
 class ViewModelTests(unittest.TestCase):
+ def test_last_update_uses_verified_snapshot_date_with_italian_format(self):
+  from src.dashboard.investment_app import last_data_update
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp);p=root/'data/processed/frontend_ready/monthly_snapshot.json';p.parent.mkdir(parents=True)
+   self.assertIsNone(last_data_update(root))
+   p.write_text(json.dumps({'status':'verified','completed_at':'2020-06-30T23:30:00+00:00','generated_at':'2099-01-01'}))
+   self.assertEqual(last_data_update(root),'1 luglio 2020')
+   for value in ({'status':'failed','completed_at':'2020-06-30T23:30:00+00:00'},
+                 {'status':'verified','completed_at':'2099-01-01T00:00:00+00:00'},
+                 {'status':'verified','completed_at':'2020-06-30'},[]):
+    p.write_text(json.dumps(value));self.assertIsNone(last_data_update(root))
  def test_localized_format_and_export_preserve_cost_caveat(self):
   self.assertEqual(euros(1234.5,2),'1.234,50 €');self.assertEqual(percent(.654),'65,4%')
   text=summary(proposal());self.assertIn('nessun acquisto',text.lower());self.assertIn('10,00 €',text);self.assertIn('sono una simulazione',text.lower())

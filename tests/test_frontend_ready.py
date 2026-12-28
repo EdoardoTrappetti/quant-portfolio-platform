@@ -60,6 +60,16 @@ class ServiceContractTests(unittest.TestCase):
    with self.assertRaises(ServiceError):self.service.plan({'mode':'new','capital':bad})
   with self.assertRaises(ServiceError):self.service.plan({'mode':'new','capital':1000,'filepath':'/private/file'})
   self.assertEqual(self.calls,[])
+ def test_recent_price_outage_is_reported_as_data_unavailable(self):
+  def unavailable(**kw):
+   folder=kw['output_root'];folder.mkdir(parents=True,exist_ok=True)
+   p=folder/'allocation.json';p.write_text(json.dumps({'status':'blocked','reason':'provider details',
+      'operational_checks':{'recent_quotes_status':'unavailable'}}))
+   return {'allocation':str(p)}
+  self.service.runner=unavailable
+  with self.assertRaises(ServiceError) as e:self.service.plan({'mode':'new','capital':1000})
+  self.assertEqual(e.exception.status,503);self.assertEqual(e.exception.code,'RECENT_QUOTES_UNAVAILABLE')
+  self.assertNotIn('provider details',str(e.exception.payload()))
  def test_choices_and_account_errors(self):
   requests=[{'mode':'existing','capital':1000},
    {'mode':'existing','account':{'currency':'EUR','cash':100,'positions':{A:-1}}},
