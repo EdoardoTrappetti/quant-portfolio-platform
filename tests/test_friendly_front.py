@@ -57,9 +57,9 @@ class SimpleFrontTests(unittest.TestCase):
   self.button(app,'Crea la mia proposta').click().run()
   self.assertEqual(len(app.exception),0);self.assertAlmostEqual(self.backend.plan.call_args.args[0]['account']['positions'][A],1.23456789,places=10)
  def test_cap_toggle_is_explicit_and_passed_through(self):
-  app=self.app();next(c for c in app.checkbox if c.key=='unlock_cap').set_value(True)
+  app=self.app();next(c for c in app.number_input if c.key=='max_weight_percent').set_value(40.)
   self.button(app,'Crea la mia proposta').click().run()
-  self.assertEqual(len(app.exception),0);self.assertTrue(self.backend.plan.call_args.args[0]['remove_etf_cap'])
+  self.assertEqual(len(app.exception),0);self.assertEqual(self.backend.plan.call_args.args[0]['max_weight'],.4)
  def test_infeasible_and_stale_states_are_plain_language(self):
   self.backend.plan.side_effect=ServiceError(409,'ALLOCATION_NOT_FEASIBLE','solver details')
   app=self.app();self.button(app,'Crea la mia proposta').click().run()
@@ -177,7 +177,7 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(next(w for w in app.number_input if w.key=='amount_True').value,2000)
   self.assertEqual(next(w for w in app.number_input if w.key=='horizon').value,10)
   self.assertEqual(next(w for w in app.radio if w.key=='risk_profile').value,'prudente')
-  self.assertTrue(next(w for w in app.checkbox if w.key=='unlock_cap').value)
+  self.assertEqual(next(w for w in app.number_input if w.key=='max_weight_percent').value,100.)
   self.assertTrue(next(w for w in app.toggle if w.key=='custom_areas').value)
   self.button(app,'Crea la mia proposta').click().run()
   self.assertEqual(len(app.exception),0)
@@ -207,6 +207,24 @@ class SimpleFrontTests(unittest.TestCase):
    self.button(app,'Crea la mia proposta').click().run()
    self.assertEqual(len(app.exception),0);request=self.backend.plan.call_args.args[0]
    self.assertEqual(request['broker_profile'],'scalable_free_gettex');self.assertEqual(request['confirmed_asset_ids'],[A,B])
+
+ def test_fineco_plan_selection_terms_and_numeric_limit(self):
+  cat=copy.deepcopy(CAT)
+  cat['brokers']=[{'id':'trade_republic','broker':'Trade Republic','label':'Trade Republic','plan':'standard','available':True},
+   {'id':'fineco_trading','broker':'Fineco','label':'Fineco Trading','plan':'Trading','available':True},
+   {'id':'fineco_trading_under30','broker':'Fineco','label':'Fineco Under 30','plan':'Trading Under 30','available':True,'requires_account_terms_confirmation':True}]
+  for a in cat['assets']:a['broker_availability']={k:{'status':'public_listed'} for k in ('trade_republic','fineco_trading','fineco_trading_under30')}
+  with patch('src.dashboard.investment_app.catalog',return_value=cat):
+   app=self.app();next(w for w in app.selectbox if w.key=='broker_profile').set_value('fineco_trading').run()
+   self.assertEqual(len(next(w for w in app.selectbox if w.key=='broker_profile').options),2)
+   next(w for w in app.selectbox if w.key=='selected_plan_fineco_trading').set_value('fineco_trading_under30').run()
+   self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
+   next(w for w in app.checkbox if w.key=='confirm_terms_fineco_trading_under30').set_value(True).run()
+   next(w for w in app.number_input if w.key=='max_weight_percent').set_value(50.)
+   self.button(app,'Crea la mia proposta').click().run()
+   self.assertEqual(len(app.exception),0);request=self.backend.plan.call_args.args[0]
+   self.assertEqual(request['broker_profile'],'fineco_trading_under30');self.assertTrue(request['account_terms_confirmed']);self.assertEqual(request['max_weight'],.5)
+
 
 
 class ViewModelTests(unittest.TestCase):

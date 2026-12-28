@@ -93,7 +93,7 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
             vintages,feature_manifest,exposures=None,choices=None,capital=10000,holdings=None,
             contribution=0,gamma=None,cap=.65,fee,spread_bps,horizon=1,
             inflation=None,window='rolling',dynamics='markov',training_months=120,
-            min_months=36,components=6,model_as_of=None,execution_quotes=None,asset_ids=None):
+            min_months=36,components=6,model_as_of=None,execution_quotes=None,asset_ids=None,fee_model=None):
     if (as_of>date.today() or as_of<=cache_start or not math.isfinite(capital) or capital<=0
         or not math.isfinite(contribution) or contribution<0 or min_months<24
         or training_months<min_months): raise ValueError('Invalid date, capital or training interval')
@@ -120,7 +120,8 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
         'model_as_of':str(reference),'pricing_mode':'recent_completed_close' if execution_quotes is not None else 'cached_research_close',
         'catalog_sha256':digest(catalog_path),'profile_policy_sha256':digest(profiles_path),
         'strategy_settings':{'training_months':training_months,'min_months':min_months,'components':components},
-        'scenario':{'fixed_fee_per_order':fee,'full_bid_ask_spread_bps':spread_bps,
+        'scenario':{'fixed_fee_per_order':fee if fee_model is None else None,'order_fee_model':fee_model,
+                    'fee_description':fee_model.get('fee_description') if fee_model else None,'full_bid_ask_spread_bps':spread_bps,
                     'official_broker_tariff':False,'currency':'EUR'},
         'execution_model':'continuous research units; not broker-supported fractions',
         'limitations':['Profile gamma and exposure budgets are provisional research rules, not validated suitability',
@@ -194,6 +195,11 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
         for i,ident in enumerate(ids):
             if available[ident][0]['exposure']!=key: continue
             fraction=max(0.,(equity-fee)/(1+spread_bps/20000)/equity)
+            if fee_model is not None:
+                from .scalable_cost_allocation import execute
+                from .priced_execution import compile_costs
+                single=execute(equity,[0.],[1.],fee,spread_bps,compile_costs(fee_model,[ident]))
+                fraction=single['post_equity']/equity if single else 0.
             score=(fraction*(1+horizon*mu[i])/factor-1
                    -p['gamma']/2*horizon*fraction**2*cov[i,i]/factor**2)
             options.append({'asset_id':ident,'score':float(score),'annual_expected_return':float(mu[i]),
@@ -218,9 +224,15 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
     assets=[available[a][0] for a in chosen]
     upper,A,b=risk_constraints(assets,p,cap)
     held=np.array([float(positions.get(a,0))*quote[ids.index(a)] for a in chosen])
+    if fee_model is not None:
+        from .priced_execution import compile_costs
+        costs=compile_costs(fee_model,chosen)
+        base['scenario']['order_fee_model']={**fee_model,'assets':costs.rows}
+        base['scenario']['fixed_fee_per_order']=costs.constant
+    else:costs=None
     try:
         result=allocate(equity,held,selected_mu,selected_cov,gamma=p['gamma'],upper=upper,
-            group_matrix=A,group_caps=b,fee=fee,spread_bps=spread_bps,horizon=horizon,inflation=inflation)
+            group_matrix=A,group_caps=b,fee=fee,spread_bps=spread_bps,horizon=horizon,inflation=inflation,fee_model=costs)
     except ValueError as exc:
         return {**base,'status':'blocked','reason':str(exc),'selection':selection,'recommendations':rankings}
     tariffs=scenario_tariffs(fee,'EUR',as_of)
@@ -230,7 +242,7 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
         order['quantity_model_units']=order['midpoint_value']/quote[ids.index(ident)]
         if order['side']=='SELL' and order['quantity_model_units']>float(positions.get(ident,0))+1e-8:
             raise RuntimeError('Sale exceeds held quantity')
-        engine_fee=price_order(Order(order['side'],Decimal(str(order['execution_value']))),tariffs[order['side']]).fee
+        engine_fee=costs.charge(i,order['side'],order['execution_value']) if costs else price_order(Order(order['side'],Decimal(str(order['execution_value']))),tariffs[order['side']]).fee
         if abs(float(engine_fee)-order['commission'])>1e-10: raise RuntimeError('Step 4.10 fee mismatch')
     portfolio=[]
     for i,ident in enumerate(chosen):

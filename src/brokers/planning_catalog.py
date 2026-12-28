@@ -1,7 +1,7 @@
 """Broker-specific planning universe and scoped, fixed official order fees.
 
 Public listing, customer confirmation and executable order evidence are distinct.
-Only explicitly supported fixed routes enter this continuous research optimizer.
+Explicit fixed and percentage/min/max routes enter the continuous research optimizer.
 """
 import argparse
 from datetime import date
@@ -29,18 +29,55 @@ def profile(identifier,root=ROOT):
     return matches[0]
 
 
-def fee_evidence(identifier,*,as_of,root=ROOT,product_type='ETF',side='BUY',notional=1000):
+def fee_evidence(identifier,*,as_of,root=ROOT,product_type='ETF',side='BUY',notional=1000,isin=None):
     p=profile(identifier,root)
     if product_type not in p['product_types']:raise ValueError('Tipo di prodotto non supportato dal piano simulato.')
     terms=Path(root)/'config/broker_terms_frontend.json'
     q=quote(terms,broker=p['broker'],plan=p['plan'],venue=p['venue'],order_type=side,
         notional=notional,currency='EUR',as_of=as_of,product_type=product_type,context=p['context'])
     entry=next(e for e in json.loads(terms.read_text())['entries'] if e['id']==q['tariff_id'])
-    # A proportional/tiered tariff must never masquerade as the optimizer's fixed fee.
     if entry.get('review_required'):raise ValueError('Ultimo controllo del tariffario richiede una revisione.')
-    if any(set(c)-{'fixed_fee'} for c in entry['components']) or Decimal(q['order_fee'])!=Decimal(p['fee']):
+    expected=p.get('expected_components')
+    if expected is not None:
+        if entry['components']!=expected:raise ValueError('Tariffa modificata: revisione del piano necessaria.')
+    elif any(set(c)-{'fixed_fee'} for c in entry['components']) or Decimal(q['order_fee'])!=Decimal(p['fee']):
         raise ValueError('Tariffa modificata o non fissa: ricalcolo del modello dei costi necessario.')
+    q['components']=entry['components']
+    if p.get('availability_key')=='fineco' and side=='BUY' and product_type=='ETF' and isin:
+        source=extended_source('fineco',root);day=date.fromisoformat(str(as_of))
+        rows=[r for r in source.get('entries',[]) if r['isin']==isin and not r.get('identity_review_required')]
+        if fresh(source,day) and rows:
+            promo=source.get('promotions',{}).get(rows[0]['issuer'])
+            if promo and str(day)<promo['valid_until']:
+                q.update(tariff_id=q['tariff_id']+'_promo_'+isin,order_fee='0',fee_components=['0'],
+                    components=[{'fixed_fee':'0'}],promotion={'isin':isin,'valid_until_exclusive':promo['valid_until'],
+                    'source':promo['source'],'list_source':source['source'],'list_sha256':source['source_sha256'],
+                    'scope':'Ordinary online BUY only; no phone, margin or SELL discount'})
     return q
+
+
+def extended_source(key,root=ROOT):
+    path=Path(root)/'config/broker_universe_extended.json'
+    if not path.exists():return {}
+    return json.loads(path.read_text())['sources'].get(key,{})
+
+
+def fresh(source,day):
+    return bool(source and not source.get('review_required') and 0<=(day-date.fromisoformat(source['observed_on'])).days<=30)
+
+
+def order_model(identifier,assets,*,as_of,root=ROOT):
+    p=profile(identifier,root);rows=[]
+    for asset in assets:
+        row={'asset_id':asset_id(asset)}
+        for side in ('BUY','SELL'):
+            q=fee_evidence(identifier,as_of=as_of,root=root,side=side,isin=asset['isin'],product_type=asset.get('product_type','ETF'))
+            row[side]={'components':q['components'],'evidence':q}
+        rows.append(row)
+    return {'schema_version':1,'broker_profile':identifier,'as_of':str(as_of),'assets':rows,
+        'fee_description':p.get('fee_description',p.get('fee','')+' € per ordine'),
+        'scope':'Current scoped EUR tariffs, continuous simulated units; no broker execution guarantee'}
+
 
 
 def availability(asset,identifier,*,root=ROOT,as_of=None):
@@ -70,6 +107,18 @@ def availability(asset,identifier,*,root=ROOT,as_of=None):
                         'source':data['source'],'observed_on':str(observed),'source_sha256':data['source_sha256'],
                         'message':'Presente nell’elenco ETF di Directa; ticker e sede possono differire dal prezzo di riferimento.'}
         except (OSError,ValueError,KeyError):pass
+    elif p.get('availability_key'):
+        source=extended_source(p['availability_key'],root)
+        rows=[r for r in source.get('entries',[]) if r['isin']==asset['isin']]
+        if fresh(source,today) and rows:
+            row=rows[0];eur=row.get('currency')=='EUR';identity=not row.get('identity_review_required')
+            return {**base,'status':'public_listed' if eur and identity else 'needs_account_confirmation',
+                'public_listed':bool(eur and identity),'source':source['source'],'observed_on':source['observed_on'],
+                'evidence_sha256':source.get('evidence_sha256'),'source_sha256':source.get('source_sha256'),
+                'broker_ticker':row.get('ticker'),'listing_currency':row.get('currency'),
+                'identity_review_required':not identity,
+                'message':row.get('identity_review_note') or ('ISIN presente nella lista ufficiale sulla sede indicata.' if eur else
+                    'ISIN presente, ma la lista riporta '+str(row.get('currency'))+': conferma nel conto una quotazione in EUR sulla stessa sede. Nessun FX presunto.')}
     return {**base,'message':'Disponibilità non verificata nell’elenco pubblico attuale. Seleziona l’ISIN e confermalo nel tuo conto.'}
 
 
@@ -81,7 +130,7 @@ def review(allocation,identifier,*,as_of,root=ROOT):
     assets={asset_id(a):a for a in catalog['assets']};orders=[]
     for order in allocation['allocation']['orders']:
         q=fee_evidence(identifier,as_of=as_of,root=root,product_type=assets[order['asset_id']].get('product_type','ETF'),
-            side=order['side'],notional=order['execution_value'])
+            side=order['side'],notional=order['execution_value'],isin=assets[order['asset_id']]['isin'])
         if abs(float(q['order_fee'])-order['commission'])>1e-8:raise ValueError('La commissione ottimizzata differisce dal tariffario documentato.')
         orders.append({'asset_id':order['asset_id'],'side':order['side'],'documented_fee':q,'execution_ready':False})
     return {'broker':p['broker'],'plan':p['plan'],'venue':p['venue'],'profile_id':identifier,

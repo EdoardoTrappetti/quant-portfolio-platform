@@ -115,7 +115,8 @@ def render_result(result,request):
     with c:st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">'+html.escape(result.get('broker',{}).get('name','Trade Republic'))+'</div><p>'+html.escape(result.get('broker',{}).get('plan','standard'))+' · '+html.escape(result.get('broker',{}).get('venue','sede del broker'))+'</p></div>',unsafe_allow_html=True)
     scenario=result['costs']['scenario']
     fee_label='Commissione documentata' if scenario.get('official_broker_tariff') else 'Commissione ipotizzata'
-    st.write(f"{fee_label}: {euros(scenario['fixed_fee_per_order'])} per operazione; spread ipotizzato {str(round(scenario['full_bid_ask_spread_bps']/100,2)).replace('.',',')}%. Verifica il costo complessivo nel conto.")
+    cost_description=scenario.get('fee_description') or euros(scenario['fixed_fee_per_order'])+' per operazione'
+    st.write(f"{fee_label}: {cost_description}; spread ipotizzato {str(round(scenario['full_bid_ask_spread_bps']/100,2)).replace('.',',')}%. Verifica il costo complessivo nel conto.")
     if result.get('broker',{}).get('note'):st.write(result['broker']['note'])
     alerts=result.get('similarity',{}).get('alerts',[])
     if alerts:
@@ -171,11 +172,29 @@ def home():
     byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
     broker_options=(data or {}).get('brokers') or [{'id':'trade_republic','label':'Trade Republic · ordini singoli','available':True,'note':''}]
     broker_map={b['id']:b for b in broker_options}
-    broker=st.selectbox('Quale broker utilizzi?',list(broker_map),index=list(broker_map).index(saved.get('broker_profile','trade_republic')) if saved.get('broker_profile','trade_republic') in broker_map else 0,format_func=lambda x:broker_map[x]['label'],key='broker_profile')
+    groups={}
+    for plan in broker_options:groups.setdefault(plan.get('broker',plan['label'].split(' · ')[0]),[]).append(plan['id'])
+    representatives=[ids[0] for ids in groups.values()]
+    saved_plan=saved.get('broker_profile','trade_republic')
+    representative=next((ids[0] for ids in groups.values() if saved_plan in ids),representatives[0])
+    selected_broker=st.selectbox('Quale broker utilizzi?',representatives,index=representatives.index(representative),format_func=lambda x:broker_map[x].get('broker',broker_map[x]['label']),key='broker_profile')
+    plans=next(ids for ids in groups.values() if selected_broker in ids)
+    broker=st.selectbox('Quale piano hai nel tuo conto?',plans,index=plans.index(saved_plan) if saved_plan in plans else 0,format_func=lambda x:broker_map[x]['plan'],key='selected_plan_'+selected_broker) if len(plans)>1 else selected_broker
     broker_info=broker_map[broker]
     if broker_info.get('note'):st.write(broker_info['note'])
     if broker_info.get('tariff'):
         tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
+    terms_confirmation=st.checkbox('Confermo di possedere questo piano e di rispettare i requisiti della tariffa selezionata',key='confirm_terms_'+broker) if broker_info.get('requires_account_terms_confirmation') else True
+    if broker_info.get('account_costs'):
+        with st.expander('Costi del conto e condizioni del piano'):
+            costs=broker_info['account_costs']
+            if 'monthly_eur' in costs:st.write('Canone ordinario del conto: '+euros(float(costs['monthly_eur']))+' al mese, separato dai costi degli ordini simulati.')
+            if costs.get('waiver'):st.write('Possibile riduzione del canone: '+costs['waiver']+'. Verifica i requisiti nel conto.')
+            replay=broker_info.get('additional_services',{}).get('replay')
+            if replay:
+                st.write('Replay: '+', '.join(euros(float(cost))+' per un paniere fino a '+count+' ETF' for count,cost in replay['base_basket_execution_eur'].items())+'. Costi per rata; il PAC programmato non è simulato qui.')
+                st.markdown('[Condizioni Replay]('+replay['source']+')')
+            st.write('Il calcolo considera ordini singoli in euro. PAC, altri mercati, cambi valuta e condizioni personali richiedono un’analisi distinta.')
     assets=[a for a in assets if a.get('broker_availability',{}).get(broker,{}).get('status')!='unsupported_product']
     byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
     picked=[];account=None;invalid_account=False
@@ -216,9 +235,11 @@ def home():
             st.session_state.pop('kid_result',None);st.session_state.pop('use_kid',None);st.rerun()
     selected=list(dict.fromkeys([*(selected_ids if custom else []),*picked]))
     unknown=[i for i in selected if byid[i].get('broker_availability',{}).get(broker,{}).get('status')=='needs_account_confirmation']
-    confirmation=st.checkbox('Ho verificato nel mio conto che tutti gli ISIN scelti sono disponibili sulla sede indicata',key='confirm_availability_'+broker) if unknown else False
+    confirmation=st.checkbox('Ho verificato nel mio conto che tutti gli ISIN scelti sono disponibili sulla sede indicata e quotati in euro',key='confirm_availability_'+broker) if unknown else False
     selection_block=bool((custom and not selected) or (unknown and not confirmation))
-    if not custom and broker=='scalable_free_gettex':selection_block=True
+    automatic_available=any(a.get('broker_availability',{}).get(broker,{}).get('status')=='public_listed' or (broker=='trade_republic' and 'broker_availability' not in a) for a in assets)
+    if not custom and not automatic_available:selection_block=True
+    if not terms_confirmation:selection_block=True
     with st.form('investment_preferences',border=True):
         l,r=st.columns([1,1],gap='large')
         with l:
@@ -229,19 +250,22 @@ def home():
             st.markdown('<div class="step-label"><span class="step-number">2</span>Il tuo rapporto con il rischio</div>',unsafe_allow_html=True)
             profile=st.radio('Se il valore del tuo investimento cambia…',list(PROFILES),index=list(PROFILES).index(saved.get('profile','bilanciato')),format_func=lambda x:PROFILES[x][0],key='risk_profile',help='È una preferenza iniziale per confrontare le proposte, non una valutazione completa della tua situazione finanziaria.')
         with st.expander('Personalizza i limiti della proposta'):
-            unlock=st.checkbox('Consenti di superare il 65% in un singolo ETF',key='unlock_cap',value=bool(saved.get('remove_etf_cap',False)),help='Restano i limiti del profilo e quelli per strumenti tematici e materie prime.')
+            cap_percent=st.number_input('Quota massima in un singolo strumento (%)',min_value=1.,max_value=100.,value=float(saved.get('max_weight',1 if saved.get('remove_etf_cap') else .65))*100,step=1.,key='max_weight_percent',help='Per esempio, 40 significa che ogni strumento può pesare al massimo il 40%. A 100 non poni un limite generale; restano i limiti del profilo, dei temi e delle materie prime.')
+            if custom and selected and len(selected)*cap_percent<100-1e-8:st.info('Con '+str(len(selected))+' strumenti e questo limite non puoi investire il 100%: scegli più strumenti oppure aumenta il limite.')
         if not data:st.warning('Proposta non disponibile: '+st.session_state.get('data_block_reason','I dati richiedono una verifica.'))
         if invalid_account:st.warning('Proposta non disponibile: il conto contiene strumenti fuori catalogo. Non possiamo ignorarli nel calcolo.')
         if custom and not selected:st.warning('Scegli almeno uno strumento per creare la proposta.')
         if unknown and not confirmation:st.warning('Conferma la disponibilità degli ISIN scelti nel tuo conto prima di continuare.')
-        if not custom and broker=='scalable_free_gettex':st.warning('Per Scalable scegli i singoli ETF e confermane la disponibilità nel tuo conto.')
+        if not custom and not automatic_available:st.warning('Per questo piano scegli i singoli strumenti e confermane sede e quotazione in euro nel tuo conto.')
+        if not terms_confirmation:st.warning('Conferma i requisiti del piano nel tuo conto prima di continuare.')
         if not broker_info.get('available',True):st.warning(broker_info.get('issue','Tariffario non disponibile.'))
         submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account or selection_block or not broker_info.get('available',True))
     data_controls()
-    request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'remove_etf_cap':unlock}
+    request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'max_weight':cap_percent/100}
     if mode=='Inizio da zero':request['capital']=amount
     else:request.update(account=account,contribution=amount)
     request['broker_profile']=broker
+    if broker_info.get('requires_account_terms_confirmation'):request['account_terms_confirmed']=terms_confirmation
     if custom or picked:request['asset_ids']=selected
     if unknown and confirmation:request['confirmed_asset_ids']=unknown
     if submitted:
@@ -303,7 +327,8 @@ def strategy_statistics(proposal,request=None):
         st.write(f"Orizzonte di investimento: {spec['horizon_years']:g} anni; {limit}.")
         st.write(f"Avversione al rischio del profilo: {spec['profile']['gamma']}.")
         st.write('Strumenti candidati, inclusi quelli che oggi hanno peso zero: '+', '.join(a.split('|')[2] for a in spec['assets'])+'.')
-        st.write(f"Costi dello stesso scenario: {euros(spec['fee'])} per operazione e differenza ipotizzata tra prezzo di acquisto e vendita {str(spec['spread_bps']/100).replace('.',',')}%.")
+        fee_description=spec.get('fee_description') or euros(spec['fee'])+' per operazione'
+        st.write(f"Costi dello stesso scenario: {fee_description} e differenza ipotizzata tra prezzo di acquisto e vendita {str(spec['spread_bps']/100).replace('.',',')}%.")
         st.write('Il limite generale per ETF e i limiti complessivi del profilo sono gli stessi della proposta. Le spese annue del fondo sono già incorporate nei rendimenti.')
         if spec.get('inflation') is not None:st.write('L’ipotesi di inflazione della proposta è usata nel criterio di scelta dei pesi. I risultati storici qui mostrati restano nominali, in euro.')
     with st.expander('Come leggere metodi e numeri'):

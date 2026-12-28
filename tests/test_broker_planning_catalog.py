@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class BrokerPlanningTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);(self.root/'config').mkdir()
-  for name in ('broker_profiles.json','broker_terms_frontend.json','broker_universe.json','investment_catalog_frontend.json'):
+  for name in ('broker_profiles.json','broker_terms_frontend.json','broker_universe.json','broker_universe_extended.json','investment_catalog_frontend.json'):
    shutil.copyfile(ROOT/'config'/name,self.root/'config'/name)
   self.assets=load_catalog(self.root/'config/investment_catalog_frontend.json')['assets']
   self.a=next(a for a in self.assets if a['isin']=='IE00B5BMR087')
@@ -53,3 +53,34 @@ class BrokerPlanningTests(unittest.TestCase):
    if a.get('enabled',True):
     card=describe(a,ROOT);self.assertTrue(card['tracks']);self.assertTrue(card['main_risk']);self.assertEqual(card['isin'],a['isin'])
     self.assertNotEqual(card['summary'],'Consulta il KID ufficiale per obiettivo e politica di investimento.')
+
+ def test_fineco_percentage_min_max_and_under30(self):
+  for amount,expected in [(100,2.95),(2000,3.8),(20000,19)]:
+   q=fee_evidence('fineco_trading',as_of=date(2026,12,28),root=self.root,notional=amount)
+   self.assertAlmostEqual(float(q['order_fee']),expected)
+  self.assertEqual(float(fee_evidence('fineco_trading_under30',as_of=date(2026,12,28),root=self.root,notional=20000)['order_fee']),2.95)
+ def test_fineco_promos_are_exact_isin_buy_only_and_identity_guarded(self):
+  for plan in ('fineco_trading','fineco_one','fineco_classic','fineco_max'):
+   for isin in ('LU0290355717','LU0478205379','FR0014002H76'):
+    buy=fee_evidence(plan,as_of=date(2026,12,28),root=self.root,isin=isin,notional=2000)
+    sell=fee_evidence(plan,as_of=date(2026,12,28),root=self.root,isin=isin,notional=2000,side='SELL')
+    self.assertEqual(float(buy['order_fee']),0);self.assertGreater(float(sell['order_fee']),0)
+   for isin in ('IE00BYZK4776','IE00B5BMR087','IE00B4L5Y983'):
+    self.assertGreater(float(fee_evidence(plan,as_of=date(2026,12,28),root=self.root,isin=isin)['order_fee']),0)
+ def test_de_giro_routes_and_actual_currency_evidence(self):
+  for kind in ('basic','active','trader','custody'):
+   for route,fee in [('core',1),('standard',3)]:
+    for side in ('BUY','SELL'):
+     self.assertEqual(float(fee_evidence('degiro_'+kind+'_'+route,as_of=date(2026,12,28),root=self.root,side=side)['order_fee']),fee)
+  a=availability(self.a,'degiro_basic_core',root=self.root,as_of=date(2026,12,28))
+  self.assertEqual(a['status'],'public_listed');self.assertEqual(a['execution_venue'],'TRADEGATE')
+  gbp=next(a for a in self.assets if a['isin']=='IE00BF4RFH31')
+  a=availability(gbp,'degiro_basic_core',root=self.root,as_of=date(2026,12,28))
+  self.assertEqual(a['status'],'needs_account_confirmation');self.assertEqual(a['listing_currency'],'GBP')
+  self.assertEqual(availability(self.a,'degiro_basic_standard',root=self.root,as_of=date(2026,12,28))['status'],'needs_account_confirmation')
+ def test_stale_list_does_not_make_available_or_free_and_promos_expire(self):
+  path=self.root/'config/broker_universe_extended.json';data=json.loads(path.read_text())
+  data['sources']['fineco']['promotions']['Xtrackers']['valid_until']='2026-12-28';path.write_text(json.dumps(data))
+  q=fee_evidence('fineco_trading',as_of=date(2026,12,28),root=self.root,isin='LU0290355717')
+  self.assertEqual(float(q['order_fee']),2.95)
+  self.assertEqual(availability(self.a,'degiro_basic_core',root=self.root,as_of=date(2027,2,1))['status'],'needs_account_confirmation')

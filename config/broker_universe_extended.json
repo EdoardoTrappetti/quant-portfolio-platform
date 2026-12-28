@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "degiro_core": {
+      "source": "https://www.degiro.it/prezzi/etf-core-selection",
+      "observed_on": "2026-12-28",
+      "verification_method": "public_broker_DOM_table",
+      "entries": [
+        {
+          "isin": "LU0290355717",
+          "ticker": "DBXN",
+          "currency": "EUR"
+        },
+        {
+          "isin": "LU0478205379",
+          "ticker": "D5BG",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B0M62X26",
+          "ticker": "IBCI",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B42NKQ00",
+          "ticker": "QDVF",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B43HR379",
+          "ticker": "QDVG",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B4K48X80",
+          "ticker": "EUNK",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B4L5Y983",
+          "ticker": "EUNL",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B4L5YX21",
+          "ticker": "EUNN",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B52SF786",
+          "ticker": "SXR2",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00B5BMR087",
+          "ticker": "SXR8",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00BKM4GZ66",
+          "ticker": "IS3N",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00BQT3WG13",
+          "ticker": "36BZ",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00BYZK4552",
+          "ticker": "2B76",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00BYZK4776",
+          "ticker": "2B78",
+          "currency": "EUR"
+        },
+        {
+          "isin": "IE00BF4RFH31",
+          "ticker": "IUSN",
+          "currency": "GBP"
+        },
+        {
+          "isin": "IE00BZCQB185",
+          "ticker": "QDV5",
+          "currency": "GBP"
+        },
+        {
+          "isin": "IE00BK5BQT80",
+          "ticker": "VWCE",
+          "currency": "GBP"
+        },
+        {
+          "isin": "IE00BG47KH54",
+          "ticker": "VAGF",
+          "currency": "EUR"
+        },
+        {
+          "isin": "GB00B15KXQ89",
+          "ticker": "COPA",
+          "currency": "USD"
+        },
+        {
+          "isin": "GB00B15KXV33",
+          "ticker": "OD7F",
+          "currency": "USD"
+        },
+        {
+          "isin": "JE00B1VS3333",
+          "ticker": "VZLC",
+          "currency": "EUR"
+        },
+        {
+          "isin": "JE00B1VS3770",
+          "ticker": "VZLD",
+          "currency": "EUR"
+        }
+      ],
+      "evidence_sha256": "ec93196f1eca67da399e95681ba13608b9c28becd583b53e48ac1fd3a5353154"
+    },
+    "degiro_milan": {
+      "source": "https://www.degiro.it/prodotti-e-borse",
+      "observed_on": "2026-12-28",
+      "verification_method": "per_ISIN_Milan_availability_unverified",
+      "entries": [],
+      "evidence_sha256": "cc058a7678bb999d2b9e30f21202cad17d072d0fa163a1d2977fbbf561a1d48a"
+    },
+    "fineco": {
+      "source": "https://images.fineco.it/cms/mail/immagini/docs/2022_Promo_ETF/PromoETFZeroCommissioni_Lista.pdf",
+      "source_sha256": "f2cb7344fcb81f5bb8a3bff936c20d34ccf38a2c8da64e3819ef56493221afbd",
+      "observed_on": "2026-12-28",
+      "verification_method": "official_PDF_exact_ISIN",
+      "entries": [
+        {
+          "isin": "LU0290355717",
+          "currency": "EUR",
+          "ticker": "XGLE",
+          "issuer": "Xtrackers",
+          "identity_review_required": false,
+          "identity_review_note": null
+        },
+        {
+          "isin": "LU0478205379",
+          "currency": "EUR",
+          "ticker": "D5BG",
+          "issuer": "Xtrackers",
+          "identity_review_required": false,
+          "identity_review_note": null
+        },
+        {
+          "isin": "FR0014002H76",
+          "currency": "EUR",
+          "ticker": "MIBA",
+          "issuer": "Amundi",
+          "identity_review_required": false,
+          "identity_review_note": null
+        },
+        {
+          "isin": "IE00BYZK4776",
+          "currency": "EUR",
+          "ticker": "2B78",
+          "issuer": "iShares",
+          "identity_review_required": true,
+          "identity_review_note": "Nome nel catalogo promozionale non coerente con la descrizione del catalogo verificato; sconto sospeso in attesa di riconciliazione."
+        }
+      ],
+      "scope": "Public list is a promotion subset, not the complete Fineco universe. Absence means unverified, not unavailable.",
+      "promotions": {
+        "Xtrackers": {
+          "valid_until": "2027-12-02",
+          "source": "https://finecobank.it/it/promo/Promo_zero_commissioni_Xtrackers_ETF/regolamento.html"
+        },
+        "Amundi": {
+          "valid_until": "2027-07-02",
+          "source": "https://finecobank.it/it/promo/Promo_zero_commissioni_Amundi_ETF_e_LYXOR_ETF/regolamento.html"
+        },
+        "iShares": {
+          "valid_until": "2028-04-01",
+          "source": "https://finecobank.it/it/promo/Promo_zero_commissioni_BlackRock_ETF/regolamento.html"
+        }
+      },
+      "evidence_sha256": "770f30d877c139a65dfaeaef8fa227e400ac8bc6e3a3d93dce7fb051446da067",
+      "local_document": "data/brokers/official_sources/fineco_etf_list_f2cb7344fcb81f5bb8a3bff936c20d34ccf38a2c8da64e3819ef56493221afbd.pdf"
+    }
+  }
+}

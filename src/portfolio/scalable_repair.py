@@ -16,7 +16,7 @@ def equal_target(upper,A,b):
     return result.x
 
 
-def repair(equity,held,*,upper,A,b,fee,spread_bps):
+def repair(equity,held,*,upper,A,b,fee,spread_bps,fee_model=None):
     held=np.asarray(held,dtype=float);n=len(held)
     if equity<=0 or held.sum()<=0 or abs(held.sum()-equity)>max(1e-7,equity*1e-10):
         raise ValueError('No fresh model for initial full investment')
@@ -33,7 +33,7 @@ def repair(equity,held,*,upper,A,b,fee,spread_bps):
             bounds=[*(zip(np.zeros(n),upper)),*((0,None) for _ in range(n))],method='highs')
         if not solution.success: raise ValueError('Cannot repair profile limits')
         target=solution.x[:n]
-    result=execute(equity,held,target,fee,spread_bps)
+    result=execute(equity,held,target,fee,spread_bps,fee_model)
     if result is None: raise ValueError('Insufficient funds for mandatory constraint repair')
     result.update(decision='REBALANCE' if result['orders'] else 'HOLD',
         reason='macro_unavailable_constraint_repair' if result['orders'] else 'macro_unavailable_hold',

@@ -29,14 +29,20 @@ def patterns_for_target(equity,held,target):
     return np.asarray(patterns,dtype=float)
 
 
-def execute(equity,held,target,fee,spread_bps):
+def execute(equity,held,target,fee,spread_bps,fee_model=None):
+    held=np.asarray(held,dtype=float);target=np.asarray(target,dtype=float)
+    if fee_model is not None:
+        from .priced_execution import compile_costs,execute_priced
+        costs=compile_costs(fee_model)
+        if costs.constant is None:return execute_priced(equity,held,target,spread_bps,costs)
+        fee=costs.constant
     possibilities=list(execute_target(equity,np.asarray(held),np.asarray(target),fee,
                                       spread_bps/20000,patterns_for_target(equity,held,target)))
     return max(possibilities,key=lambda item:item['post_equity']) if possibilities else None
 
 
 def allocate(equity,held,mu,covariance,*,gamma,upper,group_matrix=None,group_caps=None,
-             fee,spread_bps,horizon=1/12,inflation=None):
+             fee,spread_bps,horizon=1/12,inflation=None,fee_model=None):
     held=np.asarray(held,dtype=float);mu=np.asarray(mu,dtype=float)
     cov=np.asarray(covariance,dtype=float);upper=np.asarray(upper,dtype=float)
     n=len(held)
@@ -61,6 +67,10 @@ def allocate(equity,held,mu,covariance,*,gamma,upper,group_matrix=None,group_cap
     def admissible(w):
         return (np.isfinite(w).all() and abs(w.sum()-1)<1e-8 and min(w)>=-1e-10
                 and np.all(w<=upper+1e-8) and np.all(A@w<=b+1e-8))
+    if fee_model is not None:
+        from .priced_execution import compile_costs
+        fee_model=compile_costs(fee_model)
+        if len(fee_model.ids)!=n:raise ValueError('Missing instrument tariff')
     failures=[];targets=[];seen=set()
     def offer(w):
         w=np.asarray(w,dtype=float).copy();w[np.abs(w)<1e-12]=0
@@ -112,7 +122,7 @@ def allocate(equity,held,mu,covariance,*,gamma,upper,group_matrix=None,group_cap
         return expected-gamma/2*variance,expected,max(0.,variance)
     best=None;examined=0
     for w in targets:
-        result=execute(equity,held,w,fee,spread_bps)
+        result=execute(equity,held,w,fee,spread_bps,fee_model)
         if result is None: continue
         score,expected,variance=utility(result['values'])
         examined+=1
@@ -128,7 +138,7 @@ def allocate(equity,held,mu,covariance,*,gamma,upper,group_matrix=None,group_cap
                 else 'initial_allocation' if held.sum()<equity-1e-7 else 'constraint_repair'),
         hold_admissible=bool(hold_ok),search={'method':'deterministic_QP_support_pruning_and_blends',
             'feasible_candidates':examined,'proposal_count':len(targets),'continuous_optimality_guaranteed':False,
-            'target_execution':'exact_piecewise_sign_intervals_reusing_step_4_13_accounting',
+            'target_execution':'exact_tariff_and_sign_intervals' if fee_model is not None else 'exact_piecewise_sign_intervals_reusing_step_4_13_accounting',
             'qp_failures':failures},inflation=inflation)
     if not admissible(result['weights']): raise RuntimeError('Final weights violate user/profile constraints')
     return result

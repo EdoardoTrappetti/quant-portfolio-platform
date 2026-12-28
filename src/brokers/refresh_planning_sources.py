@@ -63,6 +63,14 @@ def refresh(root=ROOT,session=None):
         if prior.is_file():
             record=json.loads(prior.read_text());record['review_required']=True;prior.write_text(json.dumps(record,indent=2)+'\n')
         evidence['directa_universe']={'status':'requires_review','message':type(exc).__name__}
+    # New plans have explicitly reviewed official documents. Do not renew their
+    # dates from a generic marketing page or an HTTP-success response.
+    for row in terms['entries']:
+        if row.get('verification_method')=='official_document_review':
+            age=(stamp.date()-datetime.fromisoformat(row['observed_on']).date()).days
+            evidence[row['id']]={'status':'dated_official_review' if 0<=age<=terms['max_source_age_days'] else 'requires_review',
+                'source':row['source'],'observed_on':row['observed_on'],'age_days':age,
+                'renewal':'Official tariff and scoped list must be reverified; no automatic date bump'}
     report={'schema_version':1,'checked_at':stamp.isoformat(),'sources':evidence,
             'trade_republic':'Existing separately verified tariff remains dated; no renewal from an unreadable dynamic page.'}
     target=root/'data/processed/frontend_ready/broker_sources.json';target.parent.mkdir(parents=True,exist_ok=True)

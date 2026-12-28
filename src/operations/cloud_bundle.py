@@ -40,7 +40,7 @@ def export(root=ROOT, *, output):
     paths = set()
     allowed_data = [Path(p) for p in (cfg['cache'], cfg['vintages'], cfg['feature_manifest'],
         'data/etf/kid/catalog', 'data/etf/catalog_metadata.sqlite', cfg['holdings_directory'],
-        'data/brokers/official_universe', 'data/processed/frontend_ready/monthly_snapshot.json')]
+        'data/brokers/official_universe', 'data/brokers/official_sources', 'data/processed/frontend_ready/monthly_snapshot.json')]
 
 
     def add(path):

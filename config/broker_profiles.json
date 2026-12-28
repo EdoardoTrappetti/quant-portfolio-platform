@@ -49,6 +49,442 @@
       "max_account_equity": 500000,
       "source": "https://www.directa.it/commissioni",
       "note": "Tariffa standard 5 € per ordine, senza promozioni o PAC. Questa simulazione supporta patrimoni fino a 500.000 €; oltre, la tariffa va rivalutata."
+    },
+    {
+      "id": "fineco_trading",
+      "broker": "Fineco",
+      "label": "Fineco · Trading · MILAN",
+      "plan": "Trading",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "fineco_trading",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://finecobank.com/it/public/fogli-informativi/dettaglio?area=pubblica&cartella=contoeuro&categoria=76010",
+      "note": "0,19% per ordine, minimo 2,95 € e massimo 19 €. Promo BUY solo per ISIN e scadenze verificati; vendite al tariffario ordinario. Importi in EUR; conferma condizioni nel conto.",
+      "expected_components": [
+        {
+          "percentage_rate": "0.19",
+          "minimum_fee": "2.95",
+          "maximum_fee": "19"
+        }
+      ],
+      "fee_description": "0,19% (min. 2,95 €, max. 19 €); BUY 0 € solo su promo verificate",
+      "availability_key": "fineco",
+      "account_costs": {
+        "monthly_eur": "0",
+        "included_in_order_costs": false
+      },
+      "services_key": "fineco",
+      "fee_model": "scoped_components"
+    },
+    {
+      "id": "fineco_trading_under30",
+      "broker": "Fineco",
+      "label": "Fineco · Trading Under 30 · MILAN",
+      "plan": "Trading Under 30",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "fineco_trading_under30",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://finecobank.com/it/public/fogli-informativi/dettaglio?area=pubblica&cartella=contoeuro&categoria=76010",
+      "note": "2,95 € per ordine per i clienti che rispettano le condizioni Under 30. Promo BUY solo per ISIN e scadenze verificati; vendite al tariffario ordinario. Importi in EUR; conferma condizioni nel conto.",
+      "expected_components": [
+        {
+          "fixed_fee": "2.95"
+        }
+      ],
+      "fee_description": "2,95 € per ordine; BUY 0 € solo su promo verificate",
+      "requires_account_terms_confirmation": true,
+      "availability_key": "fineco",
+      "account_costs": {
+        "monthly_eur": "0",
+        "included_in_order_costs": false
+      },
+      "services_key": "fineco",
+      "fee": "2.95"
+    },
+    {
+      "id": "fineco_one",
+      "broker": "Fineco",
+      "label": "Fineco · One standard · MILAN",
+      "plan": "One standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "fineco_one",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF"
+      ],
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "note": "Tariffa ordinaria massima: 19 € per ordine. Fasce ridotte e periodo iniziale dipendono dal conto; non le presumiamo dal capitale di questa proposta. Promo BUY solo per ISIN e scadenze verificati; vendite al tariffario ordinario. Importi in EUR; conferma condizioni nel conto.",
+      "expected_components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "fee_description": "19 € standard per ordine; BUY 0 € solo su promo verificate",
+      "availability_key": "fineco",
+      "services_key": "fineco",
+      "account_costs": {
+        "monthly_eur": "0",
+        "waiver": null,
+        "source": "https://landing.finecobank.com/change-is-good/",
+        "included_in_order_costs": false
+      },
+      "fee": "19.0"
+    },
+    {
+      "id": "fineco_classic",
+      "broker": "Fineco",
+      "label": "Fineco · Classic standard · MILAN",
+      "plan": "Classic standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "fineco_classic",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF"
+      ],
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "note": "Tariffa ordinaria massima: 19 € per ordine. Fasce ridotte e periodo iniziale dipendono dal conto; non le presumiamo dal capitale di questa proposta. Promo BUY solo per ISIN e scadenze verificati; vendite al tariffario ordinario. Importi in EUR; conferma condizioni nel conto.",
+      "expected_components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "fee_description": "19 € standard per ordine; BUY 0 € solo su promo verificate",
+      "availability_key": "fineco",
+      "services_key": "fineco",
+      "account_costs": {
+        "monthly_eur": "3.95",
+        "waiver": "50.000 € di patrimonio; altre agevolazioni secondo il conto",
+        "source": "https://landing.finecobank.com/change-is-good/",
+        "included_in_order_costs": false
+      },
+      "fee": "19.0"
+    },
+    {
+      "id": "fineco_max",
+      "broker": "Fineco",
+      "label": "Fineco · Max standard · MILAN",
+      "plan": "Max standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "fineco_max",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF"
+      ],
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "note": "Tariffa ordinaria massima: 19 € per ordine. Fasce ridotte e periodo iniziale dipendono dal conto; non le presumiamo dal capitale di questa proposta. Promo BUY solo per ISIN e scadenze verificati; vendite al tariffario ordinario. Importi in EUR; conferma condizioni nel conto.",
+      "expected_components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "fee_description": "19 € standard per ordine; BUY 0 € solo su promo verificate",
+      "availability_key": "fineco",
+      "services_key": "fineco",
+      "account_costs": {
+        "monthly_eur": "29.95",
+        "waiver": "500.000 € di patrimonio; altre agevolazioni secondo il conto",
+        "source": "https://landing.finecobank.com/change-is-good/",
+        "included_in_order_costs": false
+      },
+      "fee": "19.0"
+    },
+    {
+      "id": "degiro_basic_core",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Basic · Core Selection · TRADEGATE",
+      "plan": "Basic · Core Selection",
+      "venue": "TRADEGATE",
+      "context": {
+        "account_tariff": "degiro_basic_core",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Core Selection su Tradegate: 1 € di gestione per ordine, senza vecchi vincoli di corretto utilizzo. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "1 € per ordine",
+      "availability_key": "degiro_core",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Core Selection esente"
+      },
+      "services_key": "degiro",
+      "fee": "1.0"
+    },
+    {
+      "id": "degiro_basic_standard",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Basic · standard · MILAN",
+      "plan": "Basic · standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "degiro_basic_standard",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Altre borse: 2 € di commissione + 1 € di gestione. Qui simuliamo soltanto Milano, senza costo di connessione al mercato nazionale. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "3 € per ordine",
+      "availability_key": "degiro_milan",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Mercato nazionale escluso dal costo di connessione"
+      },
+      "services_key": "degiro",
+      "fee": "3.0"
+    },
+    {
+      "id": "degiro_active_core",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Active · Core Selection · TRADEGATE",
+      "plan": "Active · Core Selection",
+      "venue": "TRADEGATE",
+      "context": {
+        "account_tariff": "degiro_active_core",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Core Selection su Tradegate: 1 € di gestione per ordine, senza vecchi vincoli di corretto utilizzo. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "1 € per ordine",
+      "availability_key": "degiro_core",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Core Selection esente"
+      },
+      "services_key": "degiro",
+      "fee": "1.0"
+    },
+    {
+      "id": "degiro_active_standard",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Active · standard · MILAN",
+      "plan": "Active · standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "degiro_active_standard",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Altre borse: 2 € di commissione + 1 € di gestione. Qui simuliamo soltanto Milano, senza costo di connessione al mercato nazionale. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "3 € per ordine",
+      "availability_key": "degiro_milan",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Mercato nazionale escluso dal costo di connessione"
+      },
+      "services_key": "degiro",
+      "fee": "3.0"
+    },
+    {
+      "id": "degiro_trader_core",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Trader · Core Selection · TRADEGATE",
+      "plan": "Trader · Core Selection",
+      "venue": "TRADEGATE",
+      "context": {
+        "account_tariff": "degiro_trader_core",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Core Selection su Tradegate: 1 € di gestione per ordine, senza vecchi vincoli di corretto utilizzo. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "1 € per ordine",
+      "availability_key": "degiro_core",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Core Selection esente"
+      },
+      "services_key": "degiro",
+      "fee": "1.0"
+    },
+    {
+      "id": "degiro_trader_standard",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Trader · standard · MILAN",
+      "plan": "Trader · standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "degiro_trader_standard",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "note": "Altre borse: 2 € di commissione + 1 € di gestione. Qui simuliamo soltanto Milano, senza costo di connessione al mercato nazionale. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "3 € per ordine",
+      "availability_key": "degiro_milan",
+      "requires_account_terms_confirmation": false,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Mercato nazionale escluso dal costo di connessione"
+      },
+      "services_key": "degiro",
+      "fee": "3.0"
+    },
+    {
+      "id": "degiro_custody_core",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Custody · Core Selection · TRADEGATE",
+      "plan": "Custody · Core Selection",
+      "venue": "TRADEGATE",
+      "context": {
+        "account_tariff": "degiro_custody_core",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario_CUSTODY.pdf",
+      "note": "Core Selection su Tradegate: 1 € di gestione per ordine, senza vecchi vincoli di corretto utilizzo. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "1 € per ordine",
+      "availability_key": "degiro_core",
+      "requires_account_terms_confirmation": true,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Core Selection esente"
+      },
+      "services_key": "degiro",
+      "fee": "1.0"
+    },
+    {
+      "id": "degiro_custody_standard",
+      "broker": "DEGIRO",
+      "label": "DEGIRO · Custody · standard · MILAN",
+      "plan": "Custody · standard",
+      "venue": "MILAN",
+      "context": {
+        "account_tariff": "degiro_custody_standard",
+        "promotion_eligible": false
+      },
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario_CUSTODY.pdf",
+      "note": "Altre borse: 2 € di commissione + 1 € di gestione. Qui simuliamo soltanto Milano, senza costo di connessione al mercato nazionale. ETF e ETC in EUR; altre valute e altre borse richiedono un’analisi distinta.",
+      "expected_components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "fee_description": "3 € per ordine",
+      "availability_key": "degiro_milan",
+      "requires_account_terms_confirmation": true,
+      "account_costs": {
+        "annual_exchange_connectivity_eur": "0",
+        "included_in_order_costs": false,
+        "basis": "Mercato nazionale escluso dal costo di connessione"
+      },
+      "services_key": "degiro",
+      "fee": "3.0"
     }
   ]
 }

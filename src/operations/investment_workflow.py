@@ -31,7 +31,7 @@ def macro_refresh_coverage(folder,manifest,cutoff):
 
 
 def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profile='bilanciato',exposures=None,choices=None,
-        refresh=False,refresh_holdings=False,market_python=None,root=ROOT,output_root=None,paper_account=None,paper_database=None,executor=None,proposer=None,gamma=None,max_weight=.65,horizon_years=1,inflation=None,window=None,dynamics=None,asset_ids=None,broker_profile=None,confirmed_asset_ids=None):
+        refresh=False,refresh_holdings=False,market_python=None,root=ROOT,output_root=None,paper_account=None,paper_database=None,executor=None,proposer=None,gamma=None,max_weight=.65,horizon_years=1,inflation=None,window=None,dynamics=None,asset_ids=None,broker_profile=None,confirmed_asset_ids=None,account_terms_confirmed=False):
     root=Path(root);config=json.loads(Path(config_path).read_text());when=datetime.now(timezone.utc);today=when.astimezone(ZoneInfo('Europe/Rome')).date()
     if config.get('schema_version')!=1 or mode not in ('new','existing'):raise ValueError('Invalid workflow/mode')
     if as_of>today:raise ValueError('Future allocation date')
@@ -87,9 +87,11 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
         fee=config['scenario_fee'];broker_args={};broker_evidence=None
         if broker_profile is not None:
             if choices:raise ValueError('Con il piano broker usa --asset per indicare gli ISIN esatti; --choose non viene ignorato o sostituito.')
-            from ..brokers.planning_catalog import profile as broker_plan,availability,fee_evidence
+            from ..brokers.planning_catalog import profile as broker_plan,availability,fee_evidence,order_model
             from ..data_collection.etf_universe_pipeline import asset_id
-            plan=broker_plan(broker_profile,root);confirmed=set(confirmed_asset_ids or [])
+            plan=broker_plan(broker_profile,root)
+            if plan.get('requires_account_terms_confirmation') and account_terms_confirmed is not True:raise ValueError('Conferma di possedere il piano e i requisiti della tariffa selezionata.')
+            confirmed=set(confirmed_asset_ids or [])
             active=[a for a in catalog['assets'] if a.get('enabled',True) and (exposures is None or a['exposure'] in {resolve(catalog,e) for e in exposures})]
             if confirmed-set(asset_id(a) for a in active):raise ValueError('Conferma riferita a strumenti non scelti.')
             states={asset_id(a):availability(a,broker_profile,root=root,as_of=as_of) for a in active}
@@ -98,10 +100,11 @@ def run(*,config_path,mode,as_of,capital=None,holdings=None,contribution=0,profi
             if requested is not None and len(active)!=len(catalog['assets']):raise ValueError('Disponibilità degli ISIN scelti da confermare nel conto o prodotto non supportato.')
             if not active:raise ValueError('Nessuno strumento con disponibilità verificata: scegli gli ETF e confermali nel conto.')
             catalog={**catalog,'assets':active};asset_ids=[asset_id(a) for a in active]
-            broker_evidence=fee_evidence(broker_profile,as_of=as_of,root=root);fee=float(broker_evidence['order_fee'])
-            for a in active:
-                for side in ('BUY','SELL'):fee_evidence(broker_profile,as_of=as_of,root=root,side=side,product_type=a.get('product_type','ETF'))
-            broker_args={'asset_ids':asset_ids}
+            broker_evidence=fee_evidence(broker_profile,as_of=as_of,root=root)
+            cost_model=order_model(broker_profile,active,as_of=as_of,root=root)
+            from ..portfolio.priced_execution import compile_costs
+            compiled=compile_costs(cost_model);fee=compiled.constant if compiled.constant is not None else 0.
+            broker_args={'asset_ids':asset_ids,'fee_model':cost_model}
             input_files['broker_terms']={'path':str(root/'config/broker_terms_frontend.json'),'sha256':digest(root/'config/broker_terms_frontend.json')}
         elif asset_ids is not None:broker_args={'asset_ids':asset_ids}
         keys=list(dict.fromkeys(a['exposure'] for a in catalog['assets'] if a.get('enabled',True))) if asset_ids is not None else ([resolve(catalog,e) for e in exposures] if exposures else all_keys)
@@ -176,13 +179,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--config',type=Path,default=ROOT/'config/investment_workflow.json');p.add_argument('--mode',choices=('new','existing'),required=True)
     p.add_argument('--capital',type=float);p.add_argument('--holdings',type=Path);p.add_argument('--contribution',type=float,default=0);p.add_argument('--profile',choices=('prudente','bilanciato','dinamico'),default='bilanciato')
     p.add_argument('--as-of',type=date.fromisoformat,default=datetime.now(ZoneInfo("Europe/Rome")).date());p.add_argument('--exposure',action='append');p.add_argument('--choose',action='append');p.add_argument('--refresh',action='store_true');p.add_argument('--refresh-holdings',action='store_true');p.add_argument('--market-python',type=Path);p.add_argument('--paper-account');p.add_argument('--paper-database',type=Path)
+    p.add_argument('--max-weight',type=float,default=.65,help='Maximum per-instrument weight in (0,1], e.g. .40')
     p.add_argument('--asset',action='append',help='Repeat exact ISINs; no additions or automatic replacement')
-    p.add_argument('--broker-profile',help='trade_republic, scalable_free_gettex or directa_semplice')
+    p.add_argument('--broker-profile',help='Profile ID from src.brokers.planning_catalog')
+    p.add_argument('--confirm-account-terms',action='store_true',help='Confirm actual Under 30 / existing Custody eligibility')
     p.add_argument('--confirm-asset',action='append',help='Complete selected asset ID verified by the user in the broker account')
     p.add_argument('--output',type=Path,help='Also save the allocation JSON at this path')
     a=p.parse_args()
     try:
-        r=run(config_path=a.config,mode=a.mode,as_of=a.as_of,capital=a.capital,holdings=a.holdings,contribution=a.contribution,profile=a.profile,exposures=a.exposure,choices=pairs(a.choose),asset_ids=a.asset,broker_profile=a.broker_profile,confirmed_asset_ids=a.confirm_asset,refresh=a.refresh,refresh_holdings=a.refresh_holdings,market_python=a.market_python,paper_account=a.paper_account,paper_database=a.paper_database)
+        r=run(config_path=a.config,mode=a.mode,as_of=a.as_of,capital=a.capital,holdings=a.holdings,contribution=a.contribution,profile=a.profile,exposures=a.exposure,choices=pairs(a.choose),asset_ids=a.asset,broker_profile=a.broker_profile,confirmed_asset_ids=a.confirm_asset,max_weight=a.max_weight,account_terms_confirmed=a.confirm_account_terms,refresh=a.refresh,refresh_holdings=a.refresh_holdings,market_python=a.market_python,paper_account=a.paper_account,paper_database=a.paper_database)
         print(r['status'],r.get('reason') or '');print(r['allocation'])
         report=json.loads(Path(r['allocation']).read_text())
         if a.output:save(report,a.output)

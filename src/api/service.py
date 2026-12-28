@@ -58,14 +58,16 @@ class InvestmentService:
             for plan in profiles(self.root):
                 try:q=fee_evidence(plan['id'],as_of=datetime.now(ZoneInfo('Europe/Rome')).date(),root=self.root);issue=None
                 except (OSError,ValueError,KeyError) as exc:q=None;issue='Tariffario da ricontrollare: proposta non disponibile per questo piano.'
-                brokers.append({**plan,'tariff':q,'available':q is not None,'issue':issue})
+                services_path=self.root/'config/broker_additional_services.json'
+                services=json.loads(services_path.read_text()).get(plan.get('services_key'),{}) if services_path.is_file() else {}
+                brokers.append({**plan,'additional_services':services,'tariff':q,'available':q is not None,'issue':issue})
             for row in rows:
                 row['broker_availability']={p['id']:availability(self.assets[row['asset_id']],p['id'],root=self.root) for p in brokers}
                 row['description']=describe(self.assets[row['asset_id']],self.root)
         return {'brokers':brokers,'schema_version':1,'status':r['status'],'data_as_of':r['generated_at'],'assets':rows,'excluded':r['excluded'],'warnings':r['warnings']}
     def profiles(self):
         return {'schema_version':1,'profiles':[load_profile(self.root/'config/risk_profiles.json',name) for name in ('prudente','bilanciato','dinamico')],
-            'per_etf_cap_default':.65,'per_etf_cap_can_be_removed':True,'long_only':True,'strategic_cash_target':0,
+            'per_etf_cap_default':.65,'per_etf_cap_user_configurable':True,'per_etf_cap_min_exclusive':0,'per_etf_cap_max':1,'per_etf_cap_can_be_removed':True,'long_only':True,'strategic_cash_target':0,
             'note':'Rimuovere il limite per ETF conserva i limiti complessivi del profilo e quelli tematici.'}
     def identifier(self,value):
         if not isinstance(value,str):raise ServiceError(422,'INVALID_ASSET','Identificatore non valido.')
@@ -74,12 +76,14 @@ class InvestmentService:
         return ident
     def plan(self,request):
         self.readiness()
-        allowed={'mode','capital','account','contribution','profile','asset_ids','exposures','gamma','remove_etf_cap','horizon_years','inflation','window','dynamics','broker_profile','confirmed_asset_ids'}
+        allowed={'mode','capital','account','contribution','profile','asset_ids','exposures','gamma','remove_etf_cap','max_weight','horizon_years','inflation','window','dynamics','broker_profile','confirmed_asset_ids','account_terms_confirmed'}
         if not isinstance(request,dict) or set(request)-allowed:raise ServiceError(422,'INVALID_INPUT','Campi della richiesta non riconosciuti.')
         mode=request.get('mode');profile=request.get('profile','bilanciato')
         if mode not in ('new','existing') or profile not in ('prudente','bilanciato','dinamico'):raise ServiceError(422,'INVALID_INPUT','Modalità o profilo non valido.')
         remove=request.get('remove_etf_cap',False)
         if type(remove) is not bool:raise ServiceError(422,'INVALID_INPUT','remove_etf_cap deve essere booleano.')
+        cap=number(request.get('max_weight',1 if remove else .65),'max_weight',strict=True,maximum=1)
+        if 'max_weight' in request and 'remove_etf_cap' in request:raise ServiceError(422,'INVALID_INPUT','Indicare max_weight oppure il vecchio comando remove_etf_cap, non entrambi.')
         gamma=request.get('gamma');horizon=number(request.get('horizon_years',1),'horizon_years',strict=True,maximum=50)
         if gamma is not None:number(gamma,'gamma',strict=True)
         inflation=request.get('inflation')
@@ -122,8 +126,12 @@ class InvestmentService:
             raise ServiceError(422,'INVALID_SELECTION','Conferme strumenti non valide.')
         if broker is not None:
             from ..brokers.planning_catalog import profile as broker_plan
-            try:broker_plan(broker,self.root)
+            try:bp=broker_plan(broker,self.root)
             except (OSError,ValueError,KeyError) as exc:raise ServiceError(422,'INVALID_BROKER','Piano broker non supportato.') from exc
+            terms_confirmed=request.get('account_terms_confirmed',False)
+            if type(terms_confirmed) is not bool:raise ServiceError(422,'INVALID_INPUT','Conferma del piano non valida.')
+            if bp.get('requires_account_terms_confirmation') and not terms_confirmed:raise ServiceError(422,'ACCOUNT_TERMS_REQUIRED','Conferma i requisiti del piano nel tuo conto.')
+            options['account_terms_confirmed']=terms_confirmed
             options['broker_profile']=broker
             options['confirmed_asset_ids']=[self.identifier(i) for i in confirmed]
         elif confirmed:raise ServiceError(422,'INVALID_BROKER','Indicare il broker della conferma.')
@@ -131,7 +139,7 @@ class InvestmentService:
         if account is not None:holdings=job/'account.json';holdings.write_text(json.dumps(account,allow_nan=False))
         today=datetime.now(ZoneInfo('Europe/Rome')).date()
         summary=self.runner(config_path=self.config_path,mode=mode,as_of=today,capital=capital,holdings=holdings,contribution=contribution,
-            profile=profile,exposures=exposures,choices=choices,root=self.root,output_root=job/'runs',gamma=gamma,max_weight=1 if remove else .65,
+            profile=profile,exposures=exposures,choices=choices,root=self.root,output_root=job/'runs',gamma=gamma,max_weight=cap,
             horizon_years=horizon,inflation=inflation,window=window,dynamics=dynamics,**options)
         raw=json.loads(Path(summary['allocation']).read_text());(job/'advanced.json').write_text(json.dumps(raw,allow_nan=False))
         view=self.present(raw,ident);(job/'response.json').write_text(json.dumps(view,indent=2,ensure_ascii=False,allow_nan=False)+'\n')

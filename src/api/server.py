@@ -14,7 +14,7 @@ SCHEMA={'type':'object','additionalProperties':False,'required':['mode'],'proper
  'confirmed_asset_ids':{'type':'array','uniqueItems':True,'items':{'type':'string'}},
  'asset_ids':{'type':'array','minItems':1,'maxItems':50,'items':{'type':'string'}},
  'exposures':{'type':'array','minItems':1,'maxItems':50,'items':{'type':'string'}},
- 'gamma':{'type':['number','null'],'exclusiveMinimum':0},'remove_etf_cap':{'type':'boolean','default':False},
+ 'gamma':{'type':['number','null'],'exclusiveMinimum':0},'remove_etf_cap':{'type':'boolean','default':False},'account_terms_confirmed':{'type':'boolean','default':False},'max_weight':{'type':'number','exclusiveMinimum':0,'maximum':1,'default':.65},
  'horizon_years':{'type':'number','exclusiveMinimum':0,'maximum':50},'inflation':{'type':['number','null'],'exclusiveMinimum':-1},
  'window':{'enum':['rolling','expanding']},'dynamics':{'enum':['independent','markov']}},
  'oneOf':[{'properties':{'mode':{'const':'new'}},'required':['capital'],'not':{'required':['account']}},

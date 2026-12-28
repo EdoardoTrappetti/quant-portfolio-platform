@@ -13,6 +13,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def definition(raw):
     if raw.get('status')!='ok':raise ValueError('Successful saved proposal required')
+    if raw['scenario'].get('fixed_fee_per_order') is None and not raw['scenario'].get('order_fee_model'):raise ValueError('Saved scoped order cost model required')
     ids=raw['selection']['selected_assets']
     if not ids or len(ids)!=len(set(ids)):raise ValueError('Distinct proposal instruments required')
     model=raw['model'];macro=model['macro']
@@ -20,7 +21,8 @@ def definition(raw):
     return {'assets':ids,'profile':raw['profile'],'capital':raw['capital_before'],'max_weight':raw['max_weight'],
         'horizon_years':raw['horizon_years'],'inflation':raw.get('annual_inflation_assumption'),
         'broker_profile':raw['scenario'].get('broker_profile'),'historical_tariff_basis':'Constant current-fee scenario; no claim of historical official broker conditions',
-        'fee':raw['scenario']['fixed_fee_per_order'],'spread_bps':raw['scenario']['full_bid_ask_spread_bps'],
+        'fee':raw['scenario']['fixed_fee_per_order'] if raw['scenario']['fixed_fee_per_order'] is not None else 0.,
+        'fee_model':raw['scenario'].get('order_fee_model'),'fee_description':raw['scenario'].get('fee_description'),'spread_bps':raw['scenario']['full_bid_ask_spread_bps'],
         'window':model['window'],'dynamics':model['dynamics'],
         'training_months':macro['training_months'],'components':raw.get('strategy_settings',{}).get('components',6),
         'min_months':raw.get('strategy_settings',{}).get('min_months',36),
@@ -86,7 +88,7 @@ def evaluate_proposal(proposal_id,*,root=ROOT):
         start=start,end=end,training_months=spec['training_months'],components=spec['components'],min_months=spec['min_months'],
         windows=(spec['window'],),dynamics_modes=(spec['dynamics'],))
     case=run_case(prepared,spec['profile'],strategy=spec['window']+'_'+spec['dynamics'],capital=spec['capital'],
-        fee=spec['fee'],spread_bps=spec['spread_bps'],cap=spec['max_weight'],gamma=spec['profile']['gamma'],
+        fee=spec['fee'],fee_model=spec.get('fee_model'),spread_bps=spec['spread_bps'],cap=spec['max_weight'],gamma=spec['profile']['gamma'],
         horizon=spec['horizon_years'],inflation=spec['inflation'])
     if any(digest(p)!=sha for p,sha in files.items()) or code_fingerprint(root)!=engine:raise ValueError('Inputs changed during historical evaluation')
     result={'schema_version':1,'status':'ok','proposal_id':proposal_id,'binding_sha256':identity,'generated_at':datetime.now(timezone.utc).isoformat(),

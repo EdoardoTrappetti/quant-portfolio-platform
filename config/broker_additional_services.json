@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "fineco": {
+    "replay": {
+      "name": "Replay (PAC programmato)",
+      "simulation_supported": false,
+      "base_basket_execution_eur": {
+        "1": "2.95",
+        "4": "6.95",
+        "10": "13.95"
+      },
+      "extra_instrument_eur": "2.95",
+      "max_instruments": 150,
+      "sales": "Commissioni ordinarie del conto",
+      "source": "https://help.finecobank.com/it/mercati-e-trading/etf-etc.html#costi-replay",
+      "note": "Costo per rata e paniere, non per singolo ordine; promozioni e Under 30 richiedono verifica. Non simulato come acquisto immediato."
+    }
+  },
+  "degiro": {
+    "scope_note": "Basic, Active e Trader hanno lo stesso tariffario ETF. Custody è un rapporto distinto da verificare nel proprio conto; non si assume accessibile a nuovi clienti.",
+    "fx": {
+      "automatic_percent": "0.25",
+      "applied_here": false,
+      "note": "Solo ordini in EUR: una diversa valuta deve essere verificata e modellata prima di operare."
+    },
+    "connectivity": {
+      "other_exchanges_annual_max_eur": "2.50",
+      "account_percent": "0.25",
+      "note": "Esclusi mercato nazionale e Core Selection; le altre borse non sono simulate in questi piani."
+    }
+  }
+}

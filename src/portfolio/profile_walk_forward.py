@@ -84,11 +84,14 @@ def prepare(catalog_path,market_path,vintages,manifest,*,start,end,training_mont
         'start':start,'end':end,'training_months':training_months,'components':components,'min_months':min_months}
 
 
-def run_case(prepared,profile,*,strategy,capital=10000,fee=1,spread_bps=10,cap=.65,gamma=None,horizon=1,initial_target=None,inflation=None):
+def run_case(prepared,profile,*,strategy,capital=10000,fee=1,spread_bps=10,cap=.65,gamma=None,horizon=1,initial_target=None,inflation=None,fee_model=None):
     if not np.isfinite(capital) or capital<=0:raise ValueError('Positive finite capital required')
     if fee<0 or not 0<=spread_bps<20000 or horizon<=0 or not all(np.isfinite(x) for x in (fee,spread_bps,horizon)):
         raise ValueError('Invalid cost/horizon scenario')
     ids=prepared['ids'];n=len(ids);p=dict(profile)
+    if fee_model is not None:
+        from .priced_execution import compile_costs
+        fee_model=compile_costs(fee_model,prepared['ids'])
     tariffs=scenario_tariffs(fee,'EUR',prepared['start'])
     if gamma is not None:p['gamma']=gamma
     upper,A,b=risk_constraints(prepared['assets'],p,cap)
@@ -113,25 +116,25 @@ def run_case(prepared,profile,*,strategy,capital=10000,fee=1,spread_bps=10,cap=.
                 if last is None or strategy=='constrained_equal_periodic':
                     target=initial_target if strategy=='initial_mix_buy_hold' else equal
                     if target is None:raise ValueError('Matched initial benchmark requires the first known target')
-                    result=execute(value,held,target,fee,spread_bps)
+                    result=execute(value,held,target,fee,spread_bps,fee_model)
                     if result is None:raise ValueError('Cannot finance benchmark under costs')
                     result.update(decision='REBALANCE' if result['orders'] else 'HOLD',reason='benchmark_target',utility_gain=None)
                 else:
                     result={'values':held,'weights':held/value,'orders':[],'post_equity':value,'cost':0.,'commission':0.,'spread_cost':0.,
                         'cash':0.,'accounting_residual':0.,'traded_value':0.,'decision':'HOLD','reason':'buy_and_hold','utility_gain':None}
             elif record['status']!='ok':
-                result=repair(value,held,upper=upper,A=A,b=b,fee=fee,spread_bps=spread_bps)
+                result=repair(value,held,upper=upper,A=A,b=b,fee=fee,spread_bps=spread_bps,fee_model=fee_model)
             else:
                 result=allocate(value,held,record['mu'],record['cov'],gamma=p['gamma'],upper=upper,group_matrix=A,group_caps=b,
-                    fee=0 if strategy.endswith('ignore_costs') else fee,spread_bps=0 if strategy.endswith('ignore_costs') else spread_bps,horizon=horizon,inflation=inflation)
+                    fee=0 if strategy.endswith('ignore_costs') else fee,spread_bps=0 if strategy.endswith('ignore_costs') else spread_bps,horizon=horizon,inflation=inflation,fee_model=None if strategy.endswith('ignore_costs') else fee_model)
                 if strategy.endswith('ignore_costs'):
-                    real=execute(value,held,result['weights'],fee,spread_bps)
+                    real=execute(value,held,result['weights'],fee,spread_bps,fee_model)
                     if real is None:raise ValueError('Unaware target cannot be funded with actual scenario costs')
                     result={**result,**real,'reason':'cost_unaware_decision_actual_costs_charged'}
                     result['decision']='REBALANCE' if result['orders'] else 'HOLD'
             cash=value-held.sum();initial_cash=cash
             for order in result['orders']:
-                actual_fee=float(price_order(Order(order['side'],Decimal(str(order['execution_value']))),tariffs[order['side']]).fee)
+                actual_fee=fee_model.charge(order['asset_index'],order['side'],order['execution_value']) if fee_model else float(price_order(Order(order['side'],Decimal(str(order['execution_value']))),tariffs[order['side']]).fee)
                 if abs(actual_fee-order['commission'])>1e-10:raise RuntimeError('Step 4.10 fee mismatch')
                 index=order['asset_index']
                 if order['side']=='SELL' and order['midpoint_value']>held[index]+max(1e-7,value*1e-10):raise RuntimeError('Overselling')

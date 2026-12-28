@@ -627,6 +627,549 @@
         "additional_third_party_costs_if_applicable"
       ],
       "source_note": "Published general securities order charge. Instrument listing checked separately against official IT universe; account execution and extra costs still require preview."
+    },
+    {
+      "id": "fineco_trading_20261228",
+      "broker": "Fineco",
+      "plan": "Trading",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://finecobank.com/it/public/fogli-informativi/dettaglio?area=pubblica&cartella=contoeuro&categoria=76010",
+      "priority": 100,
+      "components": [
+        {
+          "percentage_rate": "0.19",
+          "minimum_fee": "2.95",
+          "maximum_fee": "19"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "fineco_trading",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "fineco_trading_under30_20261228",
+      "broker": "Fineco",
+      "plan": "Trading Under 30",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://finecobank.com/it/public/fogli-informativi/dettaglio?area=pubblica&cartella=contoeuro&categoria=76010",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "2.95"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "fineco_trading_under30",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "fineco_one_20261228",
+      "broker": "Fineco",
+      "plan": "One standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "fineco_one",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "fineco_classic_20261228",
+      "broker": "Fineco",
+      "plan": "Classic standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "fineco_classic",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "fineco_max_20261228",
+      "broker": "Fineco",
+      "plan": "Max standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://landing.finecobank.com/conto-trading/",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "19"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "fineco_max",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_basic_core_20261228",
+      "broker": "DEGIRO",
+      "plan": "Basic · Core Selection",
+      "country": "IT",
+      "venues": [
+        "TRADEGATE"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_basic_core",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_basic_standard_20261228",
+      "broker": "DEGIRO",
+      "plan": "Basic · standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_basic_standard",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_active_core_20261228",
+      "broker": "DEGIRO",
+      "plan": "Active · Core Selection",
+      "country": "IT",
+      "venues": [
+        "TRADEGATE"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_active_core",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_active_standard_20261228",
+      "broker": "DEGIRO",
+      "plan": "Active · standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_active_standard",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_trader_core_20261228",
+      "broker": "DEGIRO",
+      "plan": "Trader · Core Selection",
+      "country": "IT",
+      "venues": [
+        "TRADEGATE"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_trader_core",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_trader_standard_20261228",
+      "broker": "DEGIRO",
+      "plan": "Trader · standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_trader_standard",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_custody_core_20261228",
+      "broker": "DEGIRO",
+      "plan": "Custody · Core Selection",
+      "country": "IT",
+      "venues": [
+        "TRADEGATE"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario_CUSTODY.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "0"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_custody_core",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
+    },
+    {
+      "id": "degiro_custody_standard_20261228",
+      "broker": "DEGIRO",
+      "plan": "Custody · standard",
+      "country": "IT",
+      "venues": [
+        "MILAN"
+      ],
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "order_types": [
+        "BUY",
+        "SELL"
+      ],
+      "currency": "EUR",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
+      "valid_until": null,
+      "source": "https://www.degiro.it/data/pdf/it/NIB_Tariffario_CUSTODY.pdf",
+      "priority": 100,
+      "components": [
+        {
+          "fixed_fee": "2"
+        },
+        {
+          "fixed_fee": "1"
+        }
+      ],
+      "required_context": {
+        "account_tariff": "degiro_custody_standard",
+        "promotion_eligible": false
+      },
+      "coverage_basis": "current_official_terms_observed_not_historical_effective_date",
+      "excluded_costs": [
+        "spread",
+        "taxes",
+        "account_fees_if_any",
+        "FX_for_non_EUR_orders_not_supported"
+      ],
+      "verification_method": "official_document_review"
     }
   ]
 }

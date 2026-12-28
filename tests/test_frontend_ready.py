@@ -55,6 +55,12 @@ class ServiceContractTests(unittest.TestCase):
   self.assertEqual(self.calls[0]['max_weight'],1);self.assertEqual(self.calls[0]['gamma'],30);self.assertEqual(self.calls[0]['horizon_years'],5)
   self.assertEqual(r,self.service.allocation(r['id']));self.assertEqual(r['cash_after'],0);self.assertFalse(r['broker']['orders_submitted']);self.assertFalse(r['costs']['broker_all_in_cost_verified'])
   self.assertEqual(self.service.allocation(r['id'],advanced=True)['status'],'ok')
+ def test_numeric_cap_and_invalid_caps(self):
+  self.service.plan({'mode':'new','capital':1000,'max_weight':.4})
+  self.assertEqual(self.calls[-1]['max_weight'],.4)
+  for cap in (0,-1,1.1,float('nan'),True,'40'):
+   with self.assertRaises(ServiceError):self.service.plan({'mode':'new','capital':1000,'max_weight':cap})
+  with self.assertRaises(ServiceError):self.service.plan({'mode':'new','capital':1000,'max_weight':.4,'remove_etf_cap':True})
  def test_bad_capital_and_unknown_fields_never_reach_optimizer(self):
   for bad in (0,-1,float('nan'),float('inf'),True,'1000',None):
    with self.assertRaises(ServiceError):self.service.plan({'mode':'new','capital':bad})
