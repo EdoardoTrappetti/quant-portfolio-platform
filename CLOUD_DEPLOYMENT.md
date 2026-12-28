@@ -67,4 +67,4 @@ Per ripetere i test locali dell’aggiornamento:
 .venv/bin/python -m unittest discover -s tests -p test_frontend_update.py
 ```
 
-La procedura per acquisire, verificare e conservare snapshot mensili è descritta in [MONTHLY_DATA.md](MONTHLY_DATA.md). La programmazione resta disattivata finché non vengono completate le impostazioni riservate e definita la gestione della freschezza dei prezzi.
+La procedura per acquisire, verificare e conservare snapshot mensili è descritta in [MONTHLY_DATA.md](MONTHLY_DATA.md). La modalità adottata aggiorna il modello mensilmente e acquisisce separatamente prezzi di chiusura recenti per gli importi. Le impostazioni del lavoro sono nel repository privato; nessuna chiave entra nei file o nei commit.
