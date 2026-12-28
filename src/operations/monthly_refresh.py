@@ -36,6 +36,14 @@ def safe_diagnostics(path):
     return '\n'.join(redact(text).splitlines()[-45:])[-12000:]
 
 
+def stage_diagnostics(working):
+    folders = sorted((Path(working) / 'data/processed/operational_runs').glob('*/run_summary.json'))
+    for summary in folders[-1:]:
+        print(safe_diagnostics(summary), file=sys.stderr)
+        for log in sorted(summary.parent.glob('*.log')):
+            print(log.name + '\n' + safe_diagnostics(log), file=sys.stderr)
+
+
 def manifest_files(root):
     root = Path(root).resolve()
     data = json.loads((root / 'cloud_manifest.json').read_text())
@@ -98,7 +106,8 @@ def create(root=ROOT, *, output, market_python=None, executor=None):
         initialize(working)
         command = [sys.executable, '-u', '-m', 'src.operations.prepare_frontend', '--refresh', '--monthly-model']
         if market_python:
-            command += ['--market-python', str(Path(market_python).resolve())]
+            # Resolving a venv's interpreter symlink would silently use the base environment.
+            command += ['--market-python', str(Path(market_python).absolute())]
         # Provider output may contain credential URLs: retain only inside the temporary folder.
         logfile = Path(temp) / 'refresh.log'
         try:
@@ -110,6 +119,7 @@ def create(root=ROOT, *, output, market_python=None, executor=None):
             raise
         if result.returncode:
             print(safe_diagnostics(logfile), file=sys.stderr)
+            stage_diagnostics(working)
             raise ValueError('Acquisizione o controlli falliti: lo snapshot pubblicato è invariato')
         gate = json.loads((working / 'data/processed/frontend_ready/readiness.json').read_text())
         if not gate.get('ready_for_frontend_planning'):

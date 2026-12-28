@@ -109,6 +109,19 @@ class MonthlyTests(unittest.TestCase):
         self.assertNotIn('account.json', git('ls-files').splitlines())
         self.assertEqual(account.read_text(), '{"cash": 123}')
 
+    def test_venv_interpreter_symlink_is_preserved(self):
+        import sys
+        python = self.fixture.base / 'provider/bin/python'
+        python.parent.mkdir(parents=True)
+        python.symlink_to(Path(sys.executable).resolve())
+        calls = []
+        def execute(command, **kwargs):
+            calls.append(command)
+            return self.complete(command, **kwargs)
+        create(self.root, output=self.output, market_python=python, executor=execute)
+        self.assertEqual(calls[0][calls[0].index('--market-python') + 1], str(python.absolute()))
+        self.assertNotEqual(str(python.absolute()), str(python.resolve()))
+
     def test_push_refuses_unverified_or_public_destination_before_editing_sources(self):
         create(self.root, output=self.output, executor=self.complete)
         with patch.dict(os.environ, {'GITHUB_ACTIONS': '', 'GITHUB_EVENT_PATH': ''}):
