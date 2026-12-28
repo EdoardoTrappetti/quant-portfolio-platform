@@ -66,3 +66,5 @@ Per ripetere i test locali dell’aggiornamento:
 ```bash
 .venv/bin/python -m unittest discover -s tests -p test_frontend_update.py
 ```
+
+La procedura per acquisire, verificare e conservare snapshot mensili è descritta in [MONTHLY_DATA.md](MONTHLY_DATA.md). La programmazione resta disattivata finché non vengono completate le impostazioni riservate e definita la gestione della freschezza dei prezzi.

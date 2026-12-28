@@ -40,7 +40,7 @@ def export(root=ROOT, *, output):
     paths = set()
     allowed_data = [Path(p) for p in (cfg['cache'], cfg['vintages'], cfg['feature_manifest'],
         'data/etf/kid/catalog', 'data/etf/catalog_metadata.sqlite', cfg['holdings_directory'],
-        'data/brokers/official_universe')]
+        'data/brokers/official_universe', 'data/processed/frontend_ready/monthly_snapshot.json')]
 
 
     def add(path):
@@ -83,6 +83,9 @@ def export(root=ROOT, *, output):
     add(broker.parent / (json.loads(broker.read_text())['sha256'] + '.pdf'))
     db = Path('data/etf/catalog_metadata.sqlite')
     add(db)
+    receipt = root / 'data/processed/frontend_ready/monthly_snapshot.json'
+    if receipt.is_file():
+        add(receipt)
     output.mkdir(parents=True)
     manifest = {'schema_version': 1, 'files': {}, 'excluded': list(PRIVATE)}
     for relative in sorted(paths):
@@ -109,6 +112,16 @@ def export(root=ROOT, *, output):
     settings.write_text(settings.read_text().replace('address = "127.0.0.1"\n', ''))
     manifest['files']['.streamlit/config.toml']['sha256'] = digest(settings)
     manifest['files']['.streamlit/config.toml']['bytes'] = settings.stat().st_size
+    # Keep the scheduler across refreshed releases; the research repo holds a template only.
+    for candidate in ('deployment/monthly-data.yml', '.github/workflows/monthly-data.yml'):
+        source = root / candidate
+        if source.is_file():
+            target = output / '.github/workflows/monthly-data.yml'
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            manifest['files']['.github/workflows/monthly-data.yml'] = {
+                'sha256': digest(target), 'bytes': target.stat().st_size, 'mtime': source.stat().st_mtime}
+            break
     (output / 'cloud_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     (output / '.gitignore').write_text('.env\n.streamlit/secrets.toml\n.cloud_runtime/\n__pycache__/\ndata/processed/frontend_ready/api_runs/\ndata/processed/frontend_ready/site_update/\n')
     total = sum(v['bytes'] for v in manifest['files'].values())

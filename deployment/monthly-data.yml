@@ -1,0 +1,68 @@
+# Template for the PRIVATE distribution repository; not installed as a main-repo workflow.
+name: Monthly verified investment data
+
+on:
+  schedule:
+    - cron: '17 7 5 * *'  # Day 5 of each month, 07:17 UTC; avoids the first-day cutoff.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verified-investment-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event.repository.private == true && vars.MONTHLY_DATA_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      LOKY_MAX_CPU_COUNT: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Check configuration
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          test -n "$FRED_API_KEY" || { echo 'Configure FRED_API_KEY in repository Secrets.'; exit 1; }
+          git rev-parse HEAD > "$RUNNER_TEMP/source-head"
+      - name: Install calculation and provider environments
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -c "from src.operations.cloud_runtime import ensure_market_environment; ensure_market_environment()"
+      - name: Acquire and verify a separate snapshot
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          python -m src.operations.monthly_refresh create \
+            --output "$RUNNER_TEMP/investment-release" \
+            --market-python "$GITHUB_WORKSPACE/.cloud_runtime/market/bin/python"
+      - name: Save verified sources in private repository
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -m src.operations.monthly_refresh publish \
+            --release "$RUNNER_TEMP/investment-release" \
+            --expected-head "$(cat "$RUNNER_TEMP/source-head")" --push
+      - name: Result
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" = 'success' ]; then
+            echo '### Data acquired, verified and saved in the private repository.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '### Refresh incomplete: the previous published snapshot has been preserved.' >> "$GITHUB_STEP_SUMMARY"
+          fi
