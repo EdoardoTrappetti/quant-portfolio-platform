@@ -11,6 +11,7 @@ import uuid
 from ..data_collection.etf_universe_pipeline import load_catalog,asset_id,digest,valid_isin
 from ..operations.investment_workflow import run
 from ..portfolio.personalized_allocation import load_profile
+from ..portfolio.fund_descriptions import describe
 ROOT=Path(__file__).resolve().parents[2]
 
 class ServiceError(ValueError):
@@ -51,7 +52,17 @@ class InvestmentService:
                 {'label':self.catalog['exposures'][a['exposure']]['label'],'annual_cost_percent':row['kid']['annual_percent'],'annual_management_administration_percent':row['kid']['annual_percent'],'annual_internal_transaction_percent':row['kid'].get('internal_transaction_percent'),
                  'kid_source':row['kid']['source'],'kid_date':row['kid']['document_date'],
                  'composition_date':(row['composition'] or {}).get('holdings_date'),'composition_scope':row['composition_scope']})
-        return {'schema_version':1,'status':r['status'],'data_as_of':r['generated_at'],'assets':rows,'excluded':r['excluded'],'warnings':r['warnings']}
+        brokers=[]
+        if (self.root/'config/broker_profiles.json').is_file():
+            from ..brokers.planning_catalog import profiles,availability,fee_evidence
+            for plan in profiles(self.root):
+                try:q=fee_evidence(plan['id'],as_of=datetime.now(ZoneInfo('Europe/Rome')).date(),root=self.root);issue=None
+                except (OSError,ValueError,KeyError) as exc:q=None;issue='Tariffario da ricontrollare: proposta non disponibile per questo piano.'
+                brokers.append({**plan,'tariff':q,'available':q is not None,'issue':issue})
+            for row in rows:
+                row['broker_availability']={p['id']:availability(self.assets[row['asset_id']],p['id'],root=self.root) for p in brokers}
+                row['description']=describe(self.assets[row['asset_id']],self.root)
+        return {'brokers':brokers,'schema_version':1,'status':r['status'],'data_as_of':r['generated_at'],'assets':rows,'excluded':r['excluded'],'warnings':r['warnings']}
     def profiles(self):
         return {'schema_version':1,'profiles':[load_profile(self.root/'config/risk_profiles.json',name) for name in ('prudente','bilanciato','dinamico')],
             'per_etf_cap_default':.65,'per_etf_cap_can_be_removed':True,'long_only':True,'strategic_cash_target':0,
@@ -63,7 +74,7 @@ class InvestmentService:
         return ident
     def plan(self,request):
         self.readiness()
-        allowed={'mode','capital','account','contribution','profile','asset_ids','exposures','gamma','remove_etf_cap','horizon_years','inflation','window','dynamics'}
+        allowed={'mode','capital','account','contribution','profile','asset_ids','exposures','gamma','remove_etf_cap','horizon_years','inflation','window','dynamics','broker_profile','confirmed_asset_ids'}
         if not isinstance(request,dict) or set(request)-allowed:raise ServiceError(422,'INVALID_INPUT','Campi della richiesta non riconosciuti.')
         mode=request.get('mode');profile=request.get('profile','bilanciato')
         if mode not in ('new','existing') or profile not in ('prudente','bilanciato','dinamico'):raise ServiceError(422,'INVALID_INPUT','Modalità o profilo non valido.')
@@ -91,24 +102,37 @@ class InvestmentService:
                 account['positions'][ident]=quantity
                 if quantity>0 and not self.assets[ident].get('enabled',True):legacy.append({'asset_id':ident,'quantity':quantity,'replacement_isin':self.assets[ident].get('replacement_isin')})
             if legacy:raise ServiceError(409,'LEGACY_HOLDINGS_REVIEW','Alcune posizioni richiedono una migrazione esplicita; nessuna vendita automatica.',legacy)
-        choices={};exposures=request.get('exposures')
+        choices={};exposures=request.get('exposures');normalized=None
         selected=request.get('asset_ids')
         if ('asset_ids' in request and selected is None) or ('exposures' in request and exposures is None):raise ServiceError(422,'INVALID_SELECTION','Omettere la selezione oppure fornire una lista non vuota.')
         if selected is not None:
             if exposures is not None or not isinstance(selected,list) or not 1<=len(selected)<=50:raise ServiceError(422,'INVALID_SELECTION','Scegli strumenti oppure categorie.')
-            exposures=[]
+            normalized=[]
             for key in selected:
                 ident=self.identifier(key);a=self.assets[ident]
                 if not a.get('enabled',True):raise ServiceError(422,'EXCLUDED_ASSET','Strumento escluso: scegliere un sostituto verificato.',{'isin':a['isin'],'replacement_isin':a.get('replacement_isin')})
-                if a['exposure'] in choices:raise ServiceError(422,'DUPLICATE_EXPOSURE','Selezionare un solo ETF per categoria.')
-                choices[a['exposure']]=a['isin'];exposures.append(a['exposure'])
+                if ident in normalized:raise ServiceError(422,'DUPLICATE_ASSET','Strumento duplicato nella selezione.')
+                normalized.append(ident)
         if exposures is not None and (not isinstance(exposures,list) or not 1<=len(exposures)<=50 or any(not isinstance(e,str) or len(e)>100 for e in exposures)):raise ServiceError(422,'INVALID_SELECTION','Categorie non valide.')
+        options={}
+        if normalized is not None:options['asset_ids']=normalized
+        broker=request.get('broker_profile')
+        confirmed=request.get('confirmed_asset_ids',[])
+        if not isinstance(confirmed,list) or len(confirmed)>50 or any(not isinstance(x,str) for x in confirmed) or len(confirmed)!=len(set(confirmed)):
+            raise ServiceError(422,'INVALID_SELECTION','Conferme strumenti non valide.')
+        if broker is not None:
+            from ..brokers.planning_catalog import profile as broker_plan
+            try:broker_plan(broker,self.root)
+            except (OSError,ValueError,KeyError) as exc:raise ServiceError(422,'INVALID_BROKER','Piano broker non supportato.') from exc
+            options['broker_profile']=broker
+            options['confirmed_asset_ids']=[self.identifier(i) for i in confirmed]
+        elif confirmed:raise ServiceError(422,'INVALID_BROKER','Indicare il broker della conferma.')
         ident=uuid.uuid4().hex;job=self.runs/ident;job.mkdir(parents=True,exist_ok=False,mode=0o700);holdings=None
         if account is not None:holdings=job/'account.json';holdings.write_text(json.dumps(account,allow_nan=False))
         today=datetime.now(ZoneInfo('Europe/Rome')).date()
         summary=self.runner(config_path=self.config_path,mode=mode,as_of=today,capital=capital,holdings=holdings,contribution=contribution,
             profile=profile,exposures=exposures,choices=choices,root=self.root,output_root=job/'runs',gamma=gamma,max_weight=1 if remove else .65,
-            horizon_years=horizon,inflation=inflation,window=window,dynamics=dynamics)
+            horizon_years=horizon,inflation=inflation,window=window,dynamics=dynamics,**options)
         raw=json.loads(Path(summary['allocation']).read_text());(job/'advanced.json').write_text(json.dumps(raw,allow_nan=False))
         view=self.present(raw,ident);(job/'response.json').write_text(json.dumps(view,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
         if raw['status']!='ok':
@@ -118,20 +142,20 @@ class InvestmentService:
         return view
     def present(self,raw,ident):
         if raw.get('status')!='ok':return {'schema_version':1,'id':ident,'status':'blocked','reason':raw.get('reason')}
-        r=self.readiness();meta={a['asset_id']:a for a in r['assets']};p=raw['trade_republic_planning'];portfolio=[]
+        r=self.readiness();meta={a['asset_id']:a for a in r['assets']};p=raw.get('broker_planning') or raw['trade_republic_planning'];portfolio=[]
         for row in raw['portfolio']:
             m=meta[row['asset_id']];a=self.assets[row['asset_id']]
             portfolio.append({'asset_id':row['asset_id'],'isin':m['isin'],'ticker':m['ticker'],'name':m['name'],'exposure':m['exposure'],
                 'label':self.catalog['exposures'][m['exposure']]['label'],'weight':row['weight'],'amount_eur':row['value'],
                 'quantity_model_units':row['quantity_model_units'],'quantity_is_executable':False,
                 'annual_cost_percent':m['kid']['annual_percent'],'annual_management_administration_percent':m['kid']['annual_percent'],'annual_internal_transaction_percent':m['kid'].get('internal_transaction_percent'),'kid_source':m['kid']['source'],'kid_date':m['kid']['document_date'],
-                'replacement_note':a.get('exposure_change_note')})
+                'description':describe(a,self.root),'replacement_note':a.get('exposure_change_note')})
         return {'schema_version':1,'id':ident,'status':'proposal_ready','as_of':raw['as_of'],'profile':raw['profile'],
             'currency':'EUR','portfolio':portfolio,'cash_target':0,'cash_after':raw['cash_after'],'decision':raw['allocation']['decision'],
             'annual_expected_return':raw['annual_expected_return_before_trading'],'annual_volatility':raw['annual_volatility'],
             'costs':{'scenario':raw['scenario'],'scenario_trading_cost_eur':raw['allocation']['cost'],'ongoing_costs_already_in_returns':True,
                 'broker_known_fee_subtotal':p.get('known_fee_subtotal'),'broker_all_in_cost_verified':False},
-            'broker':{'name':'Trade Republic','execution_status':'needs_account_confirmation','public_listed':all(meta[row['asset_id']]['broker_public_listed'] for row in raw['portfolio'] if row['weight']>0),
+            'broker':{'name':p.get('broker','Trade Republic'),'plan':p.get('plan','standard'),'venue':p.get('venue','BROKER_DEFAULT'),'profile_id':p.get('profile_id','trade_republic'),'note':p.get('note'),'execution_status':'needs_account_confirmation','public_listed':all(raw.get('broker_availability',{}).get(row['asset_id'],{}).get('public_listed',meta[row['asset_id']]['broker_public_listed'] if not raw.get('broker_availability') else False) for row in raw['portfolio'] if row['weight']>0),
                 'required_actions':['Verificare nell’app idoneità, frazioni e tipo di ordine per gli ISIN scelti.','Controllare quotazioni e costi nell’anteprima prima di confermare.'],'orders_submitted':False},
             'similarity':{k:v for k,v in raw['similarity_advice'].items() if k not in ('evidence','catalog_sha256')},'coverage':raw['overlap']['dimensions'],'warnings':r['warnings'],
             'advanced_url':f'/v1/allocations/{ident}/advanced','methodology':{'window':raw['model']['window'],'dynamics':raw['model']['dynamics'],

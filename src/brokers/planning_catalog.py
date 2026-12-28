@@ -1,0 +1,107 @@
+"""Broker-specific planning universe and scoped, fixed official order fees.
+
+Public listing, customer confirmation and executable order evidence are distinct.
+Only explicitly supported fixed routes enter this continuous research optimizer.
+"""
+import argparse
+from datetime import date
+from decimal import Decimal
+import json
+from pathlib import Path
+import re
+from .documented_terms import quote
+from ..data_collection.etf_universe_pipeline import asset_id,load_catalog,digest
+
+ROOT=Path(__file__).resolve().parents[2]
+
+
+def profiles(root=ROOT):
+    data=json.loads((Path(root)/'config/broker_profiles.json').read_text())
+    if data.get('schema_version')!=1:raise ValueError('Unknown broker profiles schema')
+    rows=data['profiles']
+    if len({r['id'] for r in rows})!=len(rows):raise ValueError('Duplicate broker profile')
+    return rows
+
+
+def profile(identifier,root=ROOT):
+    matches=[p for p in profiles(root) if p['id']==identifier]
+    if len(matches)!=1:raise ValueError('Piano broker non supportato.')
+    return matches[0]
+
+
+def fee_evidence(identifier,*,as_of,root=ROOT,product_type='ETF',side='BUY',notional=1000):
+    p=profile(identifier,root)
+    if product_type not in p['product_types']:raise ValueError('Tipo di prodotto non supportato dal piano simulato.')
+    terms=Path(root)/'config/broker_terms_frontend.json'
+    q=quote(terms,broker=p['broker'],plan=p['plan'],venue=p['venue'],order_type=side,
+        notional=notional,currency='EUR',as_of=as_of,product_type=product_type,context=p['context'])
+    entry=next(e for e in json.loads(terms.read_text())['entries'] if e['id']==q['tariff_id'])
+    # A proportional/tiered tariff must never masquerade as the optimizer's fixed fee.
+    if entry.get('review_required'):raise ValueError('Ultimo controllo del tariffario richiede una revisione.')
+    if any(set(c)-{'fixed_fee'} for c in entry['components']) or Decimal(q['order_fee'])!=Decimal(p['fee']):
+        raise ValueError('Tariffa modificata o non fissa: ricalcolo del modello dei costi necessario.')
+    return q
+
+
+def availability(asset,identifier,*,root=ROOT,as_of=None):
+    root=Path(root);today=as_of or date.today();p=profile(identifier,root)
+    base={'broker_profile':identifier,'isin':asset['isin'],'reference_asset_id':asset_id(asset),
+          'execution_venue':p['venue'],'account_confirmation_required':True,'execution_verified':False,
+          'listing_currency':'EUR','status':'needs_account_confirmation','public_listed':False}
+    if asset.get('product_type','ETF') not in p['product_types']:
+        return {**base,'status':'unsupported_product','message':'Tipo di prodotto non supportato da questa simulazione.'}
+    if identifier=='trade_republic':
+        path=root/'data/brokers/official_universe/it_universe.json'
+        try:
+            data=json.loads(path.read_text());observed=date.fromisoformat(data['observed_at'][:10])
+            listed=asset['isin'] in set(re.findall(r'\b[A-Z]{2}[A-Z0-9]{9}\d\b','\n'.join(r['text'] for r in data['pages'])))
+            if 0<=(today-observed).days<=30 and listed:
+                return {**base,'status':'public_listed','public_listed':True,'source':data['source'],
+                        'observed_on':str(observed),'source_sha256':data['sha256'],'message':'Presente nell’elenco pubblico; confermare nel proprio conto.'}
+        except (OSError,ValueError,KeyError):pass
+    elif identifier=='directa_semplice':
+        path=root/'config/broker_universe.json'
+        try:
+            data=json.loads(path.read_text());observed=date.fromisoformat(data['observed_on'])
+            rows=[r for r in data['directa'] if r['isin']==asset['isin']]
+            if not data.get('review_required') and 0<=(today-observed).days<=30 and rows:
+                row=rows[0]
+                return {**base,'status':'public_listed','public_listed':True,'broker_ticker':row['ticker'],
+                        'source':data['source'],'observed_on':str(observed),'source_sha256':data['source_sha256'],
+                        'message':'Presente nell’elenco ETF di Directa; ticker e sede possono differire dal prezzo di riferimento.'}
+        except (OSError,ValueError,KeyError):pass
+    return {**base,'message':'Disponibilità non verificata nell’elenco pubblico attuale. Seleziona l’ISIN e confermalo nel tuo conto.'}
+
+
+def review(allocation,identifier,*,as_of,root=ROOT):
+    p=profile(identifier,root)
+    if p.get('max_account_equity') and allocation['capital_before']>p['max_account_equity']:
+        raise ValueError('Patrimonio oltre il limite supportato da questo piano broker.')
+    catalog=load_catalog(Path(root)/'config/investment_catalog_frontend.json')
+    assets={asset_id(a):a for a in catalog['assets']};orders=[]
+    for order in allocation['allocation']['orders']:
+        q=fee_evidence(identifier,as_of=as_of,root=root,product_type=assets[order['asset_id']].get('product_type','ETF'),
+            side=order['side'],notional=order['execution_value'])
+        if abs(float(q['order_fee'])-order['commission'])>1e-8:raise ValueError('La commissione ottimizzata differisce dal tariffario documentato.')
+        orders.append({'asset_id':order['asset_id'],'side':order['side'],'documented_fee':q,'execution_ready':False})
+    return {'broker':p['broker'],'plan':p['plan'],'venue':p['venue'],'profile_id':identifier,
+            'orders':orders,'known_fee_subtotal':str(sum((Decimal(o['documented_fee']['order_fee']) for o in orders),Decimal(0))),
+            'tariff_coverage_complete':True,'all_in_cost_verified':False,'no_orders_submitted':True,
+            'status':'requires_execution_evidence' if orders else 'hold_no_orders','note':p['note']}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--broker-profile',default='trade_republic')
+    parser.add_argument('--as-of',type=date.fromisoformat,default=date.today())
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args();catalog=load_catalog(ROOT/'config/investment_catalog_frontend.json')
+    from ..portfolio.fund_descriptions import describe
+    result={'broker':profile(args.broker_profile),'tariff':fee_evidence(args.broker_profile,as_of=args.as_of),
+        'assets':[{**{k:a[k] for k in ('isin','ticker','name')},'description':describe(a),**availability(a,args.broker_profile,as_of=args.as_of)} for a in catalog['assets'] if a.get('enabled',True)]}
+    if args.output:
+        args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
+    print(json.dumps(result,indent=2,ensure_ascii=False))
+
+
+if __name__=='__main__':main()

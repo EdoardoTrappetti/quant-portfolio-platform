@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "editorial_basis": "Sintesi divulgative delle esposizioni; il KID ufficiale verificato resta il documento di riferimento.",
+  "funds": {
+    "IE00B4L5Y983": {
+      "tracks": "MSCI World",
+      "summary": "Azioni di imprese grandi e medie dei paesi sviluppati. Include gli Stati Uniti e non rappresenta tutti i mercati emergenti.",
+      "main_risk": "Concentrazione sulle borse sviluppate e sul mercato statunitense."
+    },
+    "IE00B5BMR087": {
+      "tracks": "S&P 500",
+      "summary": "Azioni di grandi società statunitensi. Consente di seguire il mercato azionario USA con un solo fondo.",
+      "main_risk": "Forte esposizione a un solo paese; molte società sono presenti anche nei fondi mondiali."
+    },
+    "IE00BKM4GZ66": {
+      "tracks": "MSCI Emerging Markets IMI",
+      "summary": "Azioni di società grandi, medie e piccole dei mercati emergenti.",
+      "main_risk": "Rischi politici, valutari e di mercato anche elevati."
+    },
+    "LU0290355717": {
+      "tracks": "Titoli di Stato dell’area euro",
+      "summary": "Obbligazioni emesse dai governi dell’area euro, con diverse scadenze.",
+      "main_risk": "Il prezzo può scendere quando salgono i tassi o peggiora l’affidabilità degli emittenti."
+    },
+    "LU0478205379": {
+      "tracks": "Obbligazioni societarie in euro investment grade",
+      "summary": "Obbligazioni societarie in euro con valutazione creditizia investment grade.",
+      "main_risk": "Il giudizio creditizio non elimina il rischio di insolvenza e quello dei tassi."
+    },
+    "IE00BK5BQT80": {
+      "tracks": "FTSE All-World",
+      "summary": "Azioni di società grandi e medie dei paesi sviluppati e dei mercati emergenti.",
+      "main_risk": "Ampia diversificazione geografica, con una quota importante di Stati Uniti."
+    },
+    "IE00B4K48X80": {
+      "tracks": "MSCI Europe",
+      "summary": "Azioni di società dei mercati sviluppati europei. Europa non significa soltanto area euro.",
+      "main_risk": "Le aziende e le valute europee possono attraversare periodi di difficoltà comuni."
+    },
+    "IE00B4L5YX21": {
+      "tracks": "MSCI Japan IMI",
+      "summary": "Azioni di società giapponesi di varie dimensioni.",
+      "main_risk": "Concentrazione sul Giappone ed esposizione allo yen."
+    },
+    "IE00BQT3WG13": {
+      "tracks": "Azioni cinesi di classe A",
+      "summary": "Azioni quotate nei mercati della Cina continentale.",
+      "main_risk": "Rischi normativi, politici e valutari specifici del mercato cinese."
+    },
+    "IE00BZCQB185": {
+      "tracks": "MSCI India",
+      "summary": "Azioni di società indiane.",
+      "main_risk": "Concentrazione su un solo mercato emergente e rischio di cambio."
+    },
+    "IE00B52SF786": {
+      "tracks": "MSCI Canada",
+      "summary": "Azioni di società canadesi.",
+      "main_risk": "Concentrazione geografica e settoriale del mercato canadese."
+    },
+    "IE00B43HR379": {
+      "tracks": "Settore sanitario statunitense",
+      "summary": "Azioni del settore sanitario USA. Non è un fondo dedicato esclusivamente ai farmaci.",
+      "main_risk": "Concentrazione in un settore, con rischi normativi e commerciali."
+    },
+    "IE00B42NKQ00": {
+      "tracks": "Settore energetico statunitense",
+      "summary": "Azioni di imprese energetiche USA: si investe nelle società, non direttamente nel petrolio.",
+      "main_risk": "Sensibilità ai prezzi dell’energia, alla domanda e alle decisioni politiche."
+    },
+    "JE00B1VS3333": {
+      "tracks": "Argento fisico",
+      "summary": "ETC con esposizione all’argento fisico. È uno strumento diverso da un ETF azionario o obbligazionario.",
+      "main_risk": "Il prezzo del metallo può oscillare molto; non produce dividendi o cedole."
+    },
+    "GB00B15KXV33": {
+      "tracks": "Contratti future sul petrolio WTI",
+      "summary": "ETC che segue un’esposizione al petrolio WTI attraverso contratti future.",
+      "main_risk": "Il rinnovo dei contratti può far divergere il risultato dal prezzo del petrolio a pronti."
+    },
+    "GB00B15KXQ89": {
+      "tracks": "Contratti future sul rame",
+      "summary": "ETC con esposizione al rame attraverso contratti future.",
+      "main_risk": "Il rinnovo dei contratti e la domanda industriale incidono sul risultato."
+    },
+    "JE00B1VS3770": {
+      "tracks": "Oro fisico",
+      "summary": "ETC con esposizione all’oro fisico. Non rappresenta azioni di società minerarie.",
+      "main_risk": "L’oro può perdere valore e non offre una protezione garantita dalle crisi."
+    },
+    "IE00B0M62X26": {
+      "tracks": "Titoli di Stato area euro indicizzati all’inflazione",
+      "summary": "Obbligazioni governative dell’area euro legate a indici dei prezzi.",
+      "main_risk": "La quotazione risente dei tassi reali: l’indicizzazione non impedisce perdite sul prezzo."
+    },
+    "IE00BF4RFH31": {
+      "tracks": "MSCI World Small Cap",
+      "summary": "Azioni di società di piccole dimensioni dei paesi sviluppati.",
+      "main_risk": "Le imprese più piccole possono avere oscillazioni maggiori e minore liquidità."
+    },
+    "FR0014002H76": {
+      "tracks": "FTSE MIB",
+      "summary": "Azioni delle principali società quotate sul mercato italiano.",
+      "main_risk": "Forte concentrazione sull’Italia e sui settori più rappresentati nel suo indice."
+    },
+    "IE00BYZK4552": {
+      "tracks": "Automazione e robotica",
+      "summary": "Azioni di imprese attive nell’automazione e nella robotica. Il tema è più ampio della sola intelligenza artificiale.",
+      "main_risk": "Tema concentrato, sensibile a innovazione, concorrenza e valutazioni elevate."
+    },
+    "IE00BYZK4776": {
+      "tracks": "Innovazione nella sanità",
+      "summary": "Azioni di imprese legate all’innovazione sanitaria. Include attività diverse dalla sola industria farmaceutica.",
+      "main_risk": "Rischi di ricerca, approvazioni normative e concentrazione tematica."
+    },
+    "IE00BG47KH54": {
+      "tracks": "Obbligazioni globali con copertura in euro",
+      "summary": "Obbligazioni governative e societarie globali, con copertura valutaria verso l’euro.",
+      "main_risk": "La copertura riduce il rischio di cambio ma non elimina i rischi di tasso, credito e prezzo."
+    }
+  }
+}

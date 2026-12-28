@@ -199,8 +199,8 @@
         "SELL"
       ],
       "currency": "EUR",
-      "observed_on": "2026-12-09",
-      "valid_from": "2026-12-09",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
       "valid_until": null,
       "source": "https://it.scalable.capital/costi-broker",
       "components": [
@@ -214,7 +214,8 @@
         "product_costs"
       ],
       "source_note": "Current public page differs from older factsheets; current observed terms only, no historical inference.",
-      "supersedes": "sc_xetra"
+      "supersedes": "sc_xetra",
+      "source_sha256": "ec0a5021207382f3ade7070ff761a98271cdbbc77ec9b5c89a12319f83608fe0"
     },
     {
       "id": "directa_simple_milan",
@@ -232,8 +233,8 @@
         "SELL"
       ],
       "currency": "EUR",
-      "observed_on": "2026-12-09",
-      "valid_from": "2026-12-09",
+      "observed_on": "2026-12-28",
+      "valid_from": "2026-12-28",
       "valid_until": null,
       "source": "https://www.directa.it/commissioni",
       "components": [
@@ -250,7 +251,8 @@
         "spread",
         "taxes",
         "product_costs"
-      ]
+      ],
+      "source_sha256": "74ab0349ea712f7146d9dfa0e5c952b49ee2fac530d9385102173dac9d06005c"
     },
     {
       "id": "directa_variable_milan",

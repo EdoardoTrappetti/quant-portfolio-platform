@@ -19,6 +19,7 @@ def definition(raw):
     if model['window'] not in ('rolling','expanding') or model['dynamics'] not in ('independent','markov'):raise ValueError('Unknown saved strategy')
     return {'assets':ids,'profile':raw['profile'],'capital':raw['capital_before'],'max_weight':raw['max_weight'],
         'horizon_years':raw['horizon_years'],'inflation':raw.get('annual_inflation_assumption'),
+        'broker_profile':raw['scenario'].get('broker_profile'),'historical_tariff_basis':'Constant current-fee scenario; no claim of historical official broker conditions',
         'fee':raw['scenario']['fixed_fee_per_order'],'spread_bps':raw['scenario']['full_bid_ask_spread_bps'],
         'window':model['window'],'dynamics':model['dynamics'],
         'training_months':macro['training_months'],'components':raw.get('strategy_settings',{}).get('components',6),

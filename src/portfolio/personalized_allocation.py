@@ -18,7 +18,7 @@ from ..models.regime_conditional_estimates import ReturnPanel,estimate
 from ..brokers.transaction_cost_engine import Order,price_order
 from .real_data_walk_forward import aligned_returns,scenario_tariffs,shift
 from .macro_portfolio_integration import select_estimate
-from .universe_selection import build_selection,candidates,pairs,resolve
+from .universe_selection import build_selection,candidates,pairs,resolve,exact_assets
 from .scalable_cost_allocation import allocate
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -93,7 +93,7 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
             vintages,feature_manifest,exposures=None,choices=None,capital=10000,holdings=None,
             contribution=0,gamma=None,cap=.65,fee,spread_bps,horizon=1,
             inflation=None,window='rolling',dynamics='markov',training_months=120,
-            min_months=36,components=6,model_as_of=None,execution_quotes=None):
+            min_months=36,components=6,model_as_of=None,execution_quotes=None,asset_ids=None):
     if (as_of>date.today() or as_of<=cache_start or not math.isfinite(capital) or capital<=0
         or not math.isfinite(contribution) or contribution<0 or min_months<24
         or training_months<min_months): raise ValueError('Invalid date, capital or training interval')
@@ -101,11 +101,14 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
         or not math.isfinite(horizon) or horizon<=0 or (inflation is not None and (not math.isfinite(inflation) or inflation<=-1))):
         raise ValueError('Invalid cost, horizon or inflation assumption')
     catalog=load_catalog(catalog_path);p=load_profile(profiles_path,profile_name,gamma)
-    keys=[resolve(catalog,k) for k in (exposures or p['default_exposures'])]
+    exact=exact_assets(catalog,asset_ids) if asset_ids is not None else None
+    if exact is not None and (exposures is not None or choices):raise ValueError('Scegli strumenti oppure categorie, non entrambi.')
+    if exact is not None:catalog={**catalog,'assets':exact}
+    keys=list(dict.fromkeys(a['exposure'] for a in exact)) if exact is not None else [resolve(catalog,k) for k in (exposures or p['default_exposures'])]
     if len(set(keys))!=len(keys): raise ValueError('Duplicate requested exposure')
     user_choices={resolve(catalog,k):v for k,v in (choices or {}).items()}
     # Validate explicit ISIN/category assignments before inspecting alternatives.
-    build_selection(catalog_path,keys,user_choices)
+    if exact is None:build_selection(catalog_path,keys,user_choices)
     reference=model_as_of or as_of
     if reference>as_of or (model_as_of and (as_of-reference).days>35):
         raise ValueError('Monthly model is future-dated or older than 35 days')
@@ -113,7 +116,7 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
     cutoff=reference.replace(day=1)
     available,sources,diagnostics=eligible_candidates(catalog,keys,cache,cache_start,cache_end,cutoff,reference,min_months)
     base={'schema_version':1,'mode':'research_personalized_allocation','as_of':str(as_of),'information_before':str(cutoff),
-        'profile':p,'requested_exposures':keys,'explicit_user_choices':user_choices,'data_diagnostics':diagnostics,
+        'profile':p,'requested_exposures':keys,'explicit_user_choices':user_choices,'explicit_asset_ids':asset_ids,'data_diagnostics':diagnostics,
         'model_as_of':str(reference),'pricing_mode':'recent_completed_close' if execution_quotes is not None else 'cached_research_close',
         'catalog_sha256':digest(catalog_path),'profile_policy_sha256':digest(profiles_path),
         'strategy_settings':{'training_months':training_months,'min_months':min_months,'components':components},
@@ -126,6 +129,8 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
             'Hypothetical close-based execution; no taxes, market impact, actual bid/ask or broker lot/minimum guarantees',
             'Ongoing expenses and futures roll already embedded in instrument price returns; not deducted twice',
             'Linear mean/variance horizon approximation with constant current estimates; no guarantee of future performance']}
+    if exact is not None and any(asset_id(a) not in available for a in exact):
+        return {**base,'status':'blocked','reason':'Explicit selected instrument fails data checks; no automatic replacement'}
     for key in keys:
         if not any(a['exposure']==key for a,_ in available.values()):
             return {**base,'status':'blocked','reason':f'No data-eligible instrument for requested exposure {key}'}
@@ -197,7 +202,11 @@ def propose(*,catalog_path,profiles_path,profile_name,as_of,cache,cache_start,ca
         recommendations[key]=options[0]['asset_id']
         rankings.append({'exposure':key,'ranking':options,'method':'one_instrument_mean_variance_net_scenario_costs',
                          'profile_gamma':p['gamma'],'is_personalized_suitability_certification':False})
-    selection=build_selection(catalog_path,keys,user_choices,recommendations)
+    selection=build_selection(catalog_path,keys,user_choices,recommendations) if exact is None else {
+        'schema_version':1,'catalog_sha256':digest(catalog_path),'selection_status':'selection_valid',
+        'selection_mode':'exact_assets','selected_assets':[asset_id(a) for a in exact],
+        'preferences':[{'exposure':a['exposure'],'selected_asset':asset_id(a),'selection_origin':'user_override'} for a in exact],
+        'errors':[],'meaning':'Only these instruments are admissible; zero optimizer weights remain possible'}
     selection['ready_for_estimation']=True
     selection['validation_source']='pre-cutoff candidate checks and joint macro-conditional estimation in this report'
     for preference in selection['preferences']: preference['data_status']='pass'
@@ -259,6 +268,7 @@ def main():
     parser.add_argument('--as-of',type=date.fromisoformat,required=True)
     parser.add_argument('--exposure',action='append')
     parser.add_argument('--choose',action='append')
+    parser.add_argument('--asset',action='append',help='ISIN or complete asset ID; repeat for an exact universe, including multiple funds in one category')
     parser.add_argument('--capital',type=float)
     parser.add_argument('--holdings',type=Path)
     parser.add_argument('--contribution',type=float,default=0)
@@ -284,7 +294,7 @@ def main():
     try:
         report=propose(catalog_path=args.catalog,profiles_path=args.profiles,profile_name=args.profile,as_of=args.as_of,
             cache=args.cache,cache_start=args.cache_start,cache_end=args.cache_end,vintages=args.vintages,
-            feature_manifest=args.feature_manifest,exposures=args.exposure,choices=pairs(args.choose),
+            feature_manifest=args.feature_manifest,exposures=args.exposure,choices=pairs(args.choose),asset_ids=args.asset,
             capital=args.capital if args.capital is not None else 10000,
             holdings=json.loads(args.holdings.read_text()) if args.holdings else None,contribution=args.contribution,
             gamma=args.gamma,cap=args.max_weight,fee=args.scenario_fee,spread_bps=args.scenario_spread_bps,

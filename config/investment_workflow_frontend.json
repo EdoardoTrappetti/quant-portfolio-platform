@@ -2,10 +2,10 @@
   "schema_version": 1,
   "catalog": "config/investment_catalog_frontend.json",
   "profiles": "config/risk_profiles.json",
-  "cache": "data/processed/operational_runs/20261218T164959646814_abcee181/price_cache",
+  "cache": "data/processed/operational_runs/20261228T180209232705_af8d0257/price_cache",
   "cache_start": "2010-01-01",
-  "cache_end": "2026-12-18",
-  "vintages": "data/processed/operational_runs/20261218T164959646814_abcee181/macro/macro_candidates_vintages.csv",
+  "cache_end": "2026-12-28",
+  "vintages": "data/processed/operational_runs/20261228T180209232705_af8d0257/macro/macro_candidates_vintages.csv",
   "feature_manifest": "data/processed/expanded_macro/macro_feature_manifest.json",
   "holdings_directory": "data/holdings",
   "holdings_max_age_days": 45,
@@ -13,5 +13,7 @@
   "scenario_spread_bps": 10,
   "window": "rolling",
   "dynamics": "markov",
-  "broker_terms": "config/broker_terms_frontend.json"
+  "broker_terms": "config/broker_terms_frontend.json",
+  "model_cadence": "monthly",
+  "model_as_of": "2026-12-28"
 }

@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "source": "https://www.directa.it/api/v2/tabelle/titoli?mercato=4_ETF",
+  "source_sha256": "58fcc1e08015aa7f6c186af0f8c5f213454010e0701151d4c3124948747e4fe5",
+  "scope": "Exact ISIN listing, not account execution permission; absence means unverified",
+  "directa": [
+    {
+      "isin": "IE00BDBRDM35",
+      "ticker": "AGGH",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE GLB AG BOND UCITS"
+    },
+    {
+      "isin": "GB00B15KXQ89",
+      "ticker": "COPA",
+      "market_section": "4_ETF",
+      "description": "WISDOMTREE COPPER"
+    },
+    {
+      "isin": "GB00B15KXV33",
+      "ticker": "CRUD",
+      "market_section": "4_ETF",
+      "description": "WISDOMTREE WTI CRUDE OIL"
+    },
+    {
+      "isin": "IE00B3VWN393",
+      "ticker": "CSBGU7",
+      "market_section": "4_ETF",
+      "description": "ISHARES $ TREASURY 3-7YR UCITS"
+    },
+    {
+      "isin": "IE00B52SF786",
+      "ticker": "CSCA",
+      "market_section": "4_ETF",
+      "description": "ISHARES MSCI CANADA UCITS ETF"
+    },
+    {
+      "isin": "IE00B53L4X51",
+      "ticker": "CSMIB",
+      "market_section": "4_ETF",
+      "description": "ISHARES FTSE MIB UCITS ETF EUR"
+    },
+    {
+      "isin": "IE00B53SZB19",
+      "ticker": "CSNDX",
+      "market_section": "4_ETF",
+      "description": "ISHARES NASDAQ 100 UCITS ETF U"
+    },
+    {
+      "isin": "IE00B52MJY50",
+      "ticker": "CSPXJ",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE MSCI PAC EX-J UCI"
+    },
+    {
+      "isin": "IE00B5BMR087",
+      "ticker": "CSSPX",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE S&P 500 UCITS ETF"
+    },
+    {
+      "isin": "IE00BKM4GZ66",
+      "ticker": "EIMI",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE MSCI EM IMI UCITS"
+    },
+    {
+      "isin": "IE00BYZK4776",
+      "ticker": "HEAL",
+      "market_section": "4_ETF",
+      "description": "ISHARES HEALTHCARE INNOV UCITS"
+    },
+    {
+      "isin": "IE00B0M62X26",
+      "ticker": "IBCI",
+      "market_section": "4_ETF",
+      "description": "ISHARES INFL LINKED GOVT UCITS"
+    },
+    {
+      "isin": "FR0014002H76",
+      "ticker": "MIBA",
+      "market_section": "4_ETF",
+      "description": "Amundi FTSE MIB UCITS ETF-A"
+    },
+    {
+      "isin": "JE00B1VS3333",
+      "ticker": "PHAG",
+      "market_section": "4_ETF",
+      "description": "WISDOMTREE PHYSICAL SILVER"
+    },
+    {
+      "isin": "JE00B1VS3770",
+      "ticker": "PHAU",
+      "market_section": "4_ETF",
+      "description": "WISDOMTREE PHYSICAL GOLD"
+    },
+    {
+      "isin": "IE00BYZK4552",
+      "ticker": "RBOT",
+      "market_section": "4_ETF",
+      "description": "ISHARES AUTOMAT & ROBOTICS UCI"
+    },
+    {
+      "isin": "IE00B4L5YX21",
+      "ticker": "SJPA",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE MSCI JAP IMI UCIT"
+    },
+    {
+      "isin": "IE00B4K48X80",
+      "ticker": "SMEA",
+      "market_section": "4_ETF",
+      "description": "ISHARESCOREMSCIEUROPE (ACC) UC"
+    },
+    {
+      "isin": "IE00BMC38736",
+      "ticker": "SMH",
+      "market_section": "4_ETF",
+      "description": "VANECK SEMICONDUCTOR  UCITS ET"
+    },
+    {
+      "isin": "IE00B4L5Y983",
+      "ticker": "SWDA",
+      "market_section": "4_ETF",
+      "description": "ISHARES CORE MSCI WORLD UCITS"
+    },
+    {
+      "isin": "IE00BG47KH54",
+      "ticker": "VAGF",
+      "market_section": "4_ETF",
+      "description": "VANGUARD GLOB AGGREGATE BOND U"
+    },
+    {
+      "isin": "IE00BK5BQT80",
+      "ticker": "VWCE",
+      "market_section": "4_ETF",
+      "description": "Vanguard Ftse All-World Ucits"
+    },
+    {
+      "isin": "IE00BDVPNG13",
+      "ticker": "WTAI",
+      "market_section": "4_ETF",
+      "description": "WISDOMTREE ARTIF INTEL UCITS E"
+    },
+    {
+      "isin": "LU0478205379",
+      "ticker": "XBLC",
+      "market_section": "4_ETF",
+      "description": "XTRACKERS II EUR CORPORAT BOND"
+    },
+    {
+      "isin": "LU0290355717",
+      "ticker": "XGLE",
+      "market_section": "4_ETF",
+      "description": "XTRACKERS II EUROZ GOVT UCITS"
+    }
+  ]
+}

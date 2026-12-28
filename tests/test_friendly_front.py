@@ -185,6 +185,29 @@ class SimpleFrontTests(unittest.TestCase):
  def test_method_page_is_separate_and_no_orders_claim(self):
   app=AppTest.from_string('from src.dashboard.investment_app import method\nmethod()',default_timeout=30).run()
   self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called();self.assertTrue(any('Non ci colleghiamo al conto' in w.value for w in app.markdown))
+ def test_explicit_multiselect_never_adds_unselected_funds(self):
+  app=self.app();next(w for w in app.toggle if w.key=='custom_areas').set_value(True).run()
+  next(w for w in app.multiselect if w.key=='selected_etfs_trade_republic').set_value([A,B]).run()
+  self.button(app,'Crea la mia proposta').click().run()
+  self.assertEqual(len(app.exception),0);self.assertEqual(self.backend.plan.call_args.args[0]['asset_ids'],[A,B])
+ def test_empty_manual_selection_disables_submit_with_reason(self):
+  app=self.app();next(w for w in app.toggle if w.key=='custom_areas').set_value(True).run()
+  self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
+  self.assertTrue(any('Scegli almeno uno strumento' in x.value for x in app.warning))
+ def test_broker_choice_is_sent_and_unknown_availability_requires_confirmation(self):
+  data=copy.deepcopy(CAT);data['brokers']=[{'id':'trade_republic','label':'Trade Republic','available':True},{'id':'scalable_free_gettex','label':'Scalable FREE · gettex','available':True}]
+  for a in data['assets']:a['broker_availability']={'scalable_free_gettex':{'status':'needs_account_confirmation'}}
+  with patch('src.dashboard.investment_app.catalog',return_value=data):
+   app=self.app();next(w for w in app.selectbox if w.key=='broker_profile').set_value('scalable_free_gettex').run()
+   self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
+   next(w for w in app.toggle if w.key=='custom_areas').set_value(True).run()
+   next(w for w in app.multiselect if w.key=='selected_etfs_scalable_free_gettex').set_value([A,B]).run()
+   self.assertTrue(self.button(app,'Crea la mia proposta').disabled)
+   next(w for w in app.checkbox if w.key=='confirm_availability_scalable_free_gettex').set_value(True).run()
+   self.button(app,'Crea la mia proposta').click().run()
+   self.assertEqual(len(app.exception),0);request=self.backend.plan.call_args.args[0]
+   self.assertEqual(request['broker_profile'],'scalable_free_gettex');self.assertEqual(request['confirmed_asset_ids'],[A,B])
+
 
 class ViewModelTests(unittest.TestCase):
  def test_last_update_uses_verified_snapshot_date_with_italian_format(self):

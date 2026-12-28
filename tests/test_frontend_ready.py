@@ -82,6 +82,10 @@ class ServiceContractTests(unittest.TestCase):
   for req in requests:
    with self.assertRaises(ServiceError):self.service.plan(req)
   self.assertEqual(self.calls,[])
+ def test_exact_assets_reach_runner_without_one_per_exposure_restriction(self):
+  self.service.assets[B]['exposure']='us_equity'
+  self.service.plan({'mode':'new','capital':1000,'asset_ids':[A,B]})
+  self.assertEqual(self.calls[0]['asset_ids'],[A,B]);self.assertIsNone(self.calls[0]['exposures']);self.assertEqual(self.calls[0]['choices'],{})
  def test_legacy_positions_retained_in_actionable_error(self):
   with self.assertRaises(ServiceError) as e:self.service.plan({'mode':'existing','account':{'currency':'EUR','cash':10,'positions':{'IE00BDBRDM35':3}}})
   self.assertEqual(e.exception.code,'LEGACY_HOLDINGS_REVIEW');self.assertEqual(e.exception.details[0]['quantity'],3);self.assertEqual(self.calls,[])

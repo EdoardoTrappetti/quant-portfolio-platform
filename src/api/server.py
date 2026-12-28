@@ -10,6 +10,8 @@ SCHEMA={'type':'object','additionalProperties':False,'required':['mode'],'proper
  'mode':{'enum':['new','existing']},'profile':{'enum':['prudente','bilanciato','dinamico'],'default':'bilanciato'},
  'capital':{'type':'number','exclusiveMinimum':0},'contribution':{'type':'number','minimum':0},
  'account':{'type':'object','required':['currency','cash','positions'],'additionalProperties':False,'properties':{'currency':{'const':'EUR'},'cash':{'type':'number','minimum':0},'positions':{'type':'object','additionalProperties':{'type':'number','minimum':0}}}},
+ 'broker_profile':{'enum':['trade_republic','scalable_free_gettex','directa_semplice']},
+ 'confirmed_asset_ids':{'type':'array','uniqueItems':True,'items':{'type':'string'}},
  'asset_ids':{'type':'array','minItems':1,'maxItems':50,'items':{'type':'string'}},
  'exposures':{'type':'array','minItems':1,'maxItems':50,'items':{'type':'string'}},
  'gamma':{'type':['number','null'],'exclusiveMinimum':0},'remove_etf_cap':{'type':'boolean','default':False},

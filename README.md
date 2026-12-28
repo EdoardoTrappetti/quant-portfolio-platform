@@ -40,3 +40,5 @@ Il programma non sostituisce dati mancanti con tariffe o rendimenti inventati.
 - [Condivisione locale temporanea](SHARING.md)
 - [Documentazione del frontend e backend](FRONTEND_BACKEND.md)
 - [Validazione del modello](MODEL_VALIDATION.md)
+
+Broker e scelta esatta degli ETF: [tariffe documentate, schede, API e comandi](BROKERS_AND_ETFS.md).

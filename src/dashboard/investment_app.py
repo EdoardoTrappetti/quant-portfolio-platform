@@ -112,15 +112,19 @@ def render_result(result,request):
     a,b,c=st.columns(3,gap='medium')
     with a:st.markdown(f'<div class="soft-card"><div class="caption">Importo distribuito nella proposta</div><div class="value">{html.escape(euros(sum(r["amount_eur"] for r in rows),2))}</div><p>Dopo i costi ipotizzati per le operazioni.</p></div>',unsafe_allow_html=True)
     with b:st.markdown(f'<div class="soft-card"><div class="caption">Costi ipotizzati per le operazioni</div><div class="value">{html.escape(euros(result["costs"]["scenario_trading_cost_eur"],2))}</div><p>Una simulazione, non un preventivo del broker.</p></div>',unsafe_allow_html=True)
-    with c:st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">Trade Republic</div><p>Verifica condizioni e prezzi nel tuo conto prima di decidere.</p></div>',unsafe_allow_html=True)
+    with c:st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">'+html.escape(result.get('broker',{}).get('name','Trade Republic'))+'</div><p>'+html.escape(result.get('broker',{}).get('plan','standard'))+' · '+html.escape(result.get('broker',{}).get('venue','sede del broker'))+'</p></div>',unsafe_allow_html=True)
     scenario=result['costs']['scenario']
-    st.write(f"Costi ipotizzati: {euros(scenario['fixed_fee_per_order'])} per operazione e spread {str(round(scenario['full_bid_ask_spread_bps']/100,2)).replace('.',',')}%. Verifica i costi effettivi nel conto.")
+    fee_label='Commissione documentata' if scenario.get('official_broker_tariff') else 'Commissione ipotizzata'
+    st.write(f"{fee_label}: {euros(scenario['fixed_fee_per_order'])} per operazione; spread ipotizzato {str(round(scenario['full_bid_ask_spread_bps']/100,2)).replace('.',',')}%. Verifica il costo complessivo nel conto.")
+    if result.get('broker',{}).get('note'):st.write(result['broker']['note'])
     alerts=result.get('similarity',{}).get('alerts',[])
     if alerts:
         st.subheader('Un aspetto da valutare')
         for row in alerts:
             a=row['left'].split('|')[2];b=row['right'].split('|')[2]
             st.warning(f"{a} e {b} condividono almeno il {percent(row['overlap_lower_bound'])} dei titoli nelle composizioni disponibili. Potrebbero aggiungere meno diversificazione di quanto sembri. La scelta resta tua.")
+    with st.expander('Scopri gli strumenti della proposta'):
+        for row in rows:fund_card(row)
     with st.expander('Cosa comprendono i costi?'):
         st.write('Le operazioni possono avere commissioni e una differenza tra prezzo di acquisto e di vendita. I fondi hanno anche spese proprie, già incorporate nel loro valore: non le sottraiamo una seconda volta dai rendimenti.')
         for row in rows:
@@ -136,6 +140,24 @@ def render_result(result,request):
     link(advanced,label='Vedi lo storico delle operazioni simulate',icon=':material/query_stats:')
 
 
+def fund_card(row,broker=None):
+    info=row.get('description') or {}
+    st.markdown('**'+row['name']+'**')
+    if info.get('tracks'):st.write('**Cosa segue:** '+info['tracks'])
+    if info.get('summary'):st.write(info['summary'])
+    if info.get('main_risk'):st.write('**Da considerare:** '+info['main_risk'])
+    st.write(row.get('product_type',info.get('product_type','ETF'))+' · ISIN '+row['isin'])
+    if info.get('distribution_policy')=='Accumulating':st.write('I proventi vengono reinvestiti nel fondo.')
+    elif info.get('distribution_policy')=='Distributing':st.write('Lo strumento può distribuire proventi.')
+    if info.get('trading_currency'):st.write('Quotazione di riferimento: '+info['trading_currency']+'. '+info.get('currency_note',''))
+    if row.get('annual_management_administration_percent') is not None:st.write('Gestione e amministrazione: '+str(row['annual_management_administration_percent'])+'% all’anno, già nel valore del fondo.')
+    if broker:
+        state=row.get('broker_availability',{}).get(broker,{})
+        st.write(state.get('message','Disponibilità da verificare nel conto.'))
+        if state.get('broker_ticker'):st.write('Ticker sul broker: **'+state['broker_ticker']+'** · Prezzo di riferimento: '+row['ticker']+'. Cerca sempre per ISIN.')
+    if row.get('kid_source'):st.markdown('[Leggi il KID ufficiale]('+row['kid_source']+')')
+
+
 def home():
     st.markdown('''<section class="hero"><div><div class="kicker">Più comprensione. Scelte più consapevoli.</div><div class="hero-title" role="heading" aria-level="1">Investire, con<br><span>più chiarezza.</span></div><p class="hero-copy">Parti dalle tue preferenze. Esplora una proposta, capisci come si distribuisce il denaro e scopri quali costi considerare con il tuo broker.</p></div>''' + compass() + '''</section>''',unsafe_allow_html=True)
     st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
@@ -147,28 +169,36 @@ def home():
     mode=st.radio('Da dove parti?',['Inizio da zero','Ho già investimenti'],horizontal=True,index=1 if saved.get('mode')=='existing' else 0,key='journey_mode')
     assets=data['assets'] if data else []
     byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
+    broker_options=(data or {}).get('brokers') or [{'id':'trade_republic','label':'Trade Republic · ordini singoli','available':True,'note':''}]
+    broker_map={b['id']:b for b in broker_options}
+    broker=st.selectbox('Quale broker utilizzi?',list(broker_map),index=list(broker_map).index(saved.get('broker_profile','trade_republic')) if saved.get('broker_profile','trade_republic') in broker_map else 0,format_func=lambda x:broker_map[x]['label'],key='broker_profile')
+    broker_info=broker_map[broker]
+    if broker_info.get('note'):st.write(broker_info['note'])
+    if broker_info.get('tariff'):
+        tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
+    assets=[a for a in assets if a.get('broker_availability',{}).get(broker,{}).get('status')!='unsupported_product']
+    byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
     picked=[];account=None;invalid_account=False
+    holding_byid={a['asset_id']:a for a in ((data or {}).get('assets') or [])}
     if mode=='Ho già investimenti':
         with st.container(border=True):
             st.write('Inserisci le quantità che possiedi, non il loro valore in euro. Non accederemo al tuo conto.')
-            held=st.multiselect('Quali strumenti possiedi?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[k for k in saved.get('account',{}).get('positions',{}) if k in byid],key='held_ids')
+            held=st.multiselect('Quali strumenti possiedi?',list(holding_byid),format_func=lambda x:f"{holding_byid[x]['ticker']} · {holding_byid[x]['name']}",default=[k for k in saved.get('account',{}).get('positions',{}) if k in holding_byid],key='held_ids')
             positions={}
-            for ident in held:positions[ident]=st.number_input(f"Quantità di {byid[ident]['ticker']}",min_value=0.,value=float(saved.get('account',{}).get('positions',{}).get(ident,1.)),step=.00000001,format='%.8f',key='held_q_'+byid[ident]['isin'])
+            for ident in held:positions[ident]=st.number_input(f"Quantità di {holding_byid[ident]['ticker']}",min_value=0.,value=float(saved.get('account',{}).get('positions',{}).get(ident,1.)),step=.00000001,format='%.8f',key='held_q_'+holding_byid[ident]['isin'])
             cash=st.number_input('Denaro ancora da investire nel conto (€)',min_value=0.,value=float(saved.get('account',{}).get('cash',0.)),step=100.,key='account_cash')
             account={'currency':'EUR','cash':cash,'positions':positions}
             st.write('Se possiedi uno strumento fuori catalogo, occorre valutarlo separatamente: non lo omettiamo dal conto.')
-            invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
+            invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in holding_byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
             if invalid_account:st.info('Questa proposta non può rappresentare il conto completo. Prima va verificata anche quella parte: non generiamo pesi ignorandola.')
     with st.expander('Vuoi scegliere tu le aree o gli strumenti?'):
-        custom=st.toggle('Scelgo le aree che mi interessano',value=bool(saved.get('asset_ids')),key='custom_areas')
-        areas=st.multiselect('Dove ti piacerebbe investire?',list(bylabel),format_func=bylabel.get,default=list(dict.fromkeys(byid[k]['exposure'] for k in saved.get('asset_ids',[]) if k in byid)),placeholder='Per esempio: Stati Uniti, Europa, oro',key='areas') if custom else []
-        choices={}
-        if custom:
-            for area in areas:
-                options=[a['asset_id'] for a in assets if a['exposure']==area]
-                preferred=next((k for k in saved.get('asset_ids',[]) if k in options),options[0])
-                choices[area]=st.selectbox(bylabel[area],options,index=options.index(preferred),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",key='choice_'+area)
-            st.write('Le aree sono preferenze, non l’obbligo di assegnare denaro a ciascuna. Alcune combinazioni non rispettano i limiti del profilo scelto.')
+        custom=st.toggle('Scelgo i singoli ETF da confrontare',value=bool(saved.get('asset_ids')),key='custom_areas')
+        selected_ids=st.multiselect('Quali strumenti vuoi considerare?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[i for i in saved.get('asset_ids',[]) if i in byid],key='selected_etfs_'+broker,placeholder='Cerca per nome o ticker') if custom else []
+        if custom:st.write('Ottimizziamo soltanto su questi strumenti. Puoi scegliere più ETF della stessa categoria; alcuni possono ricevere peso zero.')
+        if assets:
+            with st.expander('Cosa contengono questi strumenti?'):
+                learn=st.selectbox('Conosci uno strumento',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",key='learn_etf_'+broker)
+                fund_card(byid[learn],broker)
         upload=st.file_uploader('Hai già un documento KID? Puoi caricarlo qui.',type=['pdf'],max_upload_size=10,key='kid_upload',help='È il documento che riassume caratteristiche, rischi e costi dello strumento.')
         if upload and st.button('Leggi il documento',key='read_kid'):
             try:
@@ -184,13 +214,17 @@ def home():
             else:st.info('Il documento è stato letto, ma richiede una verifica ufficiale prima che lo strumento possa essere usato. Non è stato aggiunto alla proposta.')
         if st.button('Azzera la scelta da documento',key='clear_kid'):
             st.session_state.pop('kid_result',None);st.session_state.pop('use_kid',None);st.rerun()
+    selected=list(dict.fromkeys([*(selected_ids if custom else []),*picked]))
+    unknown=[i for i in selected if byid[i].get('broker_availability',{}).get(broker,{}).get('status')=='needs_account_confirmation']
+    confirmation=st.checkbox('Ho verificato nel mio conto che tutti gli ISIN scelti sono disponibili sulla sede indicata',key='confirm_availability_'+broker) if unknown else False
+    selection_block=bool((custom and not selected) or (unknown and not confirmation))
+    if not custom and broker=='scalable_free_gettex':selection_block=True
     with st.form('investment_preferences',border=True):
         l,r=st.columns([1,1],gap='large')
         with l:
             st.markdown('<div class="step-label"><span class="step-number">1</span>Il tuo punto di partenza</div>',unsafe_allow_html=True)
             amount=st.number_input('Quanto vorresti investire? (€)' if mode=='Inizio da zero' else 'Quanto vuoi aggiungere? (€)',min_value=1. if mode=='Inizio da zero' else 0.,value=float(saved.get('capital',10000.)) if mode=='Inizio da zero' else float(saved.get('contribution',100.)),step=100.,key='amount_'+str(mode=='Inizio da zero'))
             horizon=st.number_input('Per quanti anni pensi di investire?',min_value=1,max_value=50,value=int(saved.get('horizon_years',5)),step=1,key='horizon')
-            st.selectbox('Quale broker utilizzi?',['Trade Republic'],help='Consideriamo le condizioni documentate del broker. Non accediamo al tuo conto e non effettuiamo operazioni.')
         with r:
             st.markdown('<div class="step-label"><span class="step-number">2</span>Il tuo rapporto con il rischio</div>',unsafe_allow_html=True)
             profile=st.radio('Se il valore del tuo investimento cambia…',list(PROFILES),index=list(PROFILES).index(saved.get('profile','bilanciato')),format_func=lambda x:PROFILES[x][0],key='risk_profile',help='È una preferenza iniziale per confrontare le proposte, non una valutazione completa della tua situazione finanziaria.')
@@ -198,16 +232,18 @@ def home():
             unlock=st.checkbox('Consenti di superare il 65% in un singolo ETF',key='unlock_cap',value=bool(saved.get('remove_etf_cap',False)),help='Restano i limiti del profilo e quelli per strumenti tematici e materie prime.')
         if not data:st.warning('Proposta non disponibile: '+st.session_state.get('data_block_reason','I dati richiedono una verifica.'))
         if invalid_account:st.warning('Proposta non disponibile: il conto contiene strumenti fuori catalogo. Non possiamo ignorarli nel calcolo.')
-        submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account)
+        if custom and not selected:st.warning('Scegli almeno uno strumento per creare la proposta.')
+        if unknown and not confirmation:st.warning('Conferma la disponibilità degli ISIN scelti nel tuo conto prima di continuare.')
+        if not custom and broker=='scalable_free_gettex':st.warning('Per Scalable scegli i singoli ETF e confermane la disponibilità nel tuo conto.')
+        if not broker_info.get('available',True):st.warning(broker_info.get('issue','Tariffario non disponibile.'))
+        submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account or selection_block or not broker_info.get('available',True))
     data_controls()
     request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'remove_etf_cap':unlock}
     if mode=='Inizio da zero':request['capital']=amount
     else:request.update(account=account,contribution=amount)
-    if custom or picked:
-        selected=list(choices.values()) if custom else [a['asset_id'] for a in assets]
-        for ident in picked:
-            selected=[x for x in selected if byid[x]['exposure']!=byid[ident]['exposure']]+[ident]
-        request['asset_ids']=selected
+    request['broker_profile']=broker
+    if custom or picked:request['asset_ids']=selected
+    if unknown and confirmation:request['confirmed_asset_ids']=unknown
     if submitted:
         try:
             with st.spinner('Confrontiamo strumenti, rischi e costi. Può servire qualche istante…'):

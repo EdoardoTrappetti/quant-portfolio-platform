@@ -40,13 +40,13 @@ def build(root=ROOT,now=None):
     text='\n'.join(r['text'] for r in public['pages']);listed=set(re.findall(r'\b[A-Z]{2}[A-Z0-9]{9}\d\b',text))
     rows=[]
     for a in active:
-        ident=asset_id(a);k=kids[a['isin']];h=comps.get(a['isin'],{});reasons=[]
+        ident=asset_id(a);k=kids[a['isin']];h=comps.get(a['isin'],{});reasons=[];broker_reasons=[]
         if a['isin'] in review_isins:reasons.append('KID_REFRESH_RICHIEDE_REVISIONE')
         if k['status'] not in ('verified_kid','cached_verified_cost') or not k.get('pdf_sha256'):reasons.append('KID_NON_VERIFICATO')
         if k.get('document_date') and (today-date.fromisoformat(k['document_date'])).days>366:reasons.append('KID_DA_RICONTROLLARE')
         if ident not in available:reasons.append('PREZZI_O_STORICO_NON_IDONEI')
-        if a['isin'] not in listed:reasons.append('NON_PRESENTE_NELL_ELENCO_PUBBLICO_TR')
-        if not 0<=(now-observed).total_seconds()<=30*86400:reasons.append('ELENCO_BROKER_SCADUTO')
+        if a['isin'] not in listed:broker_reasons.append('NON_PRESENTE_NELL_ELENCO_PUBBLICO_TR')
+        if not 0<=(now-observed).total_seconds()<=30*86400:broker_reasons.append('ELENCO_BROKER_SCADUTO')
         composition=None
         if a['product_type']=='ETF':
             if h.get('status')!='acquired':reasons.append('COMPOSIZIONE_NON_VERIFICATA')
@@ -60,17 +60,20 @@ def build(root=ROOT,now=None):
                 if not 0<=age<=45 or instant(composition['available_on'])>now:reasons.append('COMPOSIZIONE_NON_ATTUALE')
                 if not composition.get('source_complete'):reasons.append('COMPOSIZIONE_PARZIALE')
         try:fee=quote(root/config['broker_terms'],broker='Trade Republic',plan='standard',venue='BROKER_DEFAULT',order_type='BUY',notional=1000,currency='EUR',as_of=today,product_type=a['product_type'],context={'execution_mode':'broker_default'})
-        except ValueError as exc:fee=None;reasons.append('TARIFFA_NON_VERIFICATA')
+        except ValueError as exc:fee=None;broker_reasons.append('TARIFFA_NON_VERIFICATA')
         rows.append({'asset_id':ident,'isin':a['isin'],'ticker':a['ticker'],'name':a['name'],'exposure':a['exposure'],
             'product_type':a['product_type'],'eligible_for_planning':not reasons,'blocking_reasons':reasons,
             'kid':k,'market':diagnostics.get(ident),'broker_public_listed':a['isin'] in listed,
-            'broker_account_eligibility':'requires_account_confirmation','manual_fee_evidence':fee,
+            'broker_blocking_reasons':broker_reasons,'broker_account_eligibility':'requires_account_confirmation','manual_fee_evidence':fee,
             'composition':{'holdings_date':composition['holdings_date'],'available_on':composition['available_on'],'source':composition['source'],
                 'positions':len(composition['positions']),'net_weight':composition['reported_net_weight'],'gross_weight':composition['reported_gross_weight'],
                 'snapshot_path':h['path'],'snapshot_sha256':digest(h['path'])} if composition else None,
             'composition_scope':'full_issuer_components' if composition else 'commodity_ETC_not_a_corporate_fund',
             'replacement_for':a.get('replacement_for'),'exposure_change_note':a.get('exposure_change_note')})
     fingerprints={str(p.relative_to(root)):digest(p) for p in (catalog_path,root/'config/risk_profiles.json',root/'config/investment_workflow_frontend.json',root/config['broker_terms'],root/config['feature_manifest'],root/config['vintages'],public_path)}
+    for name in ('broker_profiles.json','broker_universe.json','fund_descriptions.json'):
+        p=root/'config'/name
+        if p.is_file():fingerprints[str(p.relative_to(root))]=digest(p)
     for row in rows:
         if row.get('kid',{}).get('local_path'):fingerprints[str(Path(row['kid']['local_path']).resolve())]=digest(row['kid']['local_path'])
         if row['composition']:fingerprints[row['composition']['snapshot_path']]=row['composition']['snapshot_sha256']

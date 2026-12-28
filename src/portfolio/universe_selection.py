@@ -50,6 +50,21 @@ def candidates(catalog,exposure):
     return [a for a in catalog['assets'] if a['exposure']==key and a.get('enabled',True)]
 
 
+def exact_assets(catalog, values):
+    """Resolve an exact, ordered universe; no category representative or replacement."""
+    if not isinstance(values,list) or not 1<=len(values)<=50:
+        raise ValueError('Scegli una lista non vuota di strumenti (massimo 50).')
+    result=[]
+    for value in values:
+        found=[a for a in catalog['assets'] if value in (a['isin'],asset_id(a))] if isinstance(value,str) else []
+        if len(found)!=1 or not found[0].get('enabled',True):
+            raise ValueError('Strumento sconosciuto o escluso: '+str(value))
+        if asset_id(found[0]) in {asset_id(a) for a in result}:
+            raise ValueError('Strumento duplicato nella selezione.')
+        result.append(found[0])
+    return result
+
+
 def build_selection(catalog_path,exposures,choices=None,recommendations=None,audit_path=None):
     catalog=load_catalog(catalog_path);groups,_=taxonomy(catalog)
     keys=[resolve(catalog,e) for e in exposures]

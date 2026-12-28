@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "default": "trade_republic",
+  "profiles": [
+    {
+      "id": "trade_republic",
+      "broker": "Trade Republic",
+      "label": "Trade Republic · ordini singoli",
+      "plan": "standard",
+      "venue": "BROKER_DEFAULT",
+      "product_types": [
+        "ETF",
+        "ETC"
+      ],
+      "context": {
+        "execution_mode": "broker_default"
+      },
+      "fee": "1",
+      "source": "https://traderepublic.com/it-it?openModal=pricing-scheme",
+      "note": "1 € per acquisto o vendita. I PAC idonei hanno condizioni diverse; non sono acquisti immediati gratuiti."
+    },
+    {
+      "id": "scalable_free_gettex",
+      "broker": "Scalable Capital",
+      "label": "Scalable FREE · gettex",
+      "plan": "FREE",
+      "venue": "GETTEX",
+      "product_types": [
+        "ETF"
+      ],
+      "context": {},
+      "fee": "1.99",
+      "source": "https://it.scalable.capital/costi-broker",
+      "note": "1,99 € per ordine su gettex. Su EIX e nei PAC le condizioni sono diverse. Verifica gli ISIN nel conto: non disponiamo di un elenco pubblico completo aggiornato."
+    },
+    {
+      "id": "directa_semplice",
+      "broker": "Directa",
+      "label": "Directa Semplice · Milano",
+      "plan": "Semplice",
+      "venue": "MILAN",
+      "product_types": [
+        "ETF"
+      ],
+      "context": {
+        "promotion_eligible": false
+      },
+      "fee": "5",
+      "max_account_equity": 500000,
+      "source": "https://www.directa.it/commissioni",
+      "note": "Tariffa standard 5 € per ordine, senza promozioni o PAC. Questa simulazione supporta patrimoni fino a 500.000 €; oltre, la tariffa va rivalutata."
+    }
+  ]
+}

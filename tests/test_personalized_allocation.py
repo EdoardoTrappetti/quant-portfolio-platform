@@ -211,3 +211,24 @@ class PersonalizedPipelineTests(unittest.TestCase):
     def test_same_input_reproduces_full_json(self):
         first=self.invoke();second=self.invoke()
         self.assertEqual(json.dumps(first,sort_keys=True),json.dumps(second,sort_keys=True))
+
+    def test_exact_universe_allows_two_funds_in_same_category_and_no_extra_funds(self):
+        selected=['IE00B5BMR087','IE00B53SZB19','LU0290355717']
+        result=self.invoke(asset_ids=selected,exposures=None,choices={})
+        self.assertEqual(result['status'],'ok')
+        self.assertEqual([a[:12] for a in result['selection']['selected_assets']],selected)
+        self.assertEqual({a['asset_id'][:12] for a in result['portfolio']},set(selected))
+        self.assertEqual({a[:12] for a in result['source']['candidate_assets']},set(selected))
+        self.assertEqual(len([a for a in result['portfolio'] if a['exposure']=='us_equity']),2)
+        self.assertEqual(result,self.invoke(asset_ids=selected,exposures=None,choices={}))
+
+    def test_exact_failed_fund_never_replaced_even_with_eligible_same_category(self):
+        path=self.raw['IE00B53SZB19'];payload=json.loads(path.read_text());payload['bars'][20]['dividend']=1
+        path.write_text(json.dumps(payload))
+        result=self.invoke(asset_ids=['IE00B5BMR087','IE00B53SZB19','LU0290355717'],exposures=None,choices={})
+        self.assertEqual(result['status'],'blocked');self.assertIn('no automatic replacement',result['reason'])
+
+    def test_exact_empty_duplicate_unknown_and_mixed_selection_rejected(self):
+        for selected in ([],['IE00B5BMR087']*2,['UNKNOWN']):
+            with self.assertRaises(ValueError):self.invoke(asset_ids=selected,exposures=None,choices={})
+        with self.assertRaises(ValueError):self.invoke(asset_ids=['IE00B5BMR087'])

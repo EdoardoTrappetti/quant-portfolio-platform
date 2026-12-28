@@ -46,7 +46,7 @@ def summary(result):
         'Una proposta da valutare, nessun acquisto effettuato.','']
     lines += [f"{r['Area']} · {r['Strumento']} · {r['Importo']} · {r['Quota']}" for r in result_rows(result)]
     lines += ['',f"Costi dello scenario: {euros(result['costs']['scenario_trading_cost_eur'],2)}",
-        'Importi e costi sono una simulazione: verificare condizioni e prezzi nel conto Trade Republic.',
+        'Importi e costi sono una simulazione: verificare condizioni e prezzi nel conto '+result.get('broker',{}).get('name','del broker selezionato')+'.',
         'I costi di gestione del fondo sono già incorporati nei suoi rendimenti.','Il valore degli investimenti può diminuire. I risultati storici non prevedono quelli futuri.']
     return '\n'.join(lines)+'\n'
 
