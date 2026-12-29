@@ -91,6 +91,7 @@ def export(root=ROOT, *, output):
         evidence=json.loads(audit.read_text())
         for item in evidence.get('sources',{}).values():
             if item.get('local_document'):add(item['local_document'])
+            if item.get('last_attempt_document'):add(item['last_attempt_document'])
     output.mkdir(parents=True)
     manifest = {'schema_version': 1, 'files': {}, 'excluded': list(PRIVATE)}
     for relative in sorted(paths):

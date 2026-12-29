@@ -68,20 +68,27 @@ class Fetcher:
     # Only public official document navigations; no credentials, CAPTCHA or stealth.
     context.route('**/*',lambda route:route.abort() if route.request.is_navigation_request() and urlparse(route.request.url).hostname not in HOSTS else route.continue_())
     response=None
-    try:
-     response=page.goto(official(url),wait_until='domcontentloaded',timeout=35000)
-     try:page.wait_for_load_state('networkidle',timeout=8000)
-     except Error:pass
-     if 'openModal=pricing-scheme' in url:page.get_by_text('Commissione di regolamento operazione',exact=False).first.wait_for(state='attached',timeout=15000)
-     if '/etf-core-selection' in url:page.locator('#core-selection-list td').first.wait_for(state='attached',timeout=15000)
-    except Error:
-     if not downloads:raise FetchError('public_browser_navigation_failed')
-    if downloads:
-     data=Path(downloads[0].path()).read_bytes();final=url
+    if urlparse(url).path.lower().endswith('.pdf'):
+     # Chromium downloads PDFs in headless mode; capture the download before navigation.
+     with page.expect_download(timeout=40000) as pending:
+      try:page.goto(official(url),wait_until='commit',timeout=35000)
+      except Error:pass
+     download=pending.value;data=Path(download.path()).read_bytes();final=official(download.url)
     else:
+     try:
+      response=page.goto(official(url),wait_until='domcontentloaded',timeout=35000)
+      try:page.wait_for_load_state('networkidle',timeout=8000)
+      except Error:pass
+      if 'openModal=pricing-scheme' in url:
+       target=page.get_by_text('Commissione di regolamento operazione',exact=False).first
+       if not target.is_visible():
+        page.get_by_text('Listino prezzi',exact=True).first.click(timeout=10000)
+       target.wait_for(state='attached',timeout=15000)
+      if '/etf-core-selection' in url:page.locator('#core-selection-list td').first.wait_for(state='attached',timeout=15000)
+     except Error:raise FetchError('public_browser_navigation_failed')
      final=official(page.url)
      if response is None or response.status>=400:raise FetchError('official_browser_http_error')
-     data=response.body() if 'application/pdf' in response.headers.get('content-type','') else page.content().encode()
+     data=page.content().encode()
     if len(data)>MAX_BYTES:raise FetchError('document_too_large')
     return Document(final,data,'public_browser_render')
    finally:browser.close()

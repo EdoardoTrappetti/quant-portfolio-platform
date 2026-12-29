@@ -6,7 +6,7 @@ import re
 from .official_sources import FormatError
 
 
-def money(value):return str(Decimal(value.replace('.','').replace(',','.')))
+def money(value):return str(Decimal(value.replace('.','').replace(',','.')) if ',' in value else Decimal(value))
 def flat(value):return [{'fixed_fee':money(value)}]
 def one(pattern,text):
  matches=list(re.finditer(pattern,text,re.I|re.S))
@@ -30,7 +30,7 @@ def tariff(key,doc):
  if key=='fineco_trading_tariff':
   if not re.search(r'Foglio informativo\s+conto corrente trading Fineco',text,re.I):raise FormatError('wrong_fineco_account_sheet')
   soup=BeautifulSoup(doc.raw,'html.parser')
-  tables=[t for t in soup.find_all('table') if 'ETF (Euronext Milan' in t.get_text(' ',strip=True) and len(t.find_all('table'))==0]
+  tables=[t for t in soup.find_all('table') if re.search(r'ETF\s*\(\s*Euronext Milan',normal(t.get_text(' ',strip=True)),re.I) and len(t.find_all('table'))==0]
   if len(tables)!=1:raise FormatError('fineco_online_table_changed')
   rows=tables[0].find_all('tr');header=rows[0].find_all(['td','th'],recursive=False)
   if len(header)<2 or 'Euronext Milan' not in header[0].get_text():raise FormatError('fineco_milan_column_changed')
@@ -75,12 +75,14 @@ def directa_universe(doc):
 def degiro_universe(doc):
  soup=BeautifulSoup(doc.raw,'html.parser');table=soup.select_one('#core-selection-list')
  if table is None:raise FormatError('degiro_core_table_missing')
+ headers=[normal(c.get_text(' ',strip=True)).lower() for c in table.select('thead th')]
+ currency_columns=[i for i,h in enumerate(headers) if h in ('valuta','currency')]
  rows=[]
  for row in table.select('tr'):
   cells=[normal(c.get_text(' ',strip=True)) for c in row.select('td')]
   if not cells:continue
   matches=[(i,c) for i,c in enumerate(cells) if re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}\d',c)]
-  currencies=[c for c in cells if c in ('EUR','USD','GBP','CHF','JPY','GBX','SEK','CAD')]
+  currencies=([cells[currency_columns[0]]] if len(currency_columns)==1 and len(cells)>currency_columns[0] else [c for c in cells if c in ('EUR','USD','GBP','CHF','JPY','GBX','SEK','CAD','AUD','NOK','DKK')])
   if len(matches)!=1 or len(currencies)!=1:raise FormatError('degiro_core_row_changed')
   i,isin=matches[0]
   if i+1>=len(cells):raise FormatError('degiro_core_ticker_missing')
@@ -114,7 +116,7 @@ def promotion(doc):
  text=normal(doc.text())
  if not all(s in text.lower() for s in ('acquisto','selezione','conto','fineco')):raise FormatError('fineco_promotion_scope_changed')
  # Use the operative extension clause, not unrelated dates in a footer.
- matches=re.findall(r'(?:prorogata|prorogato|fino)\s+(?:fino\s+)?(?:al\s+)?(\d{2})/(\d{2})/(\d{4})',text,re.I)
+ matches=re.findall(r'(?:prorogata|prorogato|fino)\s+(?:fino\s+)?(?:al\s+)?(\d{1,2})/(\d{1,2})/(\d{4})',text,re.I)
  if not matches:raise FormatError('fineco_promotion_expiry_missing')
  dates={date(int(y),int(m),int(d)) for d,m,y in matches}
  return str(max(dates)+timedelta(days=1))

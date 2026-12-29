@@ -61,12 +61,12 @@ def next_slot(now,weekly=False):
 
 
 def fetch_one(key,spec,fetcher,known,attempts,sleep):
- _,url,kind=spec;errors=[];semantic=False
+ _,url,kind=spec;errors=[];semantic=False;last_doc=None
  for attempt in range(1,attempts+1):
   if attempt>1:sleep(min(2**attempt,8))
   for rendered in (False,True) if getattr(fetcher,'browser',False) else (False,):
    try:
-    doc=fetcher.get(url,render=rendered)
+    doc=fetcher.get(url,render=rendered);last_doc=doc
     if key=='tr_tariff' and 'regolamento operazione' not in doc.text().lower():raise FetchError('public_page_requires_rendering')
     if kind=='tariff':
      value=parsers.tariff(key,doc)
@@ -76,13 +76,13 @@ def fetch_one(key,spec,fetcher,known,attempts,sleep):
     elif kind=='fineco_universe':value=parsers.fineco_universe(doc,known)
     else:value=getattr(parsers,kind)(doc)
     return {'doc':doc,'value':value,'attempts':attempt,'status':'verified','prior_errors':errors}
-   except (requests.RequestException,FetchError) as exc:errors.append(type(exc).__name__)
+   except (requests.RequestException,FetchError) as exc:errors.append(str(exc) if isinstance(exc,FetchError) else type(exc).__name__)
    except (ValueError,KeyError,TypeError,IndexError) as exc:
-    semantic=True;errors.append('source_format_changed')
+    semantic=True;errors.append('source_format_changed:'+str(exc) if isinstance(exc,FormatError) else 'source_format_changed')
    except ImportError:errors.append('browser_environment_unavailable')
    except Exception:errors.append('official_source_unavailable')
   # All attempts are bounded; browser errors do not terminate other brokers.
- return {'status':'review_required' if semantic else 'retry_pending','attempts':attempts,'errors':errors[-4:]}
+ return {'status':'review_required' if semantic else 'retry_pending','attempts':attempts,'errors':errors[-4:],'last_attempt_doc':last_doc}
 
 
 def tariff_profiles(key,profiles):
@@ -178,6 +178,11 @@ def refresh(root=ROOT,session=None,*,fetcher=None,now=None,attempts=3,sleep=time
    if kind=='directa_universe':
     path=root/'config/broker_universe.json'
     if path.exists():data=json.loads(path.read_text());data['review_required']=True;write(path,data)
+  if r.get('last_attempt_doc') is not None:
+   failed=r['last_attempt_doc'];debug=archive/(failed.sha+('.pdf' if failed.raw.startswith(b'%PDF') else '.html'))
+   debug.parent.mkdir(parents=True,exist_ok=True)
+   if not debug.exists():debug.write_bytes(failed.raw)
+   entry['last_attempt_document']=str(debug.relative_to(root))
   evidence[key]=entry
  write(terms_path,terms);write(profile_path,profile_data);write(ext_path,ext)
  failures=[k for k,e in evidence.items() if e['status']!='verified']
