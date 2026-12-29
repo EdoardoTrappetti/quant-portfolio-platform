@@ -1,0 +1,2 @@
+# Worker-only public website rendering; no browser dependency on Streamlit runtime.
+playwright>=1.50,<2

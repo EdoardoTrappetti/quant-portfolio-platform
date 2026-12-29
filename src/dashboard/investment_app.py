@@ -182,6 +182,14 @@ def home():
     broker=st.selectbox('Quale piano hai nel tuo conto?',plans,index=plans.index(saved_plan) if saved_plan in plans else 0,format_func=lambda x:broker_map[x]['plan'],key='selected_plan_'+selected_broker) if len(plans)>1 else selected_broker
     broker_info=broker_map[broker]
     if broker_info.get('note'):st.write(broker_info['note'])
+    update=broker_info.get('refresh',{})
+    if update.get('checked_at'):
+        checked=update['checked_at'][:10];following=(update.get('next_check_at') or '')[:10]
+        if update['status']=='late':
+            st.warning('Il controllo automatico dei broker è in ritardo. Il gestore riceve gli avvisi del servizio cloud; le condizioni già scadute non vengono usate per nuove proposte.')
+        elif update['status']=='retry_pending':
+            st.warning('L’ultimo controllo di alcune fonti di questo broker non è riuscito. Nuovo tentativo automatico previsto entro il '+following+'. '+('Le condizioni ancora valide restano utilizzabili.' if broker_info.get('available') else 'Le nuove proposte per questo piano sono sospese finché la verifica non riesce. Puoi scegliere un altro broker.'))
+        else:st.write('Tariffe e disponibilità: controllo automatico del '+checked+'. Prossimo controllo entro il '+following+'.')
     if broker_info.get('tariff'):
         tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
     terms_confirmation=st.checkbox('Confermo di possedere questo piano e di rispettare i requisiti della tariffa selezionata',key='confirm_terms_'+broker) if broker_info.get('requires_account_terms_confirmation') else True
@@ -258,7 +266,7 @@ def home():
         if unknown and not confirmation:st.warning('Conferma la disponibilità degli ISIN scelti nel tuo conto prima di continuare.')
         if not custom and not automatic_available:st.warning('Per questo piano scegli i singoli strumenti e confermane sede e quotazione in euro nel tuo conto.')
         if not terms_confirmation:st.warning('Conferma i requisiti del piano nel tuo conto prima di continuare.')
-        if not broker_info.get('available',True):st.warning(broker_info.get('issue','Tariffario non disponibile.'))
+        if not broker_info.get('available',True):st.warning('Questo piano attende la verifica delle tariffe. I tentativi automatici sono attivi; puoi scegliere un altro piano o tornare più tardi. Nessun comando da terminale richiesto.')
         submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account or selection_block or not broker_info.get('available',True))
     data_controls()
     request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'max_weight':cap_percent/100}

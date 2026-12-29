@@ -147,10 +147,35 @@ sono inclusi tasse, canoni del conto, marginazione, telefono e FX; le sedi
 DEGIRO simulate sono esenti dal costo di connessione. Altre sedi e valute non
 sono coperte da questi piani. Non inviamo ordini.
 
-I documenti Fineco/DEGIRO sono stati verificati direttamente sulle fonti ufficiali;
-le pagine bloccano alcuni acquisitori automatici. L'aggiornamento mensile **non
-rinnova artificialmente queste date**: dopo 30 giorni senza nuova verifica il
-piano scade e viene bloccato. L'audit delle fonti segnala la revisione necessaria.
+Il controllo automatico delle fonti broker è indipendente dal modello mensile.
+GitHub Actions lo avvia ogni lunedì alle 06:27 UTC nel repository privato, anche
+con il Mac spento e Streamlit sospeso. Ogni fonte riceve al massimo tre tentativi
+con attese progressive; le fonti non verificate vengono riprovate nei giorni
+successivi. Le altre fonti non vengono bloccate da un singolo errore.
+
+Gli aggiornamenti usano solo pagine e documenti ufficiali, tramite HTTPS o
+rendering pubblico quando la pagina richiede JavaScript. Nessun login, CAPTCHA,
+credenziale del broker o aggiramento delle protezioni. Le tariffe riconosciute
+aggiornano sia i componenti di costo sia il profilo usato dall'ottimizzatore.
+Fonti ambigue o strutture non riconosciute non diventano costi pari a zero.
+La promozione Fineco è limitata anche al periodo mensile indicato nella lista:
+un regolamento pluriennale non prolunga da solo una lista scaduta.
+
+Un timeout conserva la precedente evidenza solo finché resta valida (30 giorni,
+o la scadenza contrattuale/lista se anteriore). Un cambiamento non interpretabile
+sospende il solo piano coinvolto. Il sito mostra data di controllo, prossimo
+tentativo e avviso; segnala anche controlli in ritardo. Il gestore riceve una
+singola issue nel repository privato, aggiornata e chiusa al rientro. Le email
+sono quelle eventualmente abilitate nelle preferenze personali di GitHub.
+
+Scalable non pubblica un elenco completo di ISIN negoziabili nel conto: il
+controllo automatico conferma questo limite informativo e mantiene la richiesta
+di verifica nell'area clienti. Analogamente, la lista Fineco è promozionale e
+la Core Selection DEGIRO riguarda Tradegate: nessuna presenza viene inventata
+su altri conti o sedi. L'automazione elimina l'intervento ordinario da terminale;
+fonti rimosse, autenticazione imposta o cambiamenti strutturali possono richiedere
+una revisione del collegamento, segnalata automaticamente.
+
 Il backtest congela il modello dei costi della proposta come scenario su tutto
 il periodo: non ricostruisce le tariffe/promozioni ufficiali di ogni data passata.
 I costi interni ETF già incorporati nei prezzi non vengono sottratti di nuovo.

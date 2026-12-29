@@ -60,7 +60,13 @@ class InvestmentService:
                 except (OSError,ValueError,KeyError) as exc:q=None;issue='Tariffario da ricontrollare: proposta non disponibile per questo piano.'
                 services_path=self.root/'config/broker_additional_services.json'
                 services=json.loads(services_path.read_text()).get(plan.get('services_key'),{}) if services_path.is_file() else {}
-                brokers.append({**plan,'additional_services':services,'tariff':q,'available':q is not None,'issue':issue})
+                audit_path=self.root/'config/broker_refresh_status.json'
+                audit=json.loads(audit_path.read_text()) if audit_path.is_file() else {}
+                states=[v for v in audit.get('sources',{}).values() if v['broker']==plan['broker']]
+                pending=[v for v in states if v['status']!='verified']
+                late=bool(audit.get('checked_at') and (datetime.now(timezone.utc)-datetime.fromisoformat(audit['checked_at'])).days>=8)
+                update={'checked_at':audit.get('checked_at'),'next_check_at':audit.get('next_check_at'),'pending_sources':len(pending),'automatic':True,'status':'late' if late else 'retry_pending' if pending else 'verified' if states else 'pending_first_check'}
+                brokers.append({**plan,'refresh':update,'additional_services':services,'tariff':q,'available':q is not None,'issue':issue})
             for row in rows:
                 row['broker_availability']={p['id']:availability(self.assets[row['asset_id']],p['id'],root=self.root) for p in brokers}
                 row['description']=describe(self.assets[row['asset_id']],self.root)

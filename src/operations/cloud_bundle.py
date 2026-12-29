@@ -86,6 +86,11 @@ def export(root=ROOT, *, output):
     receipt = root / 'data/processed/frontend_ready/monthly_snapshot.json'
     if receipt.is_file():
         add(receipt)
+    audit=root/'config/broker_refresh_status.json'
+    if audit.is_file():
+        evidence=json.loads(audit.read_text())
+        for item in evidence.get('sources',{}).values():
+            if item.get('local_document'):add(item['local_document'])
     output.mkdir(parents=True)
     manifest = {'schema_version': 1, 'files': {}, 'excluded': list(PRIVATE)}
     for relative in sorted(paths):
@@ -122,6 +127,15 @@ def export(root=ROOT, *, output):
             manifest['files']['.github/workflows/monthly-data.yml'] = {
                 'sha256': digest(target), 'bytes': target.stat().st_size, 'mtime': source.stat().st_mtime}
             break
+    for filename in ('weekly-brokers.yml',):
+        source=next((root/d/filename for d in ('deployment','.github/workflows') if (root/d/filename).is_file()),None)
+        if source:
+            target=output/'.github/workflows'/filename;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+            manifest['files'][str(target.relative_to(output))]={'sha256':digest(target),'bytes':target.stat().st_size,'mtime':source.stat().st_mtime}
+    requirements=root/'requirements-brokers.txt'
+    if requirements.is_file():
+        shutil.copy2(requirements,output/requirements.name)
+        manifest['files'][requirements.name]={'sha256':digest(requirements),'bytes':requirements.stat().st_size,'mtime':requirements.stat().st_mtime}
     (output / 'cloud_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     (output / '.gitignore').write_text('.env\n.streamlit/secrets.toml\n.cloud_runtime/\n__pycache__/\ndata/processed/frontend_ready/api_runs/\ndata/processed/frontend_ready/site_update/\n')
     total = sum(v['bytes'] for v in manifest['files'].values())

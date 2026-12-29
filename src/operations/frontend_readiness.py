@@ -71,7 +71,7 @@ def build(root=ROOT,now=None):
             'composition_scope':'full_issuer_components' if composition else 'commodity_ETC_not_a_corporate_fund',
             'replacement_for':a.get('replacement_for'),'exposure_change_note':a.get('exposure_change_note')})
     fingerprints={str(p.relative_to(root)):digest(p) for p in (catalog_path,root/'config/risk_profiles.json',root/'config/investment_workflow_frontend.json',root/config['broker_terms'],root/config['feature_manifest'],root/config['vintages'],public_path)}
-    for name in ('broker_profiles.json','broker_universe.json','broker_universe_extended.json','broker_additional_services.json','fund_descriptions.json'):
+    for name in ('broker_refresh_status.json','broker_profiles.json','broker_universe.json','broker_universe_extended.json','broker_additional_services.json','fund_descriptions.json'):
         p=root/'config'/name
         if p.is_file():fingerprints[str(p.relative_to(root))]=digest(p)
     extended=root/'config/broker_universe_extended.json'

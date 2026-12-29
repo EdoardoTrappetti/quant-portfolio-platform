@@ -138,7 +138,9 @@
           "ticker": "XGLE",
           "issuer": "Xtrackers",
           "identity_review_required": false,
-          "identity_review_note": null
+          "identity_review_note": null,
+          "list_valid_from": "2026-12-01",
+          "list_valid_until": "2027-01-01"
         },
         {
           "isin": "LU0478205379",
@@ -146,7 +148,9 @@
           "ticker": "D5BG",
           "issuer": "Xtrackers",
           "identity_review_required": false,
-          "identity_review_note": null
+          "identity_review_note": null,
+          "list_valid_from": "2026-12-01",
+          "list_valid_until": "2027-01-01"
         },
         {
           "isin": "FR0014002H76",
@@ -154,7 +158,9 @@
           "ticker": "MIBA",
           "issuer": "Amundi",
           "identity_review_required": false,
-          "identity_review_note": null
+          "identity_review_note": null,
+          "list_valid_from": "2026-12-01",
+          "list_valid_until": "2027-01-01"
         },
         {
           "isin": "IE00BYZK4776",
@@ -162,7 +168,9 @@
           "ticker": "2B78",
           "issuer": "iShares",
           "identity_review_required": true,
-          "identity_review_note": "Nome nel catalogo promozionale non coerente con la descrizione del catalogo verificato; sconto sospeso in attesa di riconciliazione."
+          "identity_review_note": "Nome nel catalogo promozionale non coerente con la descrizione del catalogo verificato; sconto sospeso in attesa di riconciliazione.",
+          "list_valid_from": "2026-12-01",
+          "list_valid_until": "2027-01-01"
         }
       ],
       "scope": "Public list is a promotion subset, not the complete Fineco universe. Absence means unverified, not unavailable.",

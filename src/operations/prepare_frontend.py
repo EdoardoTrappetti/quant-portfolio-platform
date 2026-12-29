@@ -39,10 +39,9 @@ def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None,monthly_m
         gate=out/'readiness.json'
         if gate.is_file():
             previous=json.loads(gate.read_text());(out/'readiness_before_refresh.json').write_text(json.dumps(previous,indent=2)+'\n');previous.update(status='refresh_in_progress',ready_for_frontend_planning=False);gate.write_text(json.dumps(previous,indent=2)+'\n')
-        notify('broker');refresh_public_universe(root)
-        if (root/'config/broker_profiles.json').is_file():
-            from ..brokers.refresh_planning_sources import refresh as refresh_brokers
-            refresh_brokers(root)
+        notify('broker')
+        # Broker inputs are maintained by the independent weekly task.
+        # Do not repeat acquisitions or change their state during model refresh.
         notify('kid')
         kid=sync(root/config['catalog'],root/'data/etf/catalog_metadata.sqlite',as_of=datetime.now(ZoneInfo('Europe/Rome')).date(),documents_dir=root/'data/etf/kid/catalog',refresh=True)
         (out/'kid_refresh.json').write_text(json.dumps(kid,indent=2)+'\n')

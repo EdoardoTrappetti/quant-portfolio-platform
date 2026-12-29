@@ -48,9 +48,9 @@ def fee_evidence(identifier,*,as_of,root=ROOT,product_type='ETF',side='BUY',noti
         rows=[r for r in source.get('entries',[]) if r['isin']==isin and not r.get('identity_review_required')]
         if fresh(source,day) and rows:
             promo=source.get('promotions',{}).get(rows[0]['issuer'])
-            if promo and str(day)<promo['valid_until']:
+            if promo and not promo.get('review_required') and (not promo.get('observed_on') or 0<=(day-date.fromisoformat(promo['observed_on'])).days<=30) and str(day)<promo['valid_until'] and (not rows[0].get('list_valid_from') or rows[0]['list_valid_from']<=str(day)<rows[0]['list_valid_until']):
                 q.update(tariff_id=q['tariff_id']+'_promo_'+isin,order_fee='0',fee_components=['0'],
-                    components=[{'fixed_fee':'0'}],promotion={'isin':isin,'valid_until_exclusive':promo['valid_until'],
+                    components=[{'fixed_fee':'0'}],promotion={'isin':isin,'valid_until_exclusive':min(promo['valid_until'],rows[0].get('list_valid_until',promo['valid_until'])),
                     'source':promo['source'],'list_source':source['source'],'list_sha256':source['source_sha256'],
                     'scope':'Ordinary online BUY only; no phone, margin or SELL discount'})
     return q
@@ -111,7 +111,7 @@ def availability(asset,identifier,*,root=ROOT,as_of=None):
         source=extended_source(p['availability_key'],root)
         rows=[r for r in source.get('entries',[]) if r['isin']==asset['isin']]
         if fresh(source,today) and rows:
-            row=rows[0];eur=row.get('currency')=='EUR';identity=not row.get('identity_review_required')
+            row=next((r for r in rows if r.get('currency')=='EUR'),rows[0]);eur=row.get('currency')=='EUR';identity=not row.get('identity_review_required')
             return {**base,'status':'public_listed' if eur and identity else 'needs_account_confirmation',
                 'public_listed':bool(eur and identity),'source':source['source'],'observed_on':source['observed_on'],
                 'evidence_sha256':source.get('evidence_sha256'),'source_sha256':source.get('source_sha256'),

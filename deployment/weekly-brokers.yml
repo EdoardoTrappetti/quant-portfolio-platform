@@ -1,0 +1,76 @@
+# Private distribution only: weekly checks and daily retry slots when necessary.
+name: Weekly verified broker tariffs and ETF lists
+on:
+  schedule:
+    - cron: '27 6 * * 1'       # Monday, weekly check
+    - cron: '27 6 * * 0,2-6'   # Retry slots; no-op until next_check_at
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: verified-investment-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event.repository.private == true && vars.MONTHLY_DATA_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      LOKY_MAX_CPU_COUNT: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Check weekly deadline or pending retry
+        id: due
+        run: |
+          python -m pip install --disable-pip-version-check requests beautifulsoup4 pypdf
+          echo "run=$(python -m src.operations.weekly_broker_refresh due)" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD > "$RUNNER_TEMP/source-head"
+      - name: Install public-source verification environment
+        if: steps.due.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt -r requirements-brokers.txt
+          python -m playwright install --with-deps chromium
+      - name: Acquire and verify independent broker snapshot
+        if: steps.due.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          python -u -m src.operations.weekly_broker_refresh create \
+            --browser --output "$RUNNER_TEMP/broker-release"
+      - name: Publish verified sources and warning status
+        if: steps.due.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -m src.operations.weekly_broker_refresh publish \
+            --release "$RUNNER_TEMP/broker-release" \
+            --expected-head "$(cat "$RUNNER_TEMP/source-head")" --push
+      - name: Notify owner and resolve previous warnings
+        if: always() && (steps.due.outputs.run == 'true' || github.event_name == 'workflow_dispatch')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "$JOB_STATUS" = 'success' ]; then
+            python -m src.operations.weekly_broker_refresh notify
+          else
+            python -m src.operations.weekly_broker_refresh notify --failure
+          fi
+      - name: Summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          echo '### Controllo automatico broker' >> "$GITHUB_STEP_SUMMARY"
+          echo "Stato esecuzione: $JOB_STATUS. Controllo settimanale con nuovi tentativi giornalieri per le fonti non verificate." >> "$GITHUB_STEP_SUMMARY"
+          if [ -f config/broker_refresh_status.json ]; then
+            python -c "import json; d=json.load(open('config/broker_refresh_status.json')); print('Ultimo controllo:',d['checked_at']); print('Prossimo:',d['next_check_at']); print('Fonti da riprovare:', ', '.join(d['pending_sources']) or 'nessuna')" >> "$GITHUB_STEP_SUMMARY"
+          fi
