@@ -13,6 +13,7 @@ from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
 from ..operations.frontend_update import status as update_status,ACTIVE
 from .savings_education import render as render_savings_education
+from .catalog_carousel import render as render_catalog_carousel
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction,benefits,catalog_spotlight
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
@@ -308,7 +309,7 @@ def home():
         render_result(st.session_state['proposal'],old_request)
     else:
         spotlight=catalog_spotlight(data)
-        if spotlight:st.markdown(spotlight,unsafe_allow_html=True)
+        if spotlight:render_catalog_carousel(spotlight)
         link(method,label='Scopri il metodo e le fonti',icon=':material/lightbulb:')
     footer()
 

@@ -77,19 +77,25 @@ def benefits():
 
 
 def catalog_spotlight(data):
-    """A few actual catalog entries; no substitution for a personal proposal."""
+    """All verified catalog entries, escaped for the read-only horizontal carousel."""
     if not data or not data.get('assets'):return ''
+    from urllib.parse import urlsplit
     from .presentation import human_label
-    chosen=[]
+    assets=data['assets'];chosen=[]
     for exposure in ('developed_equity','eurozone_government_bonds','gold','developed_small_cap_equity'):
-        match=next((a for a in data['assets'] if a.get('exposure')==exposure),None)
-        if match:chosen.append(match)
-    if not chosen:return ''
+        match=next((i for i,a in enumerate(assets) if a.get('exposure')==exposure),None)
+        if match is not None and match not in chosen:chosen.append(match)
+    chosen.extend(i for i in range(len(assets)) if i not in chosen)
     cards=[]
-    for asset in chosen:
-        e=lambda key,default='':html.escape(str(asset.get(key,default)))
-        source=asset.get('kid_source')
-        document=('<a href="'+html.escape(source,quote=True)+'" target="_blank" rel="noopener noreferrer">Leggi il KID</a>' if source else '')
-        cards.append('<article class="instrument-card"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+html.escape(human_label(asset.get('exposure'),asset.get('label',asset['name'])))+'</h3><p>'+e('name')+'</p>'+document+'</article>')
-    return ('<section class="catalog-spotlight"><div class="section-intro"><span class="kicker">Per orientarti</span><h2>Conosci gli strumenti.<br>Prima di sceglierli.</h2><p>Alcuni esempi del catalogo. La proposta dipenderà dalle tue preferenze e dal broker.</p></div>'
-            '<div class="instrument-grid">'+''.join(cards)+'</div></section>')
+    for i in chosen:
+        asset=assets[i];e=lambda key,default='':html.escape(str(asset.get(key,default)),quote=True)
+        source=asset.get('kid_source') or ''
+        try:valid_source=urlsplit(source).scheme.lower() in ('https','http') and bool(urlsplit(source).netloc)
+        except ValueError:valid_source=False
+        document=('<a href="'+html.escape(source,quote=True)+'" target="_blank" rel="noopener noreferrer">Leggi il KID</a>' if valid_source else '<span class="instrument-document-note">Documento non disponibile</span>')
+        cards.append('<article class="instrument-card" role="listitem" data-asset-id="'+e('asset_id')+'"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+html.escape(human_label(asset.get('exposure'),asset.get('label',asset['name'])))+'</h3><p>'+e('name')+'</p>'+document+'</article>')
+    arrow=lambda path:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+    return ('<section class="catalog-spotlight" aria-labelledby="catalog-title"><div class="section-intro"><span class="kicker">Il catalogo</span><h2 id="catalog-title">Scopri gli strumenti prima di scegliere</h2><p>Sfoglia tutti gli ETF e gli ETC del catalogo. La disponibilità dipende dal broker.</p></div>'
+        '<div class="catalog-navigation"><p id="catalog-help">Scorri le schede con il dito, il trackpad o le frecce.</p><div class="catalog-controls"><span class="catalog-position" aria-live="polite" aria-atomic="true">'+str(len(cards))+' strumenti</span>'
+        '<button type="button" class="catalog-previous" aria-label="Strumenti precedenti" aria-controls="catalog-rail">'+arrow('m14 6-6 6 6 6')+'</button><button type="button" class="catalog-next" aria-label="Strumenti successivi" aria-controls="catalog-rail">'+arrow('m10 6 6 6-6 6')+'</button></div></div>'
+        '<div id="catalog-rail" class="instrument-rail" role="region" tabindex="0" aria-label="Catalogo di '+str(len(cards))+' strumenti" aria-describedby="catalog-help"><div class="instrument-list" role="list">'+''.join(cards)+'</div></div></section>')

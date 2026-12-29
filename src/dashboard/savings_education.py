@@ -14,11 +14,16 @@ def month_label(month):
 
 
 def render(root):
-    st.markdown('<section class="savings-heading"><div class="kicker">Perché pensarci</div><h2>Il potere d’acquisto dei tuoi risparmi</h2><p>Se i prezzi aumentano, con lo stesso saldo compri meno. Questo è l’effetto dell’inflazione.</p></section>',unsafe_allow_html=True)
+    with st.container(key="savings_education"):
+        _render(root)
+
+
+def _render(root):
+    st.markdown('<section class="savings-heading"><div class="kicker">Risparmi e inflazione</div><h2>Quanto valgono i tuoi risparmi nel tempo?</h2><p>Quando i prezzi aumentano, con la stessa somma puoi acquistare meno. Questo esempio mostra come cambia il valore dei risparmi nel tempo.</p></section>',unsafe_allow_html=True)
     try:
         snapshot=load_snapshot(root)
     except (OSError,ValueError,TypeError,KeyError):
-        st.info('I dati ufficiali sull’inflazione non sono disponibili o richiedono un aggiornamento. Il grafico tornerà dopo il controllo automatico; non mostriamo valori stimati al loro posto.')
+        st.info('Il grafico non è disponibile perché i dati sull’inflazione mancano o non sono aggiornati. Tornerà visibile dopo il prossimo aggiornamento verificato.')
         return
     reference=snapshot['reference_backtest'];latest=snapshot['indices'][-1]['month']
     with st.expander('Cambia l’importo dell’esempio'):
@@ -30,20 +35,21 @@ def render(root):
         return
     final=rows[-1]['real'];difference=amount-final
     approximate=lambda v:euros(round(v/10)*10) if amount>=1000 else euros(v,2)
-    direction='in meno' if difference>=0 else 'in più'
-    st.markdown('<div class="savings-summary"><div><span>Saldo dell’esempio</span><strong>'+html.escape(euros(amount))+'</strong><p>In euro, l’importo resta lo stesso.</p></div><div><span>Quanto può comprare a '+html.escape(month_label(end))+'</span><strong>≈ '+html.escape(approximate(final))+'</strong><p>Ai prezzi medi di '+html.escape(month_label(start))+'.</p></div><div><span>La differenza</span><strong>≈ '+html.escape(approximate(abs(difference)))+'</strong><p>Di potere d’acquisto '+direction+'.</p></div></div>',unsafe_allow_html=True)
+    change_label='Potere d’acquisto perso' if difference>0 else ('Potere d’acquisto guadagnato' if difference<0 else 'Variazione del potere d’acquisto')
+    st.markdown('<div class="savings-summary"><div><span>Importo sul conto</span><strong>'+html.escape(euros(amount))+'</strong><p>La somma resta invariata.</p></div><div><span>Potere d’acquisto finale</span><strong>≈ '+html.escape(approximate(final))+'</strong><p>In euro di '+html.escape(month_label(start))+'.</p></div><div><span>'+change_label+'</span><strong>≈ '+html.escape(approximate(abs(difference)))+'</strong><p>Nel periodo analizzato.</p></div></div>',unsafe_allow_html=True)
     frame=pd.DataFrame([{'Data':r['month']+'-01','Valore':r['nominal'],'Lettura':'Saldo in euro'} for r in rows]+[{'Data':r['month']+'-01','Valore':r['real'],'Lettura':'Potere d’acquisto'} for r in rows])
+    frame['Importo']=[euros(value,2) for value in frame['Valore']]
     chart=alt.Chart(frame).mark_line(strokeWidth=3).encode(
-        x=alt.X('Data:T',title=None,axis=alt.Axis(values=[alt.DateTime(year=int(rows[i]['month'][:4]),month=int(rows[i]['month'][5:]),date=1,utc=True) for i in (0,len(rows)//2,len(rows)-1)],labelFlush=True,labelBound=True,labelOverlap='greedy',labelExpr="['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'][month(datum.value)]+' '+year(datum.value)")),y=alt.Y('Valore:Q',title='Euro',scale=alt.Scale(domain=[0,max(amount,max(r['real'] for r in rows))*1.05])),
+        x=alt.X('Data:T',title=None,axis=alt.Axis(values=[alt.DateTime(year=int(rows[i]['month'][:4]),month=int(rows[i]['month'][5:]),date=1,utc=True) for i in (0,len(rows)//2,len(rows)-1)],labelFlush=True,labelBound=True,labelOverlap='greedy',labelExpr="['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'][month(datum.value)]+' '+year(datum.value)")),y=alt.Y('Valore:Q',title='Euro',axis=alt.Axis(labelExpr="replace(format(datum.value, ',.0f'), regexp(',', 'g'), '.')"),scale=alt.Scale(domain=[0,max(amount,max(r['real'] for r in rows))*1.05])),
         color=alt.Color('Lettura:N',scale=alt.Scale(domain=['Saldo in euro','Potere d’acquisto'],range=['#6e9184',THEMES[DEFAULT_THEME]['accent']]),legend=alt.Legend(title=None,orient='bottom',columns=1,direction='vertical')),
         strokeDash=alt.StrokeDash('Lettura:N',scale=alt.Scale(domain=['Saldo in euro','Potere d’acquisto'],range=[[5,4],[1,0]]),legend=None),
-        tooltip=[alt.Tooltip('Data:T',title='Mese dell’indice',format='%m/%Y'),'Lettura',alt.Tooltip('Valore:Q',title='Euro',format=',.2f')]).properties(height=280,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#6b5e70',titleColor='#6b5e70',gridColor='#ece5ee',domain=False).configure_legend(labelFontSize=16)
+        tooltip=[alt.Tooltip('Data:T',title='Mese dell’indice',format='%m/%Y'),'Lettura',alt.Tooltip('Importo:N',title='Valore')]).properties(height=280,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#6b5e70',titleColor='#6b5e70',gridColor='#ece5ee',domain=False).configure_legend(labelFontSize=16)
     st.altair_chart(chart,width='stretch')
     period=month_label(start)+' – '+month_label(end)
-    st.write('**'+period.capitalize()+'** · Stesso periodo del backtest di riferimento sul catalogo completo. Saldo ipotizzato senza interessi e senza movimenti.')
+    st.write('L’esempio copre il periodo **'+period+'**, lo stesso della simulazione storica, e non include interessi, versamenti o prelievi.')
     if end<reference['end']:st.info('Il grafico si ferma all’ultimo indice pubblicato: il backtest arriva più avanti. Non stimiamo i mesi non ancora disponibili.')
-    st.markdown('[Fonte ufficiale: Eurostat]('+snapshot['source']+') · Ultimo indice: **'+month_label(latest)+'**.')
-    st.markdown('<p class="savings-context">Investire può aiutare a cercare di proteggere il potere d’acquisto, ma comporta rischi. Una riserva per spese e imprevisti resta utile.</p>',unsafe_allow_html=True)
+    st.markdown('[Dati ufficiali Eurostat]('+snapshot['source']+') · Ultimo mese disponibile: **'+month_label(latest)+'**.')
+    st.markdown('<p class="savings-context">Investire può aiutare a difendere il valore dei risparmi, ma comporta rischi. È utile mantenere una riserva per le spese quotidiane e gli imprevisti.</p>',unsafe_allow_html=True)
     with st.expander('Come leggere questo esempio'):
         st.write('Usiamo i livelli mensili dell’indice dei prezzi, non sommiamo i tassi annui. Calcolo: importo × indice iniziale / indice del mese. Ogni punto usa i prezzi medi del proprio mese; le date sono riferimenti mensili, non quotazioni giornaliere.')
         st.write('È un’analisi retrospettiva con gli indici oggi disponibili, non un’informazione usata per decidere gli investimenti nel passato. Il tuo paniere di spesa può essere diverso; interessi sul conto possono compensare parte dell’inflazione. Non mostriamo il rendimento di una strategia e non prevediamo l’inflazione futura.')

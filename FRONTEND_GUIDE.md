@@ -132,7 +132,7 @@ Il collegamento iniziale scorre dolcemente al percorso. Con `prefers-reduced-mot
 
 L’apertura spiega il processo: preferenze, confronto di strumenti/costi e proposta da valutare. La bussola resta il logo attivo; le alternative di identità vengono valutate separatamente.
 
-Tre pannelli spiegano cosa leggere nella proposta: distribuzione, costi e sovrapposizioni. Il percorso usa un unico pannello con partenza e broker affiancati su desktop e impilati su telefono. Parametri, selezioni manuali, requisiti dei piani e motivi di blocco restano quelli del servizio. Dopo il modulo iniziale, alcuni strumenti reali del catalogo sono presentati come esempi da conoscere, con collegamento al KID quando disponibile; non sono una raccomandazione personalizzata.
+Tre pannelli spiegano cosa leggere nella proposta: distribuzione, costi e sovrapposizioni. Il percorso usa un unico pannello con partenza e broker affiancati su desktop e impilati su telefono. Parametri, selezioni manuali, requisiti dei piani e motivi di blocco restano quelli del servizio. Dopo il modulo iniziale, tutti gli strumenti del catalogo verificato sono consultabili in una fila scorrevole, con collegamento al KID quando disponibile; non sono una raccomandazione personalizzata. Il titolo è «Scopri gli strumenti prima di scegliere». Frecce, scorrimento orizzontale nativo con touch/trackpad e tastiera permettono di raggiungere ogni scheda senza ricalcolare la proposta. Gli ETC sono identificati separatamente dagli ETF; la disponibilità sul broker resta verificata dal percorso di investimento.
 
 ## Potere d’acquisto: esempio educativo su dati ufficiali
 
@@ -151,3 +151,8 @@ Per aggiornare manualmente solo questa fonte pubblica:
 ```sh
 .venv/bin/python -m src.data_collection.purchasing_power --refresh
 ```
+
+
+La sezione «Quanto valgono i tuoi risparmi nel tempo?» è raccolta in un riquadro lavanda chiaro. Importo sul conto, potere d’acquisto finale e variazione reale usano gli stessi dati e lo stesso periodo già verificati. La nuova formulazione non modifica indici, arrotondamenti o calcolo dell’inflazione.
+
+Il catalogo usa un componente nativo Streamlit senza librerie esterne, scorrimento automatico o cattura della rotella verticale. Lo scorrimento resta orizzontale soltanto quando lo sceglie l’utente; il gesto verticale continua a muovere la pagina. Tab raggiunge i documenti; con il riquadro a fuoco, frecce e Home/End navigano nell’elenco. I comandi rispettano la preferenza di movimento ridotto e vengono disabilitati ai due estremi. I campi sono escapati e i link accettano solo HTTP(S). L’apertura dei KID e lo scorrimento non inviano selezioni né richieste di allocazione al servizio.
