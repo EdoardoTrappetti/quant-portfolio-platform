@@ -110,7 +110,7 @@ L’icona sportiva nativa è sostituita da un piccolo grafico viola che oscilla,
 
 ## Apertura e risultati
 
-L’apertura usa un titolo breve e un’anteprima illustrativa del formato della proposta. «Comincia da te» porta al modulo nella stessa pagina; il collegamento secondario spiega cosa leggere nella proposta. L’anteprima è un esempio grafico su 1.000 EUR prima dei costi, con quote e importi leggibili; non è il risultato del modello e non contiene rendimenti o tariffe simulate. Non ci sono immagini o font remoti da scaricare.
+L’apertura usa la frase unica «Più chiarezza nelle tue scelte» e tre passaggi che spiegano il servizio prima di qualsiasi proposta. «Comincia da te» porta al modulo nella stessa pagina; il collegamento secondario spiega cosa leggere nella proposta. Non mostra allocazioni precostituite, quote percentuali o importi di investimento prima delle preferenze. Non ci sono immagini o font remoti da scaricare.
 
 Nei risultati, gli strumenti sono ordinati per peso decrescente. Le barre rappresentano le quote effettive della proposta e usano gli stessi colori del grafico per ciascuna area; gli importi e le percentuali restano espressi in testo. Il grafico storico usa esclusivamente la serie della strategia già calcolata e conserva periodo, scala in euro e avvertenza sui rendimenti passati. Le statistiche avanzate restano una pagina secondaria.
 
@@ -130,6 +130,24 @@ Il collegamento iniziale scorre dolcemente al percorso. Con `prefers-reduced-mot
 
 ## Pagina iniziale e anteprima della proposta
 
-L’apertura mostra «Anteprima illustrativa»: un esempio su 1.000 EUR prima dei costi, suddiviso in 60% azioni, 30% obbligazioni e 10% oro. Quote e importi servono unicamente a mostrare come leggere il risultato; non sono una raccomandazione, una selezione di ETF, ordini eseguibili o un calcolo sul profilo dell’utente. Il richiamo ai costi non attribuisce commissioni o spread a un broker. La nota visibile chiarisce che pesi, strumenti e costi della proposta effettiva dipenderanno da preferenze e broker. L’anteprima rimane consultabile anche quando i dati reali sono in verifica, mentre il pulsante della proposta conserva i propri controlli e blocchi.
+L’apertura spiega il processo: preferenze, confronto di strumenti/costi e proposta da valutare. La bussola resta il logo attivo; le alternative di identità vengono valutate separatamente.
 
 Tre pannelli spiegano cosa leggere nella proposta: distribuzione, costi e sovrapposizioni. Il percorso usa un unico pannello con partenza e broker affiancati su desktop e impilati su telefono. Parametri, selezioni manuali, requisiti dei piani e motivi di blocco restano quelli del servizio. Dopo il modulo iniziale, alcuni strumenti reali del catalogo sono presentati come esempi da conoscere, con collegamento al KID quando disponibile; non sono una raccomandazione personalizzata.
+
+## Potere d’acquisto: esempio educativo su dati ufficiali
+
+La sezione usa l’IPCA generale italiano Eurostat (`prc_hicp_minr`, `geo=IT`, `unit=I25`, `coicop18=TOTAL`). Mostra saldo nominale e importo × indice iniziale / indice mensile. Non somma tassi annui, non ricostruisce interessi del conto e non applica l’inflazione ai risultati del motore. I prezzi sono medie mensili; è una lettura retrospettiva con i dati oggi disponibili, non un input point-in-time per il backtest.
+
+L’importo illustrativo parte da 5.000 EUR e può essere cambiato, indipendentemente dal capitale del modulo. Il periodo segue i mesi del backtest di riferimento sul catalogo completo, calcolati con la stessa regola di disponibilità e training di `proposal_performance`. Periodo e ultimo indice sono sempre indicati; se l’inflazione arriva meno avanti del backtest il grafico viene accorciato e segnalato. Non inventa il valore di dicembre prima della pubblicazione.
+
+Lo snapshot pubblico è archiviato in `data/processed/frontend_ready/purchasing_power.json`, con risposta originale, fonte, pubblicazione e acquisizione. Il refresh mensile lo aggiorna dopo i controlli principali; un errore Eurostat conserva la copia precedente senza bloccare le proposte e riallinea soltanto il periodo al nuovo modello, senza rinnovare le date della fonte o dell’acquisizione. Dopo 45 giorni il grafico segnala indisponibilità. Nessun download parte dalla pagina e nessuna preferenza educativa cambia l’allocazione.
+
+```sh
+.venv/bin/python -m src.data_collection.purchasing_power --amount 5000
+```
+
+Per aggiornare manualmente solo questa fonte pubblica:
+
+```sh
+.venv/bin/python -m src.data_collection.purchasing_power --refresh
+```

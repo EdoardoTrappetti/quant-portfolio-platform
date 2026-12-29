@@ -58,6 +58,16 @@ def prepare(*,refresh=False,market_python=None,root=ROOT,progress=None,monthly_m
         print('Inputs updated. Restart any running API after validation.',flush=True)
     notify('validation')
     result=build(root);print(result['status'],len(result['assets']),'strumenti')
+    if refresh and result.get('ready_for_frontend_planning'):
+        from ..data_collection.purchasing_power import collect as collect_purchasing_power, refresh_reference
+        try:
+            collect_purchasing_power(root)
+        except (requests.RequestException, OSError, ValueError, KeyError, TypeError):
+            try:
+                refresh_reference(root)
+            except (OSError,ValueError,KeyError,TypeError):
+                pass
+            print('Educational inflation source unavailable: previous snapshot retained; investment checks remain unchanged.')
     for row in result['assets']:
         if row['blocking_reasons']:print(row['ticker'],row['blocking_reasons'])
     return result

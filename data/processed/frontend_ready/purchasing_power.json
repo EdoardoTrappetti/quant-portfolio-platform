@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-29T15:12:48.625375+00:00",
+  "as_of": "2026-12-29",
+  "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?freq=M&geo=IT&unit=I25&coicop18=TOTAL&lang=EN&sinceTimePeriod=2023-01&untilTimePeriod=2026-11",
+  "dataset": "prc_hicp_minr",
+  "series": {
+    "freq": "M",
+    "geo": "IT",
+    "unit": "I25",
+    "coicop18": "TOTAL"
+  },
+  "source_updated": "2026-12-17T11:00:00+0100",
+  "indices": [
+    {
+      "month": "2023-01",
+      "index": 96.0
+    },
+    {
+      "month": "2023-02",
+      "index": 96.1
+    },
+    {
+      "month": "2023-03",
+      "index": 96.8
+    },
+    {
+      "month": "2023-04",
+      "index": 97.6
+    },
+    {
+      "month": "2023-05",
+      "index": 98.0
+    },
+    {
+      "month": "2023-06",
+      "index": 98.0
+    },
+    {
+      "month": "2023-07",
+      "index": 96.5
+    },
+    {
+      "month": "2023-08",
+      "index": 96.6
+    },
+    {
+      "month": "2023-09",
+      "index": 98.3
+    },
+    {
+      "month": "2023-10",
+      "index": 98.3
+    },
+    {
+      "month": "2023-11",
+      "index": 97.8
+    },
+    {
+      "month": "2023-12",
+      "index": 98.0
+    },
+    {
+      "month": "2024-01",
+      "index": 96.9
+    },
+    {
+      "month": "2024-02",
+      "index": 96.9
+    },
+    {
+      "month": "2024-03",
+      "index": 98.0
+    },
+    {
+      "month": "2024-04",
+      "index": 98.5
+    },
+    {
+      "month": "2024-05",
+      "index": 98.7
+    },
+    {
+      "month": "2024-06",
+      "index": 98.9
+    },
+    {
+      "month": "2024-07",
+      "index": 98.0
+    },
+    {
+      "month": "2024-08",
+      "index": 97.9
+    },
+    {
+      "month": "2024-09",
+      "index": 99.0
+    },
+    {
+      "month": "2024-10",
+      "index": 99.3
+    },
+    {
+      "month": "2024-11",
+      "index": 99.2
+    },
+    {
+      "month": "2024-12",
+      "index": 99.3
+    },
+    {
+      "month": "2025-01",
+      "index": 98.5
+    },
+    {
+      "month": "2025-02",
+      "index": 98.5
+    },
+    {
+      "month": "2025-03",
+      "index": 100.1
+    },
+    {
+      "month": "2025-04",
+      "index": 100.5
+    },
+    {
+      "month": "2025-05",
+      "index": 100.4
+    },
+    {
+      "month": "2025-06",
+      "index": 100.6
+    },
+    {
+      "month": "2025-07",
+      "index": 99.7
+    },
+    {
+      "month": "2025-08",
+      "index": 99.5
+    },
+    {
+      "month": "2025-09",
+      "index": 100.7
+    },
+    {
+      "month": "2025-10",
+      "index": 100.6
+    },
+    {
+      "month": "2025-11",
+      "index": 100.3
+    },
+    {
+      "month": "2025-12",
+      "index": 100.5
+    },
+    {
+      "month": "2026-01",
+      "index": 99.5
+    },
+    {
+      "month": "2026-02",
+      "index": 100.0
+    },
+    {
+      "month": "2026-03",
+      "index": 101.7
+    },
+    {
+      "month": "2026-04",
+      "index": 103.3
+    },
+    {
+      "month": "2026-05",
+      "index": 103.6
+    },
+    {
+      "month": "2026-06",
+      "index": 103.6
+    },
+    {
+      "month": "2026-07",
+      "index": 102.6
+    },
+    {
+      "month": "2026-08",
+      "index": 102.7
+    },
+    {
+      "month": "2026-09",
+      "index": 104.9
+    },
+    {
+      "month": "2026-10",
+      "index": 106.2
+    },
+    {
+      "month": "2026-11",
+      "index": 105.9
+    }
+  ],
+  "raw_payload": {
+    "version": "2.0",
+    "class": "dataset",
+    "label": "Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - indices and rates of change, monthly data",
+    "source": "ESTAT",
+    "updated": "2026-12-17T11:00:00+0100",
+    "value": {
+      "0": 96.0,
+      "1": 96.1,
+      "2": 96.8,
+      "3": 97.6,
+      "4": 98.0,
+      "5": 98.0,
+      "6": 96.5,
+      "7": 96.6,
+      "8": 98.3,
+      "9": 98.3,
+      "10": 97.8,
+      "11": 98.0,
+      "12": 96.9,
+      "13": 96.9,
+      "14": 98.0,
+      "15": 98.5,
+      "16": 98.7,
+      "17": 98.9,
+      "18": 98.0,
+      "19": 97.9,
+      "20": 99.0,
+      "21": 99.3,
+      "22": 99.2,
+      "23": 99.3,
+      "24": 98.5,
+      "25": 98.5,
+      "26": 100.1,
+      "27": 100.5,
+      "28": 100.4,
+      "29": 100.6,
+      "30": 99.7,
+      "31": 99.5,
+      "32": 100.7,
+      "33": 100.6,
+      "34": 100.3,
+      "35": 100.5,
+      "36": 99.5,
+      "37": 100.0,
+      "38": 101.7,
+      "39": 103.3,
+      "40": 103.6,
+      "41": 103.6,
+      "42": 102.6,
+      "43": 102.7,
+      "44": 104.9,
+      "45": 106.2,
+      "46": 105.9
+    },
+    "id": [
+      "freq",
+      "unit",
+      "coicop18",
+      "geo",
+      "time"
+    ],
+    "size": [
+      1,
+      1,
+      1,
+      1,
+      47
+    ],
+    "dimension": {
+      "freq": {
+        "label": "Time frequency",
+        "category": {
+          "index": {
+            "M": 0
+          },
+          "label": {
+            "M": "Monthly"
+          }
+        }
+      },
+      "unit": {
+        "label": "Unit of measure",
+        "category": {
+          "index": {
+            "I25": 0
+          },
+          "label": {
+            "I25": "Index, 2025=100"
+          }
+        }
+      },
+      "coicop18": {
+        "label": "Classification of individual consumption by purpose (COICOP) - 2018",
+        "category": {
+          "index": {
+            "TOTAL": 0
+          },
+          "label": {
+            "TOTAL": "Total"
+          }
+        }
+      },
+      "geo": {
+        "label": "Geopolitical entity (reporting)",
+        "category": {
+          "index": {
+            "IT": 0
+          },
+          "label": {
+            "IT": "Italy"
+          }
+        }
+      },
+      "time": {
+        "label": "Time",
+        "category": {
+          "index": {
+            "2023-01": 0,
+            "2023-02": 1,
+            "2023-03": 2,
+            "2023-04": 3,
+            "2023-05": 4,
+            "2023-06": 5,
+            "2023-07": 6,
+            "2023-08": 7,
+            "2023-09": 8,
+            "2023-10": 9,
+            "2023-11": 10,
+            "2023-12": 11,
+            "2024-01": 12,
+            "2024-02": 13,
+            "2024-03": 14,
+            "2024-04": 15,
+            "2024-05": 16,
+            "2024-06": 17,
+            "2024-07": 18,
+            "2024-08": 19,
+            "2024-09": 20,
+            "2024-10": 21,
+            "2024-11": 22,
+            "2024-12": 23,
+            "2025-01": 24,
+            "2025-02": 25,
+            "2025-03": 26,
+            "2025-04": 27,
+            "2025-05": 28,
+            "2025-06": 29,
+            "2025-07": 30,
+            "2025-08": 31,
+            "2025-09": 32,
+            "2025-10": 33,
+            "2025-11": 34,
+            "2025-12": 35,
+            "2026-01": 36,
+            "2026-02": 37,
+            "2026-03": 38,
+            "2026-04": 39,
+            "2026-05": 40,
+            "2026-06": 41,
+            "2026-07": 42,
+            "2026-08": 43,
+            "2026-09": 44,
+            "2026-10": 45,
+            "2026-11": 46
+          },
+          "label": {
+            "2023-01": "2023-01",
+            "2023-02": "2023-02",
+            "2023-03": "2023-03",
+            "2023-04": "2023-04",
+            "2023-05": "2023-05",
+            "2023-06": "2023-06",
+            "2023-07": "2023-07",
+            "2023-08": "2023-08",
+            "2023-09": "2023-09",
+            "2023-10": "2023-10",
+            "2023-11": "2023-11",
+            "2023-12": "2023-12",
+            "2024-01": "2024-01",
+            "2024-02": "2024-02",
+            "2024-03": "2024-03",
+            "2024-04": "2024-04",
+            "2024-05": "2024-05",
+            "2024-06": "2024-06",
+            "2024-07": "2024-07",
+            "2024-08": "2024-08",
+            "2024-09": "2024-09",
+            "2024-10": "2024-10",
+            "2024-11": "2024-11",
+            "2024-12": "2024-12",
+            "2025-01": "2025-01",
+            "2025-02": "2025-02",
+            "2025-03": "2025-03",
+            "2025-04": "2025-04",
+            "2025-05": "2025-05",
+            "2025-06": "2025-06",
+            "2025-07": "2025-07",
+            "2025-08": "2025-08",
+            "2025-09": "2025-09",
+            "2025-10": "2025-10",
+            "2025-11": "2025-11",
+            "2025-12": "2025-12",
+            "2026-01": "2026-01",
+            "2026-02": "2026-02",
+            "2026-03": "2026-03",
+            "2026-04": "2026-04",
+            "2026-05": "2026-05",
+            "2026-06": "2026-06",
+            "2026-07": "2026-07",
+            "2026-08": "2026-08",
+            "2026-09": "2026-09",
+            "2026-10": "2026-10",
+            "2026-11": "2026-11"
+          }
+        }
+      }
+    },
+    "extension": {
+      "lang": "EN",
+      "description": "The Harmonised Index of Consumer Prices (HICP) measures price changes of various consumer goods and services over time (inflation). This dataset is compiled according to the European Classification&nbsp;of Individual Consumption&nbsp;According to Purpose (ECOICOP)&nbsp;ver. 2, available in base years 2025=100 and 2015=100.&nbsp;&nbsp;This dataset includes&nbsp;four monthly&nbsp;indicators:&nbsp;<ul><li>the index, measuring price changes in relation to a base year&nbsp;</li><li>the annual rate of change,&nbsp;representing the percentage change in a reference month compared to the same month of the previous year (also called annual inflation)&nbsp;</li><li>the monthly rate of change,&nbsp;representing the percentage change in consumer price indices in a reference month compared to the previous month (also called monthly inflation)</li><li>the 12-month average rate of change,&nbsp;comparing the average index over a 12-month period to the average index previous 12-month period.</li></ul><br>All the rates are calculated from the monthly HICP indices.&nbsp;",
+      "id": "PRC_HICP_MINR",
+      "agencyId": "ESTAT",
+      "version": "1.0",
+      "datastructure": {
+        "id": "PRC_HICP_MINR",
+        "agencyId": "ESTAT",
+        "version": "28.0"
+      },
+      "annotation": [
+        {
+          "type": "CREATED",
+          "date": "2026-01-27T09:31:20+0100"
+        },
+        {
+          "type": "DISSEMINATION_DOI_XML",
+          "title": "<adms:identifier xmlns:adms=\"http://www.w3.org/ns/adms#\" xmlns:skos=\"http://www.w3.org/2004/02/skos/core.html\" xmlns:dct=\"http://purl.org/dc/terms/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><adms:Identifier rdf:about=\"https://doi.org/10.2908/PRC_HICP_MINR\"><skos:notation rdf:datatype=\"http://purl.org/spar/datacite/doi\">10.2908/PRC_HICP_MINR</skos:notation><dct:creator rdf:resource=\"http://publications.europa.eu/resource/authority/corporate-body/ESTAT\"/><dct:issued rdf:datatype=\"http://www.w3.org/2001/XMLSchema#date\">2026-01-27</dct:issued></adms:Identifier></adms:identifier>"
+        },
+        {
+          "type": "DISSEMINATION_EXPLANATORY_LINK",
+          "title": "text-category",
+          "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf"
+        },
+        {
+          "type": "DISSEMINATION_EXPLANATORY_LINK",
+          "title": "text-category",
+          "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf"
+        },
+        {
+          "type": "DISSEMINATION_EXPLANATORY_LINK",
+          "title": "text-category",
+          "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf",
+          "text": "Information note"
+        },
+        {
+          "type": "DISSEMINATION_OBJECT_TYPE",
+          "title": "DATASET"
+        },
+        {
+          "type": "DISSEMINATION_TIMESTAMP_DATA",
+          "date": "2026-12-17T11:00:00+0100"
+        },
+        {
+          "type": "DISSEMINATION_TIMESTAMP_GLOBAL",
+          "date": "2026-12-22T23:00:00+0100"
+        },
+        {
+          "type": "DISSEMINATION_TIMESTAMP_PLANNED",
+          "date": "2026-12-22T23:00:00+0100"
+        },
+        {
+          "type": "ESMS_HTML",
+          "title": "Explanatory texts (metadata)",
+          "href": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm"
+        },
+        {
+          "type": "ESMS_SDMX",
+          "title": "Explanatory texts (metadata)",
+          "href": "https://ec.europa.eu/eurostat/api/dissemination/files?file=metadata/prc_hicp_esms.sdmx.zip"
+        },
+        {
+          "type": "OBS_COUNT",
+          "title": "22673877"
+        },
+        {
+          "type": "OBS_PERIOD_OVERALL_LATEST",
+          "title": "2026-11"
+        },
+        {
+          "type": "OBS_PERIOD_OVERALL_OLDEST",
+          "title": "1996-01"
+        },
+        {
+          "type": "SOURCE_INSTITUTIONS",
+          "text": "Eurostat"
+        },
+        {
+          "type": "UPDATE_DATA",
+          "date": "2026-12-17T11:00:00+0100"
+        },
+        {
+          "type": "UPDATE_STRUCTURE",
+          "date": "2026-12-01T11:00:00+0100"
+        }
+      ],
+      "positions-with-no-data": {
+        "freq": [],
+        "unit": [],
+        "coicop18": [],
+        "geo": [],
+        "time": []
+      }
+    }
+  },
+  "reference_backtest": {
+    "start": "2024-06",
+    "end": "2026-11",
+    "months": 30,
+    "requested_start": "2023-12",
+    "model_as_of": "2026-12-28",
+    "universe": "All currently eligible catalog instruments; actual selected strategy may have a different common period",
+    "first_execution": "2024-06-03",
+    "final_valuation": "2026-12-01"
+  },
+  "scope": "Educational retrospective purchasing power from monthly average price levels, not an investment simulation or point-in-time trading input"
+}

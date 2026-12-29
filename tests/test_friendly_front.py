@@ -33,11 +33,20 @@ class SimpleFrontTests(unittest.TestCase):
  def test_landing_does_not_compute_or_lead_with_performance(self):
   app=self.app();self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called();self.assertEqual(len(app.metric),0)
   self.assertTrue(any(r.label=='Da dove parti?' for r in app.radio));self.assertTrue(any(b.label=='Crea la mia proposta' for b in app.button))
-  self.assertTrue(any('Anteprima illustrativa' in x.value and 'È un esempio grafico' in x.value for x in app.markdown))
+  self.assertTrue(any('Come funziona' in x.value and 'La proposta si costruisce dopo le tue risposte' in x.value for x in app.markdown))
+  self.assertFalse(any('Anteprima illustrativa' in x.value for x in app.markdown))
   self.assertNotIn('proposal',app.session_state)
   self.assertFalse(any(x.label=='Metodo da esplorare' for x in app.selectbox))
   self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
   self.assertTrue(any('Ultimo aggiornamento dei dati: **28 dicembre 2026**' in x.value for x in app.markdown))
+ def test_educational_amount_does_not_change_investment_capital(self):
+  fixture={'reference_backtest':{'start':'2024-06','end':'2024-07'},'indices':[{'month':'2024-06','index':100.},{'month':'2024-07','index':102.}],
+   'source':'https://example.test/series','source_updated':'2024-08-01','fetched_at':'2024-08-02'}
+  with patch('src.dashboard.savings_education.load_snapshot',return_value=fixture):
+   app=self.app();next(w for w in app.number_input if w.key=='education_amount').set_value(2000).run()
+   self.backend.plan.assert_not_called()
+   self.button(app,'Crea la mia proposta').click().run()
+   self.assertEqual(self.backend.plan.call_args.args[0]['capital'],10000)
  def test_explicit_submit_uses_backend_and_displays_distribution(self):
   app=self.app();self.button(app,'Crea la mia proposta').click().run()
   self.assertEqual(len(app.exception),0);request=self.backend.plan.call_args.args[0]

@@ -12,6 +12,7 @@ import streamlit as st
 from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
 from ..operations.frontend_update import status as update_status,ACTIVE
+from .savings_education import render as render_savings_education
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction,benefits,catalog_spotlight
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
@@ -173,6 +174,7 @@ def home():
     st.markdown(introduction(),unsafe_allow_html=True)
     st.markdown(benefits(),unsafe_allow_html=True)
     st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
+    render_savings_education(ROOT)
     st.markdown('<div class="journey-heading" id="il-tuo-percorso"><div class="kicker">Il tuo percorso, su misura</div><h2>Cominciamo da te.</h2><p>Le tue preferenze, il tuo broker e una proposta da valutare con calma.</p></div>',unsafe_allow_html=True)
     with st.container(border=True,key='planning'):
         saved=st.session_state.get('proposal_request',{})

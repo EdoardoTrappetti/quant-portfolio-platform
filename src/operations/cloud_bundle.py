@@ -40,7 +40,7 @@ def export(root=ROOT, *, output):
     paths = set()
     allowed_data = [Path(p) for p in (cfg['cache'], cfg['vintages'], cfg['feature_manifest'],
         'data/etf/kid/catalog', 'data/etf/catalog_metadata.sqlite', cfg['holdings_directory'],
-        'data/brokers/official_universe', 'data/brokers/official_sources', 'data/processed/frontend_ready/monthly_snapshot.json')]
+        'data/brokers/official_universe', 'data/brokers/official_sources', 'data/processed/frontend_ready/monthly_snapshot.json', 'data/processed/frontend_ready/purchasing_power.json')]
 
 
     def add(path):
@@ -86,6 +86,8 @@ def export(root=ROOT, *, output):
     receipt = root / 'data/processed/frontend_ready/monthly_snapshot.json'
     if receipt.is_file():
         add(receipt)
+    education = root / 'data/processed/frontend_ready/purchasing_power.json'
+    if education.is_file():add(education)
     audit=root/'config/broker_refresh_status.json'
     if audit.is_file():
         evidence=json.loads(audit.read_text())

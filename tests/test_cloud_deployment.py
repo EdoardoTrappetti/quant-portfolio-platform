@@ -57,6 +57,14 @@ class CloudTests(unittest.TestCase):
         copied.touch();new_time=copied.stat().st_mtime;initialize(out)
         self.assertEqual(copied.stat().st_mtime,new_time)
 
+    def test_optional_public_inflation_archive_is_exported(self):
+        name='data/processed/frontend_ready/purchasing_power.json'
+        self.write(name,{'source':'https://ec.europa.eu/eurostat/','indices':[]})
+        out=self.base/'cloud';export(self.root,output=out)
+        manifest=json.loads((out/'cloud_manifest.json').read_text())
+        self.assertIn(name,manifest['files'])
+        self.assertEqual((out/name).read_bytes(),(self.root/name).read_bytes())
+
     def test_changed_source_blocks_export(self):
         self.input.write_text('{}')
         with self.assertRaisesRegex(ValueError,'Fonte cambiata'):export(self.root,output=self.base/'cloud')
