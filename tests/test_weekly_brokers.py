@@ -17,7 +17,8 @@ SC="Costi d'ordine - gettex e Xetra Per operazione 1,99 €"
 FI='''Foglio informativo conto corrente trading Fineco
 <table><tr><td></td><td>Azioni ETF (Euronext Milan - Xetra)</td><td>Canada</td></tr>
 <tr><td>Commissioni</td><td>0,19% (min. 2,95€ - max 19€)</td><td>0,19% (min. 12,95€ - max 25€)</td></tr>
-<tr><td>Clienti Under 30 1</td><td>2,95€</td><td>12,95€</td></tr></table>'''
+<tr><td>Clienti Under 30 1</td><td>2,95€</td><td>12,95€</td></tr></table>
+<table><tr><td>Mercati Europa e USA</td><td>ETC -ETN</td><td>0,19% (min. 2,95€; max 19€)</td><td>2,95 euro (commissione fissa)</td></tr></table>'''
 DE='Basic / Active / Trader Custody Trackers Core Selection di ETF1,2,3 € 0,00 Altre borse2,3 € 2,00 ETF quotati su Tradegate. Se un ordine viene effettuato si applica una commissione di gestione di 1,00 euro per tutti i prodotti.'
 
 class TextDocument(Document):
@@ -97,6 +98,9 @@ class WeeklyBrokerTests(unittest.TestCase):
   for url in ('http://www.degiro.it','https://evil.test','https://www.degiro.it@localhost','https://127.0.0.1'):
    with self.assertRaises(ValueError):official(url)
   with self.assertRaises(FormatError):parsers.tariff('sc_tariff',Document(SOURCES['sc_tariff'][1],(SC+' '+SC.replace('1,99','3,99')).encode()))
+ def test_distinct_etc_tariff_is_not_silently_copied_from_etfs(self):
+  different=FI.replace('0,19% (min. 2,95€; max 19€)','0,29% (min. 2,95€; max 19€)')
+  with self.assertRaises(FormatError):parsers.tariff('fineco_trading_tariff',Document(SOURCES['fineco_trading_tariff'][1],different.encode()))
  def test_scope_and_currency_are_preserved(self):
   self.assertEqual(parsers.tariff('fineco_trading_tariff',Document(SOURCES['fineco_trading_tariff'][1],FI.encode()))['under30'],[{'fixed_fee':'2.95'}])
   with self.assertRaises(FormatError):parsers.tariff('fineco_trading_tariff',Document(SOURCES['fineco_trading_tariff'][1],FI.replace('trading Fineco','Small Business').encode()))
@@ -144,3 +148,16 @@ class PublicPagePayloadTests(unittest.TestCase):
   payload[2]='1,50 €';doc.raw=json.dumps(payload).encode();self.assertEqual(parsers.tariff('tr_tariff',doc)['default'][0]['fixed_fee'],'1.50')
   payload[1]='Unrelated fee';doc.raw=json.dumps(payload).encode()
   with self.assertRaises(FormatError):parsers.tariff('tr_tariff',doc)
+
+class LinkedOfficialDocumentTests(unittest.TestCase):
+ def test_public_page_payload_is_discovered_from_actual_preload_link(self):
+  from src.brokers.official_sources import Fetcher
+  page=b'<html lang="it"><head><link rel="preload" as="fetch" href="/it-it/_payload.json?build=fixture"></head><body>Listino prezzi</body></html>'
+  data=[{'label':1,'value':2},'Commissione di regolamento operazione','1,00 €',{'label':4,'value':5},"Commissione sull'ordine",'Gratis']
+  responses=[]
+  for body in (page,json.dumps(data).encode()):
+   response=Mock(status_code=200);response.iter_content.return_value=[body];context=Mock();context.__enter__=Mock(return_value=response);context.__exit__=Mock(return_value=False);responses.append(context)
+  session=Mock();session.get.side_effect=responses
+  result=Fetcher(session=session).get('https://traderepublic.com/it-it?openModal=pricing-scheme')
+  self.assertEqual(result.method,'public_linked_page_data');self.assertEqual(result.data_source,'https://traderepublic.com/it-it/_payload.json?build=fixture')
+  self.assertEqual(parsers.tariff('tr_tariff',result)['default'],[{'fixed_fee':'1.00'}]);self.assertEqual(session.get.call_count,2)

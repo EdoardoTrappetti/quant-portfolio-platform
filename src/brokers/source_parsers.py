@@ -60,6 +60,25 @@ def tariff(key,doc):
   if len(standard)!=1 or len(under)!=1:raise FormatError('fineco_age_rows_changed')
   m=one(r'([\d.,]+)%\s*\(min\.?\s*([\d.,]+)\s*€\s*[-–]\s*max\.?\s*([\d.,]+)\s*€\)',standard[0])
   u=one(r'^([\d.,]+)\s*€$',under[0])
+  # This profile also supports EUR ETCs: do not renew them from ETF evidence alone.
+  etc=[]
+  for table in soup.find_all('table'):
+   if table.find_all('table'):continue
+   section=None
+   for row in table.find_all('tr'):
+    cells=[normal(c.get_text(' ',strip=True)) for c in row.find_all(['td','th'],recursive=False)]
+    joined=' '.join(cells)
+    if 'Mercati Europa e USA' in joined:section='EUR'
+    elif 'Mercati Canada' in joined:section='CAD'
+    positions=[i for i,c in enumerate(cells) if re.fullmatch(r'ETC\s*[-–]\s*ETN',c)]
+    if section=='EUR' and len(positions)==1:
+     index=positions[0]
+     if len(cells)<=index+2:raise FormatError('fineco_etc_columns_changed')
+     curve=one(r'([\d.,]+)%\s*\(min\.?\s*([\d.,]+)\s*€\s*[;–-]\s*max\.?\s*([\d.,]+)\s*€\)',cells[index+1])
+     young=one(r'^([\d.,]+)\s*(?:€|euro)(?:\s*\(commissione fissa\))?$',cells[index+2])
+     etc.append((tuple(money(curve[j]) for j in (1,2,3)),money(young[1])))
+  expected=(tuple(money(m[j]) for j in (1,2,3)),money(u[1]))
+  if etc!=[expected]:raise FormatError('fineco_etc_tariff_requires_separate_scope')
   return {'default':[{'percentage_rate':money(m[1]),'minimum_fee':money(m[2]),'maximum_fee':money(m[3])}],'under30':flat(u[1])}
  if key=='fineco_standard_tariff':
   m=one(r'One,?\s*Classic\s+e\s+Max.{0,300}?COMMISSIONI FISSE\s+Fisse da\s+([\d.,]+)\s*€\s+a\s*([\d.,]+)\s*€',text)

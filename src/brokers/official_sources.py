@@ -59,7 +59,7 @@ class Fetcher:
     raw=b''.join(chunks)
     if urlparse(url).hostname=='traderepublic.com' and 'openModal=pricing-scheme' in url:
      soup=BeautifulSoup(raw,'html.parser')
-     links=[urljoin(url,node['src']) for node in soup.select('script[src]') if '_payload.json' in node['src']]
+     links=[urljoin(url,node.get('src') or node.get('href')) for node in soup.select('script[src],link[href]') if '_payload.json' in (node.get('src') or node.get('href',''))]
      links=[link for link in links if urlparse(link).path=='/it-it/_payload.json']
      if len(set(links))==1:
       published=self.get(links[0]);return Document(url,published.raw,'public_linked_page_data',published.url)
