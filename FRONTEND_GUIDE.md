@@ -25,7 +25,7 @@ Il riepilogo conserva l'importo, il profilo e la data del calcolo. Cambiare camp
 
 ## Comunicazione e stile
 
-Blu profondo, sfondi chiari, accenti verde petrolio e forme morbide, superfici chiare e tipografia senza grazie. Decorazioni create in CSS, senza dipendenze da immagini o font remoti. Etichette leggibili per le esposizioni; nomi ufficiali e documenti restano consultabili nei dettagli. Non si apre con Sharpe, volatilità o proiezioni di rendimento. Colori accompagnati da testi e percentuali; layout con adattamento CSS agli schermi stretti e rispetto delle preferenze di movimento ridotto.
+Viola morbido, sfondi caldi, accenti salvia e forme morbide, superfici chiare e tipografia senza grazie. Decorazioni create in CSS, senza dipendenze da immagini o font remoti. Etichette leggibili per le esposizioni; nomi ufficiali e documenti restano consultabili nei dettagli. Non si apre con Sharpe, volatilità o proiezioni di rendimento. Colori accompagnati da testi e percentuali; layout con adattamento CSS agli schermi stretti e rispetto delle preferenze di movimento ridotto.
 
 Le commissioni seguono il piano del broker selezionato e la relativa fonte verificata; lo spread rimane un’ipotesi dichiarata. Il risultato non è un preventivo completo del broker. Le spese annue di gestione e le transazioni interne del fondo sono distinte e non vengono sottratte di nuovo dai rendimenti. Le condizioni effettive vanno verificate nel conto.
 
@@ -78,9 +78,9 @@ Per una proposta specifica:
 
 Il JSON è salvato in `data/processed/frontend_ready/api_runs/ID_DELLA_PROPOSTA/strategy_performance.json`. Nessun ordine viene inviato.
 
-## Prova dell’identità in blu profondo
+## Identità in viola morbido e salvia
 
-Io Investo prova lo stile blu profondo/verde petrolio e la rosa dei venti su tutte le pagine e nei grafici. Il selettore delle alternative è stato rimosso; eventuali vecchie preferenze cromatiche della sessione vengono ignorate. Il nome rimane una scelta di identità, non una verifica di disponibilità del marchio.
+Io Investo usa lo stile viola morbido/salvia e la rosa dei venti su tutte le pagine e nei grafici. Il selettore delle alternative è stato rimosso; eventuali vecchie preferenze cromatiche della sessione vengono ignorate. Il nome rimane una scelta di identità, non una verifica di disponibilità del marchio.
 
 ## Aggiornamento automatico e disponibilità
 
@@ -102,15 +102,15 @@ La futura preferenza “Da cosa ti vuoi proteggere?” è rinviata a un interven
 
 ## Leggibilità
 
-Testo base a 18 px, note secondarie almeno 16 px e indicatori su due righe per evitare etichette o importi tagliati. Le note ripetute sono state ridotte; spiegazioni tecniche e limiti restano nelle sezioni apribili. Il periodo disponibile è espresso con mesi italiani in un riquadro azzurro chiaro, insieme alla frase «I rendimenti del passato non sono una garanzia per il futuro».
+Testo base a 18 px, note secondarie almeno 16 px e indicatori su due righe per evitare etichette o importi tagliati. Le note ripetute sono state ridotte; spiegazioni tecniche e limiti restano nelle sezioni apribili. Il periodo disponibile è espresso con mesi italiani in un riquadro lavanda chiaro, insieme alla frase «I rendimenti del passato non sono una garanzia per il futuro».
 
 ## Indicatore di caricamento
 
-L’icona sportiva nativa è sostituita da un piccolo grafico blu che oscilla, con etichetta «Calcolo». È un’animazione decorativa, senza quotazioni né percentuali di avanzamento inventate. Rimangono il comando Stop e lo stato accessibile del caricamento. Con la preferenza di sistema per movimento ridotto il grafico diventa statico. La personalizzazione CSS è limitata a `stStatusWidgetRunningIcon` di Streamlit.
+L’icona sportiva nativa è sostituita da un piccolo grafico viola che oscilla, con etichetta «Calcolo». È un’animazione decorativa, senza quotazioni né percentuali di avanzamento inventate. Rimangono il comando Stop e lo stato accessibile del caricamento. Con la preferenza di sistema per movimento ridotto il grafico diventa statico. La personalizzazione CSS è limitata a `stStatusWidgetRunningIcon` di Streamlit.
 
 ## Apertura e risultati
 
-L’apertura usa un titolo breve, una rosa dei venti su fondo blu profondo e un unico collegamento «Costruisci il tuo percorso», che porta al modulo nella stessa pagina. La bussola è decorativa: non contiene performance, prezzi o previsioni simulate. Non ci sono immagini o font remoti da scaricare.
+L’apertura usa un titolo breve, una rosa dei venti su fondo chiaro con sfumature lavanda e salvia e un unico collegamento «Costruisci il tuo percorso», che porta al modulo nella stessa pagina. La bussola è decorativa: non contiene performance, prezzi o previsioni simulate. Non ci sono immagini o font remoti da scaricare.
 
 Nei risultati, gli strumenti sono ordinati per peso decrescente. Le barre rappresentano le quote effettive della proposta e usano gli stessi colori del grafico per ciascuna area; gli importi e le percentuali restano espressi in testo. Il grafico storico usa esclusivamente la serie della strategia già calcolata e conserva periodo, scala in euro e avvertenza sui rendimenti passati. Le statistiche avanzate restano una pagina secondaria.
 
@@ -120,4 +120,10 @@ Verifica locale dell’interfaccia:
 .venv/bin/python -m unittest discover -s tests -p test_friendly_front.py
 ```
 
-La versione viola precedente è conservata nel commit `bde2d47` del repository principale. La prova in blu interessa soltanto lo stile: nessun parametro finanziario dipende dalla palette.
+Le precedenti versioni viola acceso e blu sono conservate rispettivamente nei commit `bde2d47` e `57353f4`. Nessun parametro finanziario dipende dalla palette.
+
+## Movimento delicato
+
+Apertura, titoli dei passaggi, riepilogo e schede entrano con una breve dissolvenza e uno spostamento massimo di 6 px. Le barre raggiungono la quota effettiva con una scala orizzontale: gli importi e le percentuali sono sempre espressi in testo. Il ritardo tra le righe è limitato a 180 ms. La bussola resta ferma; nessuna animazione decorativa continua durante la lettura.
+
+Il collegamento iniziale scorre dolcemente al percorso. Con `prefers-reduced-motion: reduce` entrate, barre, scorrimento e movimenti al passaggio del puntatore sono disabilitati; valori, pulsanti e schermate restano pienamente utilizzabili. L’indicatore di caricamento conserva la propria versione statica già prevista. Le animazioni usano soltanto CSS, senza dipendenze o chiamate esterne.

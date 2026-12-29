@@ -103,7 +103,7 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0)
   self.assertFalse(any(w.key=='visual_style' for w in app.radio))
   from src.dashboard.investment_app import palette
-  self.assertEqual(palette()[0],'#193b5a')
+  self.assertEqual(palette()[0],'#7255a5')
  def history(self,ident='a'*32,capital=2000):
   return {'status':'ok','proposal_id':ident,'start':'2024-06-01','end':'2026-11-01','first_execution':'2024-06-03','final_valuation':'2026-12-01',
    'period_shortened':True,'complete_months':30,'model_unavailable_months':['2025-12'],

@@ -1,10 +1,10 @@
-"""Deep blue identity preview: appearance never enters the investment request."""
+"""Soft violet and sage identity: appearance never enters the investment request."""
 THEMES = {
-    'Blu profondo · petrolio': {
-        'description': 'Blu profondo, sfondi chiari e accenti verde petrolio.',
-        'ink': '#193b5a', 'muted': '#506779', 'accent': '#193b5a', 'accent2': '#167d8d',
-        'paper': '#f7fafc', 'soft': '#e7f0f6', 'soft2': '#f0f6fa', 'line': '#d4e1ea', 'radius': '26px',
-        'palette': ['#193b5a','#167d8d','#527fa3','#5ba69c','#b28b4b','#71849b','#3e6e80','#9cbeb4','#8d755a','#7393b1'],
+    'Viola morbido · salvia': {
+        'description': 'Viola morbido, sfondi caldi e dettagli salvia.',
+        'ink': '#382d40', 'muted': '#6b5e70', 'accent': '#7255a5', 'accent2': '#567563',
+        'paper': '#fcfaf7', 'soft': '#eee7f5', 'soft2': '#f5f0f7', 'line': '#e4dde5', 'radius': '26px',
+        'palette': ['#7255a5','#6e9184','#b4889b','#6f8eab','#b69a62','#8c7c9a','#59877f','#a1b5a2','#b77f70','#7c8aa4'],
     },
 
 }

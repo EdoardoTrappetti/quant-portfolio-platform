@@ -109,10 +109,10 @@ def render_result(result,request):
         st.write('Più ETF non significano sempre più diversificazione.')
     with right:
         st.subheader('Dagli importi agli strumenti')
-        for row,asset in zip(result_rows(result),rows):
+        for index,(row,asset) in enumerate(zip(result_rows(result),rows)):
             share=max(0.,min(100.,float(asset['weight'])*100))
             color=colors[row['Area']]
-            st.markdown('<div class="allocation-row" style="--allocation-color:'+color+';--allocation-width:'+f'{share:.6f}'+'%"><div class="allocation-detail"><div class="allocation-heading"><div><div class="allocation-name">'+html.escape(row['Area'])+'</div><div class="allocation-symbol">'+html.escape(row['Strumento'])+'</div></div><div class="allocation-amount">'+html.escape(row['Importo'])+'<div class="allocation-share">'+html.escape(row['Quota'])+'</div></div></div><div class="allocation-track" aria-hidden="true"><span></span></div></div></div>',unsafe_allow_html=True)
+            st.markdown('<div class="allocation-row" style="--allocation-color:'+color+';--allocation-width:'+f'{share:.6f}'+'%;--entry-delay:'+str(min(index,4)*45)+'ms"><div class="allocation-detail"><div class="allocation-heading"><div><div class="allocation-name">'+html.escape(row['Area'])+'</div><div class="allocation-symbol">'+html.escape(row['Strumento'])+'</div></div><div class="allocation-amount">'+html.escape(row['Importo'])+'<div class="allocation-share">'+html.escape(row['Quota'])+'</div></div></div><div class="allocation-track" aria-hidden="true"><span></span></div></div></div>',unsafe_allow_html=True)
     a,b,c=st.columns(3,gap='medium')
     with a:st.markdown(f'<div class="soft-card"><div class="caption">Importo distribuito nella proposta</div><div class="value">{html.escape(euros(sum(r["amount_eur"] for r in rows),2))}</div><p>Dopo i costi ipotizzati per le operazioni.</p></div>',unsafe_allow_html=True)
     with b:st.markdown(f'<div class="soft-card"><div class="caption">Costi ipotizzati per le operazioni</div><div class="value">{html.escape(euros(result["costs"]["scenario_trading_cost_eur"],2))}</div><p>Una simulazione, non un preventivo del broker.</p></div>',unsafe_allow_html=True)
@@ -343,7 +343,7 @@ def strategy_statistics(proposal,request=None):
         base=alt.Chart(frame).encode(x=alt.X('Data:T',title=None),y=alt.Y('Valore:Q',title='Valore simulato (€)',scale=alt.Scale(zero=False)),tooltip=[alt.Tooltip('Data:T',title='Data',format='%d/%m/%Y'),alt.Tooltip('Valore:Q',title='Valore simulato (€)',format=',.2f')])
         fill=base.mark_area(color=alt.Gradient(gradient='linear',stops=[alt.GradientStop(color=palette()[0],offset=0),alt.GradientStop(color=THEMES[DEFAULT_THEME]['paper'],offset=1)],x1=0,x2=0,y1=0,y2=1),opacity=.16).encode(y2=alt.Y2(datum=baseline))
         line=base.mark_line(strokeWidth=3,color=palette()[0])
-        chart=alt.layer(fill,line).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#506779',titleColor='#506779',gridColor='#e4edf2',domain=False,ticks=False,labelPadding=10,titlePadding=15).configure_legend(labelFontSize=16,titleFontSize=16)
+        chart=alt.layer(fill,line).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#6b5e70',titleColor='#6b5e70',gridColor='#ece5ee',domain=False,ticks=False,labelPadding=10,titlePadding=15).configure_legend(labelFontSize=16,titleFontSize=16)
         st.altair_chart(chart,width='stretch')
     if (request or {}).get('mode')=='existing':
         st.write('Per il confronto partiamo dall’equivalente del patrimonio attuale, come nuovo investimento storico. Non ricostruiamo versamenti e operazioni personali passati.')
