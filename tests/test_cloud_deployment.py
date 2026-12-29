@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 import sqlite3
 import tempfile
+import subprocess
 import unittest
 from src.operations.cloud_bundle import export, rebase, PLACEHOLDER
 from src.operations.cloud_runtime import initialize
@@ -77,6 +78,61 @@ class CloudTests(unittest.TestCase):
         (out/'data/cache/prices.json').write_text('{}')
         with self.assertRaisesRegex(ValueError,'modificata'):initialize(out)
         self.assertFalse((out/'.cloud_runtime/seed.sha256').exists())
+
+    def git(self,out,*args):
+        return subprocess.check_output(['git',*args],cwd=out,stderr=subprocess.DEVNULL)
+
+    def committed_bundle(self):
+        out=self.base/'cloud';export(self.root,output=out)
+        self.git(out,'init','--quiet')
+        self.git(out,'config','user.name','Cloud fixture')
+        self.git(out,'config','user.email','fixture@example.test')
+        self.git(out,'add','.')
+        self.git(out,'commit','--quiet','-m','Initial portable fixture')
+        return out
+
+    def next_deployment(self,out):
+        path=out/'src/example.py';path.write_text('# revised interface fixture\n')
+        manifest_path=out/'cloud_manifest.json';manifest=json.loads(manifest_path.read_text())
+        manifest['files']['src/example.py']['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
+        manifest['files']['src/example.py']['bytes']=path.stat().st_size
+        manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
+        self.git(out,'add','src/example.py','cloud_manifest.json')
+        self.git(out,'commit','--quiet','-m','Next deployment')
+
+    def test_warm_deployment_restores_committed_seed_without_fabricating_freshness(self):
+        out=self.committed_bundle();initialize(out)
+        with sqlite3.connect(out/'data/etf/catalog_metadata.sqlite') as conn:
+            conn.execute('INSERT INTO costs VALUES (1)')
+        self.next_deployment(out);initialize(out)
+        data=json.loads((out/'data/cache/prices.json').read_text())
+        self.assertEqual(data['path'],str(out.resolve()/'data/cache/prices.json'))
+        self.assertEqual(data['observed_at'],'2020-01-01')
+        with sqlite3.connect(out/'data/etf/catalog_metadata.sqlite') as conn:
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM costs').fetchone()[0],0)
+        self.assertEqual((out/self.pdf.relative_to(self.root)).stat().st_mtime,1234567890)
+        before=(out/'data/cache/prices.json').read_bytes();initialize(out)
+        self.assertEqual((out/'data/cache/prices.json').read_bytes(),before)
+
+    def test_warm_deployment_rejects_bad_code_before_restoring_any_seed(self):
+        out=self.committed_bundle();initialize(out);self.next_deployment(out)
+        original=(out/'config/frontend_update.json').read_bytes()
+        (out/'src/example.py').write_text('# unverified code\n')
+        with self.assertRaisesRegex(ValueError,'modificata'):initialize(out)
+        self.assertEqual((out/'config/frontend_update.json').read_bytes(),original)
+
+    def test_warm_deployment_requires_exact_committed_seed_hash(self):
+        out=self.committed_bundle();initialize(out);self.next_deployment(out)
+        manifest_path=out/'cloud_manifest.json';manifest=json.loads(manifest_path.read_text())
+        manifest['files']['data/cache/prices.json']['sha256']='0'*64
+        manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError,'modificata'):initialize(out)
+
+    def test_warm_deployment_without_git_cannot_accept_modified_inputs(self):
+        out=self.base/'cloud';export(self.root,output=out);initialize(out)
+        manifest_path=out/'cloud_manifest.json';manifest=json.loads(manifest_path.read_text())
+        manifest['extra_revision']='next';manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError,'modificata'):initialize(out)
 
     def test_rebase_preserves_unrelated_strings_and_rewrites_path_keys(self):
         value={'/one/a':['/one/b','/one-other','https://source.example/one']}

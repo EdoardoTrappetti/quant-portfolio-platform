@@ -68,3 +68,9 @@ Per ripetere i test locali dell’aggiornamento:
 ```
 
 La procedura per acquisire, verificare e conservare snapshot mensili è descritta in [MONTHLY_DATA.md](MONTHLY_DATA.md). La modalità adottata aggiorna il modello mensilmente e acquisisce separatamente prezzi di chiusura recenti per gli importi. Le impostazioni del lavoro sono nel repository privato; nessuna chiave entra nei file o nei commit.
+
+## Riavvio dopo un aggiornamento grafico
+
+Un aggiornamento del manifesto invalida la preparazione memorizzata. I percorsi JSON e la banca dati del catalogo possono essere già stati adattati dal precedente avvio. Su un’istanza già inizializzata, il runtime recupera soltanto i file JSON/SQLite di `config/` e `data/` dalle copie del commit corrente, e solo quando i loro byte coincidono con l’impronta prevista dal manifesto. Tutti i file vengono verificati prima di qualsiasi ripristino. Codice non verificato, copie iniziali alterate e copie Git non corrispondenti rimangono bloccati.
+
+Il ripristino locale non scarica nuove fonti e non rinnova le date di acquisizione: tempi dei documenti e controlli di disponibilità vengono conservati. A manifesto invariato, l’inizializzazione rimane idempotente e non sovrascrive gli aggiornamenti del runtime.

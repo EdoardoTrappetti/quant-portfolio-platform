@@ -22,13 +22,34 @@ def initialize(root=ROOT):
     marker = runtime / 'seed.sha256'
     fingerprint = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
     if not marker.is_file() or marker.read_text() != fingerprint:
-        # Validate all sources before changing any path metadata.
+        # A warm Git update keeps JSON paths and database metadata modified by
+        # the previous runtime. On a new deployment, recover only those seeded
+        # data/config files from the exact committed bytes declared by the manifest.
+        # Never accept a mismatched source file or recover an uninitialized bundle.
+        restored = []
+        warm_update = marker.is_file()
+        # Validate all sources before restoring files or changing any path metadata.
         for name, info in manifest['files'].items():
             path = root / name
             if path.resolve().is_relative_to(root) is False:
                 raise ValueError('Percorso cloud non valido')
             if hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
-                raise ValueError('Copia cloud modificata: ' + name)
+                raw = None
+                relative = Path(name)
+                mutable_seed = relative.parts[0] in ('config', 'data') and path.suffix in ('.json', '.sqlite')
+                if warm_update and mutable_seed:
+                    try:
+                        result = subprocess.run(['git', 'show', 'HEAD:' + name], cwd=root,
+                            capture_output=True, timeout=10, check=True)
+                        if hashlib.sha256(result.stdout).hexdigest() == info['sha256']:
+                            raw = result.stdout
+                    except (OSError, subprocess.SubprocessError):
+                        pass
+                if raw is None:
+                    raise ValueError('Copia cloud modificata: ' + name)
+                restored.append((path, raw))
+        for path, raw in restored:
+            path.write_bytes(raw)
         for name, info in manifest['files'].items():
             path = root / name
             if path.suffix == '.json':
