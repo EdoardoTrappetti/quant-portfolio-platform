@@ -1,10 +1,10 @@
-"""Final purple identity: appearance never enters the investment request."""
+"""Deep blue identity preview: appearance never enters the investment request."""
 THEMES = {
-    'Viola · creativo': {
-        'description': 'Energico e vicino: viola, lavanda e forme morbide.',
-        'ink': '#271b3d', 'muted': '#63556f', 'accent': '#7122df', 'accent2': '#9852df',
-        'paper': '#fbf9fe', 'soft': '#eee4ff', 'soft2': '#f7f1ff', 'line': '#dfd4ec', 'radius': '26px',
-        'palette': ['#7122df','#b66af5','#e7a8f5','#d27058','#7096cf','#318b80','#a39be6','#c9a044','#8e5bce','#83b58c'],
+    'Blu profondo · petrolio': {
+        'description': 'Blu profondo, sfondi chiari e accenti verde petrolio.',
+        'ink': '#193b5a', 'muted': '#506779', 'accent': '#193b5a', 'accent2': '#167d8d',
+        'paper': '#f7fafc', 'soft': '#e7f0f6', 'soft2': '#f0f6fa', 'line': '#d4e1ea', 'radius': '26px',
+        'palette': ['#193b5a','#167d8d','#527fa3','#5ba69c','#b28b4b','#71849b','#3e6e80','#9cbeb4','#8d755a','#7393b1'],
     },
 
 }

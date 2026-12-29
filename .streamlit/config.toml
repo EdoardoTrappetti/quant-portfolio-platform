@@ -1,9 +1,9 @@
 [theme]
 base = "light"
-primaryColor = "#7122df"
-backgroundColor = "#fbf9fe"
-secondaryBackgroundColor = "#f2ebfa"
-textColor = "#271b3d"
+primaryColor = "#193b5a"
+backgroundColor = "#f7fafc"
+secondaryBackgroundColor = "#edf3f7"
+textColor = "#193b5a"
 font = "sans serif"
 baseFontSize = 18
 

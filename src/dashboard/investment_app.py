@@ -29,7 +29,7 @@ def palette():return THEMES[DEFAULT_THEME]['palette']
 def setup():
     st.set_page_config(page_title='Io Investo · Trova la tua direzione',page_icon='🧭',layout='wide',initial_sidebar_state='collapsed')
     st.markdown('<style>'+(ROOT/'src/dashboard/style.css').read_text()+theme_variables(DEFAULT_THEME)+'</style>',unsafe_allow_html=True)
-    st.markdown('<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 20 12 29 16 20 20 16 29 12 20 3 16 12 12Z" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="#7122df"/></svg></span><span>io investo<span class="brand-subtitle">Trova la tua direzione.</span></span></div>',unsafe_allow_html=True)
+    st.markdown('<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 20 12 29 16 20 20 16 29 12 20 3 16 12 12Z" fill="currentColor"/><circle class="brand-center" cx="16" cy="16" r="3"/></svg></span><span>io investo<span class="brand-subtitle">Trova la tua direzione.</span></span></div>',unsafe_allow_html=True)
 
 
 def link(page,label,icon):
@@ -341,9 +341,9 @@ def strategy_statistics(proposal,request=None):
     if not frame.empty:
         baseline=float(frame['Valore'].min())
         base=alt.Chart(frame).encode(x=alt.X('Data:T',title=None),y=alt.Y('Valore:Q',title='Valore simulato (€)',scale=alt.Scale(zero=False)),tooltip=[alt.Tooltip('Data:T',title='Data',format='%d/%m/%Y'),alt.Tooltip('Valore:Q',title='Valore simulato (€)',format=',.2f')])
-        fill=base.mark_area(color=alt.Gradient(gradient='linear',stops=[alt.GradientStop(color='#7122df',offset=0),alt.GradientStop(color='#fbf9fe',offset=1)],x1=0,x2=0,y1=0,y2=1),opacity=.16).encode(y2=alt.Y2(datum=baseline))
+        fill=base.mark_area(color=alt.Gradient(gradient='linear',stops=[alt.GradientStop(color=palette()[0],offset=0),alt.GradientStop(color=THEMES[DEFAULT_THEME]['paper'],offset=1)],x1=0,x2=0,y1=0,y2=1),opacity=.16).encode(y2=alt.Y2(datum=baseline))
         line=base.mark_line(strokeWidth=3,color=palette()[0])
-        chart=alt.layer(fill,line).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#63556f',titleColor='#63556f',gridColor='#eee8f5',domain=False,ticks=False,labelPadding=10,titlePadding=15).configure_legend(labelFontSize=16,titleFontSize=16)
+        chart=alt.layer(fill,line).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#506779',titleColor='#506779',gridColor='#e4edf2',domain=False,ticks=False,labelPadding=10,titlePadding=15).configure_legend(labelFontSize=16,titleFontSize=16)
         st.altair_chart(chart,width='stretch')
     if (request or {}).get('mode')=='existing':
         st.write('Per il confronto partiamo dall’equivalente del patrimonio attuale, come nuovo investimento storico. Non ricostruiamo versamenti e operazioni personali passati.')

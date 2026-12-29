@@ -97,13 +97,13 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0)
   self.assertTrue(any('I prezzi recenti non sono disponibili' in x.value for x in app.error))
   self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
- def test_final_purple_ignores_old_style_choice(self):
+ def test_active_identity_ignores_old_style_choice(self):
   app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
   app.session_state['visual_style']='Petrolio · naturale';app.run()
   self.assertEqual(len(app.exception),0)
   self.assertFalse(any(w.key=='visual_style' for w in app.radio))
   from src.dashboard.investment_app import palette
-  self.assertEqual(palette()[0],'#7122df')
+  self.assertEqual(palette()[0],'#193b5a')
  def history(self,ident='a'*32,capital=2000):
   return {'status':'ok','proposal_id':ident,'start':'2024-06-01','end':'2026-11-01','first_execution':'2024-06-03','final_valuation':'2026-12-01',
    'period_shortened':True,'complete_months':30,'model_unavailable_months':['2025-12'],
