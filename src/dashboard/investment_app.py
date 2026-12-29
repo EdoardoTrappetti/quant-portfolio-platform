@@ -12,7 +12,7 @@ import streamlit as st
 from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
 from ..operations.frontend_update import status as update_status,ACTIVE
-from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction
+from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction,benefits,catalog_spotlight
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -169,118 +169,119 @@ def fund_card(row,broker=None):
 
 
 def home():
-    st.markdown(introduction(),unsafe_allow_html=True)
     data=load_catalog()
-    if data:
-        st.markdown(f'<div class="trust-row"><span class="trust-pill"><span aria-hidden="true">✓</span> {len(data["assets"])} strumenti con documenti verificati</span><span class="trust-pill"><span aria-hidden="true">✓</span> Costi visibili, ipotesi dichiarate</span><span class="trust-pill"><span aria-hidden="true">✓</span> Nessun acquisto automatico</span></div>',unsafe_allow_html=True)
+    st.markdown(introduction(data),unsafe_allow_html=True)
+    st.markdown(benefits(),unsafe_allow_html=True)
     st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
-    st.markdown('<div class="journey-heading" id="il-tuo-percorso"><div class="kicker">Il tuo percorso</div><h2>Cominciamo da te.</h2><p>Le tue preferenze sono il punto di partenza. I numeri vengono dopo.</p></div>',unsafe_allow_html=True)
-    saved=st.session_state.get('proposal_request',{})
-    mode=st.radio('Da dove parti?',['Inizio da zero','Ho già investimenti'],horizontal=True,index=1 if saved.get('mode')=='existing' else 0,key='journey_mode')
-    assets=data['assets'] if data else []
-    byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
-    broker_options=(data or {}).get('brokers') or [{'id':'trade_republic','label':'Trade Republic · ordini singoli','available':True,'note':''}]
-    broker_map={b['id']:b for b in broker_options}
-    groups={}
-    for plan in broker_options:groups.setdefault(plan.get('broker',plan['label'].split(' · ')[0]),[]).append(plan['id'])
-    representatives=[ids[0] for ids in groups.values()]
-    saved_plan=saved.get('broker_profile','trade_republic')
-    representative=next((ids[0] for ids in groups.values() if saved_plan in ids),representatives[0])
-    selected_broker=st.selectbox('Quale broker utilizzi?',representatives,index=representatives.index(representative),format_func=lambda x:broker_map[x].get('broker',broker_map[x]['label']),key='broker_profile')
-    plans=next(ids for ids in groups.values() if selected_broker in ids)
-    broker=st.selectbox('Quale piano hai nel tuo conto?',plans,index=plans.index(saved_plan) if saved_plan in plans else 0,format_func=lambda x:broker_map[x]['plan'],key='selected_plan_'+selected_broker) if len(plans)>1 else selected_broker
-    broker_info=broker_map[broker]
-    update=broker_info.get('refresh',{})
-    if update.get('checked_at'):
-        checked=update['checked_at'][:10];following=(update.get('next_check_at') or '')[:10]
-        if update['status']=='late':
-            st.warning('Il controllo automatico dei broker è in ritardo. Il gestore riceve gli avvisi del servizio cloud; le condizioni già scadute non vengono usate per nuove proposte.')
-        elif update['status']=='retry_pending':
-            st.warning('L’ultimo controllo di alcune fonti di questo broker non è riuscito. Nuovo tentativo automatico previsto entro il '+following+'. '+('Le condizioni ancora valide restano utilizzabili.' if broker_info.get('available') else 'Le nuove proposte per questo piano sono sospese finché la verifica non riesce. Puoi scegliere un altro broker.'))
+    st.markdown('<div class="journey-heading" id="il-tuo-percorso"><div class="kicker">Il tuo percorso, su misura</div><h2>Cominciamo da te.</h2><p>Le tue preferenze, il tuo broker e una proposta da valutare con calma.</p></div>',unsafe_allow_html=True)
+    with st.container(border=True,key='planning'):
+        saved=st.session_state.get('proposal_request',{})
+        starting,broker_column=st.columns([1.15,1],gap='large')
+        with starting:mode=st.radio('Da dove parti?',['Inizio da zero','Ho già investimenti'],horizontal=True,index=1 if saved.get('mode')=='existing' else 0,key='journey_mode')
+        assets=data['assets'] if data else []
+        byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
+        broker_options=(data or {}).get('brokers') or [{'id':'trade_republic','label':'Trade Republic · ordini singoli','available':True,'note':''}]
+        broker_map={b['id']:b for b in broker_options}
+        groups={}
+        for plan in broker_options:groups.setdefault(plan.get('broker',plan['label'].split(' · ')[0]),[]).append(plan['id'])
+        representatives=[ids[0] for ids in groups.values()]
+        saved_plan=saved.get('broker_profile','trade_republic')
+        representative=next((ids[0] for ids in groups.values() if saved_plan in ids),representatives[0])
+        with broker_column:selected_broker=st.selectbox('Quale broker utilizzi?',representatives,index=representatives.index(representative),format_func=lambda x:broker_map[x].get('broker',broker_map[x]['label']),key='broker_profile')
+        plans=next(ids for ids in groups.values() if selected_broker in ids)
+        with broker_column:broker=st.selectbox('Quale piano hai nel tuo conto?',plans,index=plans.index(saved_plan) if saved_plan in plans else 0,format_func=lambda x:broker_map[x]['plan'],key='selected_plan_'+selected_broker) if len(plans)>1 else selected_broker
+        broker_info=broker_map[broker]
+        update=broker_info.get('refresh',{})
+        if update.get('checked_at'):
+            checked=update['checked_at'][:10];following=(update.get('next_check_at') or '')[:10]
+            if update['status']=='late':
+                st.warning('Il controllo automatico dei broker è in ritardo. Il gestore riceve gli avvisi del servizio cloud; le condizioni già scadute non vengono usate per nuove proposte.')
+            elif update['status']=='retry_pending':
+                st.warning('L’ultimo controllo di alcune fonti di questo broker non è riuscito. Nuovo tentativo automatico previsto entro il '+following+'. '+('Le condizioni ancora valide restano utilizzabili.' if broker_info.get('available') else 'Le nuove proposte per questo piano sono sospese finché la verifica non riesce. Puoi scegliere un altro broker.'))
 
-    if broker_info.get('tariff') or broker_info.get('note') or update.get('checked_at'):
-        with st.expander('Tariffe e verifiche del broker'):
-            if broker_info.get('note'):st.write(broker_info['note'])
-            if update.get('checked_at'):st.write('Tariffe e disponibilità: controllo automatico del '+checked+'. Prossimo controllo entro il '+following+'.')
-            if broker_info.get('tariff'):
-                tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
-    terms_confirmation=st.checkbox('Confermo di possedere questo piano e di rispettare i requisiti della tariffa selezionata',key='confirm_terms_'+broker) if broker_info.get('requires_account_terms_confirmation') else True
-    if broker_info.get('account_costs'):
-        with st.expander('Costi del conto e condizioni del piano'):
-            costs=broker_info['account_costs']
-            if 'monthly_eur' in costs:st.write('Canone ordinario del conto: '+euros(float(costs['monthly_eur']))+' al mese, separato dai costi degli ordini simulati.')
-            if costs.get('waiver'):st.write('Possibile riduzione del canone: '+costs['waiver']+'. Verifica i requisiti nel conto.')
-            replay=broker_info.get('additional_services',{}).get('replay')
-            if replay:
-                st.write('Replay: '+', '.join(euros(float(cost))+' per un paniere fino a '+count+' ETF' for count,cost in replay['base_basket_execution_eur'].items())+'. Costi per rata; il PAC programmato non è simulato qui.')
-                st.markdown('[Condizioni Replay]('+replay['source']+')')
-            st.write('Il calcolo considera ordini singoli in euro. PAC, altri mercati, cambi valuta e condizioni personali richiedono un’analisi distinta.')
-    assets=[a for a in assets if a.get('broker_availability',{}).get(broker,{}).get('status')!='unsupported_product']
-    byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
-    picked=[];account=None;invalid_account=False
-    holding_byid={a['asset_id']:a for a in ((data or {}).get('assets') or [])}
-    if mode=='Ho già investimenti':
-        with st.container(border=True):
-            st.write('Inserisci le quantità che possiedi, non il loro valore in euro. Non accederemo al tuo conto.')
-            held=st.multiselect('Quali strumenti possiedi?',list(holding_byid),format_func=lambda x:f"{holding_byid[x]['ticker']} · {holding_byid[x]['name']}",default=[k for k in saved.get('account',{}).get('positions',{}) if k in holding_byid],key='held_ids')
-            positions={}
-            for ident in held:positions[ident]=st.number_input(f"Quantità di {holding_byid[ident]['ticker']}",min_value=0.,value=float(saved.get('account',{}).get('positions',{}).get(ident,1.)),step=.00000001,format='%.8f',key='held_q_'+holding_byid[ident]['isin'])
-            cash=st.number_input('Denaro ancora da investire nel conto (€)',min_value=0.,value=float(saved.get('account',{}).get('cash',0.)),step=100.,key='account_cash')
-            account={'currency':'EUR','cash':cash,'positions':positions}
-            st.write('Se possiedi uno strumento fuori catalogo, occorre valutarlo separatamente: non lo omettiamo dal conto.')
-            invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in holding_byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
-            if invalid_account:st.info('Questa proposta non può rappresentare il conto completo. Prima va verificata anche quella parte: non generiamo pesi ignorandola.')
-    with st.expander('Vuoi scegliere tu le aree o gli strumenti?'):
-        custom=st.toggle('Scelgo i singoli ETF da confrontare',value=bool(saved.get('asset_ids')),key='custom_areas')
-        selected_ids=st.multiselect('Quali strumenti vuoi considerare?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[i for i in saved.get('asset_ids',[]) if i in byid],key='selected_etfs_'+broker,placeholder='Cerca per nome o ticker') if custom else []
-        if custom:st.write('Ottimizziamo soltanto su questi strumenti. Puoi scegliere più ETF della stessa categoria; alcuni possono ricevere peso zero.')
-        if assets:
-            with st.expander('Cosa contengono questi strumenti?'):
-                learn=st.selectbox('Conosci uno strumento',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",key='learn_etf_'+broker)
-                fund_card(byid[learn],broker)
-        upload=st.file_uploader('Hai già un documento KID? Puoi caricarlo qui.',type=['pdf'],max_upload_size=10,key='kid_upload',help='È il documento che riassume caratteristiche, rischi e costi dello strumento.')
-        if upload and st.button('Leggi il documento',key='read_kid'):
-            try:
-                pdf=upload.getvalue();isin=find_isin(pdf);verification=service().inspect_kid({'isin':isin,'pdf_base64':base64.b64encode(pdf).decode()})
-                st.session_state['kid_result']=verification
-                st.session_state['kid_pdf_sha']=hashlib.sha256(pdf).hexdigest()
-            except (ServiceError,ValueError,OSError) as exc:st.error('Non riusciamo a verificare questo documento. Controlla che sia il KID ufficiale e leggibile dello strumento.')
-        kid=st.session_state.get('kid_result')
-        if kid and upload and st.session_state.get('kid_pdf_sha')==hashlib.sha256(upload.getvalue()).hexdigest():
-            if kid['eligible_for_planning'] and kid['asset_id'] in byid:
-                st.success(f"Documento ufficiale riconosciuto: {byid[kid['asset_id']]['name']}.")
-                if st.checkbox('Includi questo strumento tra le mie scelte',key='use_kid'):picked.append(kid['asset_id'])
-            else:st.info('Il documento è stato letto, ma richiede una verifica ufficiale prima che lo strumento possa essere usato. Non è stato aggiunto alla proposta.')
-        if st.button('Azzera la scelta da documento',key='clear_kid'):
-            st.session_state.pop('kid_result',None);st.session_state.pop('use_kid',None);st.rerun()
-    selected=list(dict.fromkeys([*(selected_ids if custom else []),*picked]))
-    unknown=[i for i in selected if byid[i].get('broker_availability',{}).get(broker,{}).get('status')=='needs_account_confirmation']
-    confirmation=st.checkbox('Ho verificato nel mio conto che tutti gli ISIN scelti sono disponibili sulla sede indicata e quotati in euro',key='confirm_availability_'+broker) if unknown else False
-    selection_block=bool((custom and not selected) or (unknown and not confirmation))
-    automatic_available=any(a.get('broker_availability',{}).get(broker,{}).get('status')=='public_listed' or (broker=='trade_republic' and 'broker_availability' not in a) for a in assets)
-    if not custom and not automatic_available:selection_block=True
-    if not terms_confirmation:selection_block=True
-    with st.form('investment_preferences',border=True):
-        l,r=st.columns([1,1],gap='large')
-        with l:
-            st.markdown('<div class="step-label"><span class="step-number">1</span>Il tuo punto di partenza</div>',unsafe_allow_html=True)
-            amount=st.number_input('Quanto vorresti investire? (€)' if mode=='Inizio da zero' else 'Quanto vuoi aggiungere? (€)',min_value=1. if mode=='Inizio da zero' else 0.,value=float(saved.get('capital',10000.)) if mode=='Inizio da zero' else float(saved.get('contribution',100.)),step=100.,key='amount_'+str(mode=='Inizio da zero'))
-            horizon=st.number_input('Per quanti anni pensi di investire?',min_value=1,max_value=50,value=int(saved.get('horizon_years',5)),step=1,key='horizon')
-        with r:
-            st.markdown('<div class="step-label"><span class="step-number">2</span>Il tuo rapporto con il rischio</div>',unsafe_allow_html=True)
-            profile=st.radio('Se il valore del tuo investimento cambia…',list(PROFILES),index=list(PROFILES).index(saved.get('profile','bilanciato')),format_func=lambda x:PROFILES[x][0],key='risk_profile',help='È una preferenza iniziale per confrontare le proposte, non una valutazione completa della tua situazione finanziaria.')
-        with st.expander('Personalizza i limiti della proposta'):
-            cap_percent=st.number_input('Quota massima in un singolo strumento (%)',min_value=1.,max_value=100.,value=float(saved.get('max_weight',1 if saved.get('remove_etf_cap') else .65))*100,step=1.,key='max_weight_percent',help='Per esempio, 40 significa che ogni strumento può pesare al massimo il 40%. A 100 non poni un limite generale; restano i limiti del profilo, dei temi e delle materie prime.')
-            if custom and selected and len(selected)*cap_percent<100-1e-8:st.info('Con '+str(len(selected))+' strumenti e questo limite non puoi investire il 100%: scegli più strumenti oppure aumenta il limite.')
-        if not data:st.warning('Proposta non disponibile: '+st.session_state.get('data_block_reason','I dati richiedono una verifica.'))
-        if invalid_account:st.warning('Proposta non disponibile: il conto contiene strumenti fuori catalogo. Non possiamo ignorarli nel calcolo.')
-        if custom and not selected:st.warning('Scegli almeno uno strumento per creare la proposta.')
-        if unknown and not confirmation:st.warning('Conferma la disponibilità degli ISIN scelti nel tuo conto prima di continuare.')
-        if not custom and not automatic_available:st.warning('Per questo piano scegli i singoli strumenti e confermane sede e quotazione in euro nel tuo conto.')
-        if not terms_confirmation:st.warning('Conferma i requisiti del piano nel tuo conto prima di continuare.')
-        if not broker_info.get('available',True):st.warning('Questo piano attende la verifica delle tariffe. I tentativi automatici sono attivi; puoi scegliere un altro piano o tornare più tardi. Nessun comando da terminale richiesto.')
-        submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account or selection_block or not broker_info.get('available',True))
-    data_controls()
+        if broker_info.get('tariff') or broker_info.get('note') or update.get('checked_at'):
+            with st.expander('Tariffe e verifiche del broker'):
+                if broker_info.get('note'):st.write(broker_info['note'])
+                if update.get('checked_at'):st.write('Tariffe e disponibilità: controllo automatico del '+checked+'. Prossimo controllo entro il '+following+'.')
+                if broker_info.get('tariff'):
+                    tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
+        terms_confirmation=st.checkbox('Confermo di possedere questo piano e di rispettare i requisiti della tariffa selezionata',key='confirm_terms_'+broker) if broker_info.get('requires_account_terms_confirmation') else True
+        if broker_info.get('account_costs'):
+            with st.expander('Costi del conto e condizioni del piano'):
+                costs=broker_info['account_costs']
+                if 'monthly_eur' in costs:st.write('Canone ordinario del conto: '+euros(float(costs['monthly_eur']))+' al mese, separato dai costi degli ordini simulati.')
+                if costs.get('waiver'):st.write('Possibile riduzione del canone: '+costs['waiver']+'. Verifica i requisiti nel conto.')
+                replay=broker_info.get('additional_services',{}).get('replay')
+                if replay:
+                    st.write('Replay: '+', '.join(euros(float(cost))+' per un paniere fino a '+count+' ETF' for count,cost in replay['base_basket_execution_eur'].items())+'. Costi per rata; il PAC programmato non è simulato qui.')
+                    st.markdown('[Condizioni Replay]('+replay['source']+')')
+                st.write('Il calcolo considera ordini singoli in euro. PAC, altri mercati, cambi valuta e condizioni personali richiedono un’analisi distinta.')
+        assets=[a for a in assets if a.get('broker_availability',{}).get(broker,{}).get('status')!='unsupported_product']
+        byid={a['asset_id']:a for a in assets};bylabel={a['exposure']:human_label(a['exposure'],a['label']) for a in assets}
+        picked=[];account=None;invalid_account=False
+        holding_byid={a['asset_id']:a for a in ((data or {}).get('assets') or [])}
+        if mode=='Ho già investimenti':
+            with st.container(border=True):
+                st.write('Inserisci le quantità che possiedi, non il loro valore in euro. Non accederemo al tuo conto.')
+                held=st.multiselect('Quali strumenti possiedi?',list(holding_byid),format_func=lambda x:f"{holding_byid[x]['ticker']} · {holding_byid[x]['name']}",default=[k for k in saved.get('account',{}).get('positions',{}) if k in holding_byid],key='held_ids')
+                positions={}
+                for ident in held:positions[ident]=st.number_input(f"Quantità di {holding_byid[ident]['ticker']}",min_value=0.,value=float(saved.get('account',{}).get('positions',{}).get(ident,1.)),step=.00000001,format='%.8f',key='held_q_'+holding_byid[ident]['isin'])
+                cash=st.number_input('Denaro ancora da investire nel conto (€)',min_value=0.,value=float(saved.get('account',{}).get('cash',0.)),step=100.,key='account_cash')
+                account={'currency':'EUR','cash':cash,'positions':positions}
+                st.write('Se possiedi uno strumento fuori catalogo, occorre valutarlo separatamente: non lo omettiamo dal conto.')
+                invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in holding_byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
+                if invalid_account:st.info('Questa proposta non può rappresentare il conto completo. Prima va verificata anche quella parte: non generiamo pesi ignorandola.')
+        with st.expander('Vuoi scegliere tu le aree o gli strumenti?'):
+            custom=st.toggle('Scelgo i singoli ETF da confrontare',value=bool(saved.get('asset_ids')),key='custom_areas')
+            selected_ids=st.multiselect('Quali strumenti vuoi considerare?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[i for i in saved.get('asset_ids',[]) if i in byid],key='selected_etfs_'+broker,placeholder='Cerca per nome o ticker') if custom else []
+            if custom:st.write('Ottimizziamo soltanto su questi strumenti. Puoi scegliere più ETF della stessa categoria; alcuni possono ricevere peso zero.')
+            if assets:
+                with st.expander('Cosa contengono questi strumenti?'):
+                    learn=st.selectbox('Conosci uno strumento',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",key='learn_etf_'+broker)
+                    fund_card(byid[learn],broker)
+            upload=st.file_uploader('Hai già un documento KID? Puoi caricarlo qui.',type=['pdf'],max_upload_size=10,key='kid_upload',help='È il documento che riassume caratteristiche, rischi e costi dello strumento.')
+            if upload and st.button('Leggi il documento',key='read_kid'):
+                try:
+                    pdf=upload.getvalue();isin=find_isin(pdf);verification=service().inspect_kid({'isin':isin,'pdf_base64':base64.b64encode(pdf).decode()})
+                    st.session_state['kid_result']=verification
+                    st.session_state['kid_pdf_sha']=hashlib.sha256(pdf).hexdigest()
+                except (ServiceError,ValueError,OSError) as exc:st.error('Non riusciamo a verificare questo documento. Controlla che sia il KID ufficiale e leggibile dello strumento.')
+            kid=st.session_state.get('kid_result')
+            if kid and upload and st.session_state.get('kid_pdf_sha')==hashlib.sha256(upload.getvalue()).hexdigest():
+                if kid['eligible_for_planning'] and kid['asset_id'] in byid:
+                    st.success(f"Documento ufficiale riconosciuto: {byid[kid['asset_id']]['name']}.")
+                    if st.checkbox('Includi questo strumento tra le mie scelte',key='use_kid'):picked.append(kid['asset_id'])
+                else:st.info('Il documento è stato letto, ma richiede una verifica ufficiale prima che lo strumento possa essere usato. Non è stato aggiunto alla proposta.')
+            if st.button('Azzera la scelta da documento',key='clear_kid'):
+                st.session_state.pop('kid_result',None);st.session_state.pop('use_kid',None);st.rerun()
+        selected=list(dict.fromkeys([*(selected_ids if custom else []),*picked]))
+        unknown=[i for i in selected if byid[i].get('broker_availability',{}).get(broker,{}).get('status')=='needs_account_confirmation']
+        confirmation=st.checkbox('Ho verificato nel mio conto che tutti gli ISIN scelti sono disponibili sulla sede indicata e quotati in euro',key='confirm_availability_'+broker) if unknown else False
+        selection_block=bool((custom and not selected) or (unknown and not confirmation))
+        automatic_available=any(a.get('broker_availability',{}).get(broker,{}).get('status')=='public_listed' or (broker=='trade_republic' and 'broker_availability' not in a) for a in assets)
+        if not custom and not automatic_available:selection_block=True
+        if not terms_confirmation:selection_block=True
+        with st.form('investment_preferences',border=False):
+            l,r=st.columns([1,1],gap='large')
+            with l:
+                st.markdown('<div class="step-label"><span class="step-number">1</span>Il tuo punto di partenza</div>',unsafe_allow_html=True)
+                amount=st.number_input('Quanto vorresti investire? (€)' if mode=='Inizio da zero' else 'Quanto vuoi aggiungere? (€)',min_value=1. if mode=='Inizio da zero' else 0.,value=float(saved.get('capital',10000.)) if mode=='Inizio da zero' else float(saved.get('contribution',100.)),step=100.,key='amount_'+str(mode=='Inizio da zero'))
+                horizon=st.number_input('Per quanti anni pensi di investire?',min_value=1,max_value=50,value=int(saved.get('horizon_years',5)),step=1,key='horizon')
+            with r:
+                st.markdown('<div class="step-label"><span class="step-number">2</span>Il tuo rapporto con il rischio</div>',unsafe_allow_html=True)
+                profile=st.radio('Se il valore del tuo investimento cambia…',list(PROFILES),index=list(PROFILES).index(saved.get('profile','bilanciato')),format_func=lambda x:PROFILES[x][0],key='risk_profile',help='È una preferenza iniziale per confrontare le proposte, non una valutazione completa della tua situazione finanziaria.')
+            with st.expander('Personalizza i limiti della proposta'):
+                cap_percent=st.number_input('Quota massima in un singolo strumento (%)',min_value=1.,max_value=100.,value=float(saved.get('max_weight',1 if saved.get('remove_etf_cap') else .65))*100,step=1.,key='max_weight_percent',help='Per esempio, 40 significa che ogni strumento può pesare al massimo il 40%. A 100 non poni un limite generale; restano i limiti del profilo, dei temi e delle materie prime.')
+                if custom and selected and len(selected)*cap_percent<100-1e-8:st.info('Con '+str(len(selected))+' strumenti e questo limite non puoi investire il 100%: scegli più strumenti oppure aumenta il limite.')
+            if not data:st.warning('Proposta non disponibile: '+st.session_state.get('data_block_reason','I dati richiedono una verifica.'))
+            if invalid_account:st.warning('Proposta non disponibile: il conto contiene strumenti fuori catalogo. Non possiamo ignorarli nel calcolo.')
+            if custom and not selected:st.warning('Scegli almeno uno strumento per creare la proposta.')
+            if unknown and not confirmation:st.warning('Conferma la disponibilità degli ISIN scelti nel tuo conto prima di continuare.')
+            if not custom and not automatic_available:st.warning('Per questo piano scegli i singoli strumenti e confermane sede e quotazione in euro nel tuo conto.')
+            if not terms_confirmation:st.warning('Conferma i requisiti del piano nel tuo conto prima di continuare.')
+            if not broker_info.get('available',True):st.warning('Questo piano attende la verifica delle tariffe. I tentativi automatici sono attivi; puoi scegliere un altro piano o tornare più tardi. Nessun comando da terminale richiesto.')
+            submitted=st.form_submit_button('Crea la mia proposta',type='primary',width='stretch',disabled=not data or invalid_account or selection_block or not broker_info.get('available',True))
+        data_controls()
     request={'mode':'new' if mode=='Inizio da zero' else 'existing','profile':profile,'horizon_years':horizon,'max_weight':cap_percent/100}
     if mode=='Inizio da zero':request['capital']=amount
     else:request.update(account=account,contribution=amount)
@@ -304,7 +305,9 @@ def home():
         if fingerprint(old_request)!=fingerprint(request):st.info('Hai modificato le preferenze. La proposta qui sotto resta quella precedente: premi “Crea la mia proposta” per aggiornarla.')
         render_result(st.session_state['proposal'],old_request)
     else:
-        link(method,label='Prima vuoi capire come funziona?',icon=':material/lightbulb:')
+        spotlight=catalog_spotlight(data)
+        if spotlight:st.markdown(spotlight,unsafe_allow_html=True)
+        link(method,label='Scopri il metodo e le fonti',icon=':material/lightbulb:')
     footer()
 
 

@@ -110,7 +110,7 @@ L’icona sportiva nativa è sostituita da un piccolo grafico viola che oscilla,
 
 ## Apertura e risultati
 
-L’apertura usa un titolo breve, una rosa dei venti su fondo chiaro con sfumature lavanda e salvia e un unico collegamento «Costruisci il tuo percorso», che porta al modulo nella stessa pagina. La bussola è decorativa: non contiene performance, prezzi o previsioni simulate. Non ci sono immagini o font remoti da scaricare.
+L’apertura usa un titolo breve e un’anteprima del catalogo reale. «Comincia da te» porta al modulo nella stessa pagina; il collegamento secondario spiega cosa leggere nella proposta. Il diagramma conta gli strumenti disponibili, senza mostrare performance o pesi di esempio. Non ci sono immagini o font remoti da scaricare.
 
 Nei risultati, gli strumenti sono ordinati per peso decrescente. Le barre rappresentano le quote effettive della proposta e usano gli stessi colori del grafico per ciascuna area; gli importi e le percentuali restano espressi in testo. Il grafico storico usa esclusivamente la serie della strategia già calcolata e conserva periodo, scala in euro e avvertenza sui rendimenti passati. Le statistiche avanzate restano una pagina secondaria.
 
@@ -127,3 +127,9 @@ Le precedenti versioni viola acceso e blu sono conservate rispettivamente nei co
 Apertura, titoli dei passaggi, riepilogo e schede entrano con una breve dissolvenza e uno spostamento massimo di 6 px. Le barre raggiungono la quota effettiva con una scala orizzontale: gli importi e le percentuali sono sempre espressi in testo. Il ritardo tra le righe è limitato a 180 ms. La bussola resta ferma; nessuna animazione decorativa continua durante la lettura.
 
 Il collegamento iniziale scorre dolcemente al percorso. Con `prefers-reduced-motion: reduce` entrate, barre, scorrimento e movimenti al passaggio del puntatore sono disabilitati; valori, pulsanti e schermate restano pienamente utilizzabili. L’indicatore di caricamento conserva la propria versione statica già prevista. Le animazioni usano soltanto CSS, senza dipendenze o chiamate esterne.
+
+## Pagina iniziale e catalogo reale
+
+L’apertura presenta il catalogo effettivamente restituito dal servizio: il numero degli strumenti, le categorie e i broker presenti sono calcolati sui dati verificati. Il diagramma conta gli strumenti e dichiara che non rappresenta pesi di investimento; non contiene rendimenti o allocazioni di esempio. Se i dati non sono disponibili, i conteggi sono sostituiti da un messaggio di verifica.
+
+Tre pannelli spiegano cosa leggere nella proposta: distribuzione, costi e sovrapposizioni. Il percorso usa un unico pannello con partenza e broker affiancati su desktop e impilati su telefono. Parametri, selezioni manuali, requisiti dei piani e motivi di blocco restano quelli del servizio. Dopo il modulo iniziale, alcuni strumenti reali del catalogo sono presentati come esempi da conoscere, con collegamento al KID quando disponibile; non sono una raccomandazione personalizzata.
