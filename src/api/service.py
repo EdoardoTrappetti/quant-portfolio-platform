@@ -64,6 +64,9 @@ class InvestmentService:
                 audit=json.loads(audit_path.read_text()) if audit_path.is_file() else {}
                 states=[v for v in audit.get('sources',{}).values() if v['broker']==plan['broker']]
                 pending=[v for v in states if v['status']!='verified']
+                if audit.get('next_check_at'):
+                    from ..brokers.refresh_planning_sources import effective_next_check
+                    audit['next_check_at']=effective_next_check(self.root,audit)
                 late=bool(audit.get('checked_at') and (datetime.now(timezone.utc)-datetime.fromisoformat(audit['checked_at'])).days>=8)
                 update={'checked_at':audit.get('checked_at'),'next_check_at':audit.get('next_check_at'),'pending_sources':len(pending),'automatic':True,'status':'late' if late else 'retry_pending' if pending else 'verified' if states else 'pending_first_check'}
                 brokers.append({**plan,'refresh':update,'additional_services':services,'tariff':q,'available':q is not None,'issue':issue})

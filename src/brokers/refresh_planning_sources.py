@@ -46,11 +46,25 @@ def verifies(identifier,text):
  return False
 
 
+def effective_next_check(root,report,now=None):
+ now=now or datetime.now(timezone.utc)
+ base=datetime.fromisoformat(report['next_check_at'])
+ path=Path(root)/'config/broker_universe_extended.json'
+ if path.is_file():
+  source=json.loads(path.read_text()).get('sources',{}).get('fineco',{})
+  for row in source.get('entries',[]):
+   if row.get('list_valid_until'):
+    expiry=datetime.fromisoformat(row['list_valid_until']).replace(hour=6,minute=27,tzinfo=timezone.utc)
+    checked=datetime.fromisoformat(report['checked_at'])
+    if expiry>checked:base=min(base,expiry)
+ return base.isoformat()
+
+
 def due(root=ROOT,now=None):
  now=now or datetime.now(timezone.utc);path=Path(root)/STATUS
  if not path.is_file():return True
  try:
-  status=json.loads(path.read_text());next_check=datetime.fromisoformat(status['next_check_at'])
+  status=json.loads(path.read_text());next_check=datetime.fromisoformat(effective_next_check(root,status,now))
   return now>=next_check or (now-datetime.fromisoformat(status['checked_at'])).days>=7
  except (ValueError,KeyError,TypeError):return True
 
@@ -60,7 +74,7 @@ def next_slot(now,weekly=False):
  return (now+timedelta(days=days)).replace(hour=6,minute=27,second=0,microsecond=0)
 
 
-def fetch_one(key,spec,fetcher,known,attempts,sleep):
+def fetch_one(key,spec,fetcher,known,attempts,sleep,as_of=None):
  _,url,kind=spec;errors=[];semantic=False;last_doc=None
  for attempt in range(1,attempts+1):
   if attempt>1:sleep(min(2**attempt,8))
@@ -73,7 +87,9 @@ def fetch_one(key,spec,fetcher,known,attempts,sleep):
      from .broker_database import OrderCostRule
      for components in value.values():
       for component in components:OrderCostRule('BUY','EUR',**component)
-    elif kind=='fineco_universe':value=parsers.fineco_universe(doc,known)
+    elif kind=='fineco_universe':
+     value=parsers.fineco_universe(doc,known)
+     if not any(row['list_valid_from']<=str(as_of or datetime.now(timezone.utc).date())<row['list_valid_until'] for row in value):raise FetchError('monthly_list_not_yet_current')
     else:value=getattr(parsers,kind)(doc)
     return {'doc':doc,'value':value,'attempts':attempt,'status':'verified','prior_errors':errors}
    except (requests.RequestException,FetchError) as exc:errors.append(str(exc) if isinstance(exc,FetchError) else type(exc).__name__)
@@ -107,7 +123,7 @@ def refresh(root=ROOT,session=None,*,fetcher=None,now=None,attempts=3,sleep=time
  prior_path=root/STATUS;prior=json.loads(prior_path.read_text()) if prior_path.exists() else {};known=ext['sources'].get('fineco',{}).get('entries',[])
  fetcher=fetcher or Fetcher(session=session);wanted={a['isin'] for a in load_catalog(root/'config/investment_catalog_frontend.json')['assets'] if a.get('enabled',True)}
  with ThreadPoolExecutor(max_workers=workers) as pool:
-  jobs={key:pool.submit(fetch_one,key,spec,fetcher,known,attempts,sleep) for key,spec in SOURCES.items()}
+  jobs={key:pool.submit(fetch_one,key,spec,fetcher,known,attempts,sleep,now.date()) for key,spec in SOURCES.items()}
   results={key:job.result() for key,job in jobs.items()}
  evidence={};changed=[];archive=root/'data/brokers/official_sources'
  for key,spec in SOURCES.items():
@@ -190,6 +206,7 @@ def refresh(root=ROOT,session=None,*,fetcher=None,now=None,attempts=3,sleep=time
   'next_check_at':next_slot(now,weekly=not failures).isoformat(),'sources':evidence,'changed_tariffs':changed,
   'pending_sources':failures,'policy':'No synthetic fees, date renewal on verified sources only; transient failures retain last verified evidence until expiry',
   'contains_customer_data':False}
+ report['next_check_at']=effective_next_check(root,report,now)
  write(prior_path,report);return report
 
 

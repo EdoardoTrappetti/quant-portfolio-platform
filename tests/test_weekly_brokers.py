@@ -63,7 +63,7 @@ class WeeklyBrokerTests(unittest.TestCase):
    return refresh(self.root,fetcher=fetcher,now=now,sleep=lambda _:None)
  def test_all_brokers_verified_from_scoped_sources_without_fred(self):
   result=self.run_refresh(FakeFetcher());self.assertEqual(result['status'],'verified');self.assertEqual(len(result['sources']),15)
-  self.assertFalse(due(self.root,now=NOW+timedelta(days=6)));self.assertTrue(due(self.root,now=NOW+timedelta(days=7)))
+  self.assertFalse(due(self.root,now=NOW+timedelta(days=1)));self.assertTrue(due(self.root,now=NOW+timedelta(days=3,hours=7)));self.assertEqual(result['next_check_at'],'2027-01-01T06:27:00+00:00')
   for plan,expected in [('trade_republic',1),('scalable_free_gettex',1.99),('directa_semplice',5),('fineco_trading',2.95),('fineco_one',19),('degiro_basic_core',1),('degiro_custody_standard',3)]:
    self.assertEqual(float(fee_evidence(plan,root=self.root,as_of=NOW.date())['order_fee']),expected)
  def test_transient_errors_retry_then_succeed_and_next_day_if_exhausted(self):
@@ -94,6 +94,13 @@ class WeeklyBrokerTests(unittest.TestCase):
   catalog=json.loads((self.root/'config/investment_catalog_frontend.json').read_text())
   asset=next(a for a in catalog['assets'] if a['isin']=='LU0290355717')
   self.assertEqual(availability(asset,'fineco_trading',root=self.root,as_of=date(2027,1,2))['status'],'needs_account_confirmation')
+ def test_published_but_expired_monthly_list_is_retried_without_date_bump(self):
+  self.run_refresh(FakeFetcher());path=self.root/'config/broker_universe_extended.json'
+  observed=json.loads(path.read_text())['sources']['fineco']['observed_on']
+  result=self.run_refresh(FakeFetcher(),now=datetime(2027,1,2,tzinfo=timezone.utc))
+  self.assertEqual(result['sources']['fineco_universe']['status'],'retry_pending')
+  self.assertEqual(json.loads(path.read_text())['sources']['fineco']['observed_on'],observed)
+  self.assertEqual(result['next_check_at'],'2027-01-03T06:27:00+00:00')
  def test_official_domains_and_ambiguous_fee_are_rejected(self):
   for url in ('http://www.degiro.it','https://evil.test','https://www.degiro.it@localhost','https://127.0.0.1'):
    with self.assertRaises(ValueError):official(url)
