@@ -100,6 +100,7 @@ def benefits():
 def catalog_spotlight(data):
     """A few actual catalog entries; no substitution for a personal proposal."""
     if not data or not data.get('assets'):return ''
+    from .presentation import human_label
     chosen=[]
     for exposure in ('developed_equity','eurozone_government_bonds','gold','developed_small_cap_equity'):
         match=next((a for a in data['assets'] if a.get('exposure')==exposure),None)
@@ -110,6 +111,6 @@ def catalog_spotlight(data):
         e=lambda key,default='':html.escape(str(asset.get(key,default)))
         source=asset.get('kid_source')
         document=('<a href="'+html.escape(source,quote=True)+'" target="_blank" rel="noopener noreferrer">Leggi il KID</a>' if source else '')
-        cards.append('<article class="instrument-card"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+e('label',asset['name'])+'</h3><p>'+e('name')+'</p>'+document+'</article>')
+        cards.append('<article class="instrument-card"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+html.escape(human_label(asset.get('exposure'),asset.get('label',asset['name'])))+'</h3><p>'+e('name')+'</p>'+document+'</article>')
     return ('<section class="catalog-spotlight"><div class="section-intro"><span class="kicker">Per orientarti</span><h2>Conosci gli strumenti.<br>Prima di sceglierli.</h2><p>Alcuni esempi del catalogo. La proposta dipenderà dalle tue preferenze e dal broker.</p></div>'
             '<div class="instrument-grid">'+''.join(cards)+'</div></section>')
