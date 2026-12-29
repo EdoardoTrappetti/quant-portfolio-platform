@@ -12,7 +12,7 @@ import streamlit as st
 from ..api.service import InvestmentService,ServiceError
 from ..api.transaction_history import export_csv
 from ..operations.frontend_update import status as update_status,ACTIVE
-from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,compass
+from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -29,7 +29,7 @@ def palette():return THEMES[DEFAULT_THEME]['palette']
 def setup():
     st.set_page_config(page_title='Io Investo · Trova la tua direzione',page_icon='🧭',layout='wide',initial_sidebar_state='collapsed')
     st.markdown('<style>'+(ROOT/'src/dashboard/style.css').read_text()+theme_variables(DEFAULT_THEME)+'</style>',unsafe_allow_html=True)
-    st.markdown('<div class="brand"><span class="brand-mark" aria-hidden="true">✧</span><span>io investo<span class="brand-subtitle">Trova la tua direzione.</span></span></div>',unsafe_allow_html=True)
+    st.markdown('<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 20 12 29 16 20 20 16 29 12 20 3 16 12 12Z" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="#7122df"/></svg></span><span>io investo<span class="brand-subtitle">Trova la tua direzione.</span></span></div>',unsafe_allow_html=True)
 
 
 def link(page,label,icon):
@@ -97,22 +97,31 @@ def render_result(result,request):
         st.write('Modello aggiornato al '+result['methodology']['model_as_of']+' · Prezzi di chiusura del '+result['methodology']['price_date']+'. Verifica il prezzo effettivo nel broker.')
     if result['decision']=='HOLD':st.info('La proposta è mantenere gli investimenti attuali: il modello non trova un cambiamento che giustifichi i costi.')
     left,right=st.columns([1,1.35],gap='large')
-    rows=[r for r in result['portfolio'] if r['weight']>1e-8]
+    rows=sorted((r for r in result['portfolio'] if r['weight']>1e-8),key=lambda r:-r['weight'])
+    areas=list(dict.fromkeys(human_label(r.get('exposure'),r['label']) for r in rows))
+    colors={area:palette()[i%len(palette())] for i,area in enumerate(areas)}
     with left:
         st.subheader('Come si distribuisce il tuo investimento')
         frame=pd.DataFrame([{'Area':human_label(r.get('exposure'),r['label']),'Quota':r['weight'],'Importo':r['amount_eur']} for r in rows])
         if not frame.empty:
-            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=5,padAngle=.025).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(range=palette()),legend=alt.Legend(orient='bottom',title=None,labelLimit=240,columns=1)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=280+25*frame['Area'].nunique(),background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+            chart=alt.Chart(frame).mark_arc(innerRadius=78,outerRadius=117,cornerRadius=4,padAngle=.035).encode(theta=alt.Theta('Quota:Q'),color=alt.Color('Area:N',scale=alt.Scale(domain=areas,range=[colors[a] for a in areas]),legend=alt.Legend(orient='bottom',title=None,labelLimit=240,columns=1)),tooltip=['Area',alt.Tooltip('Quota:Q',format='.1%'),alt.Tooltip('Importo:Q',format=',.2f')]).properties(height=280+25*frame['Area'].nunique(),background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
             st.altair_chart(chart,width='stretch')
         st.write('Più ETF non significano sempre più diversificazione.')
     with right:
         st.subheader('Dagli importi agli strumenti')
-        for row in result_rows(result):
-            st.markdown('<div class="allocation-row"><div><div class="allocation-name">'+html.escape(row['Area'])+'</div><div class="allocation-symbol">'+html.escape(row['Strumento'])+'</div></div><div class="allocation-amount">'+html.escape(row['Importo'])+'<div class="allocation-share">'+html.escape(row['Quota'])+'</div></div></div>',unsafe_allow_html=True)
+        for row,asset in zip(result_rows(result),rows):
+            share=max(0.,min(100.,float(asset['weight'])*100))
+            color=colors[row['Area']]
+            st.markdown('<div class="allocation-row" style="--allocation-color:'+color+';--allocation-width:'+f'{share:.6f}'+'%"><div class="allocation-detail"><div class="allocation-heading"><div><div class="allocation-name">'+html.escape(row['Area'])+'</div><div class="allocation-symbol">'+html.escape(row['Strumento'])+'</div></div><div class="allocation-amount">'+html.escape(row['Importo'])+'<div class="allocation-share">'+html.escape(row['Quota'])+'</div></div></div><div class="allocation-track" aria-hidden="true"><span></span></div></div></div>',unsafe_allow_html=True)
     a,b,c=st.columns(3,gap='medium')
     with a:st.markdown(f'<div class="soft-card"><div class="caption">Importo distribuito nella proposta</div><div class="value">{html.escape(euros(sum(r["amount_eur"] for r in rows),2))}</div><p>Dopo i costi ipotizzati per le operazioni.</p></div>',unsafe_allow_html=True)
     with b:st.markdown(f'<div class="soft-card"><div class="caption">Costi ipotizzati per le operazioni</div><div class="value">{html.escape(euros(result["costs"]["scenario_trading_cost_eur"],2))}</div><p>Una simulazione, non un preventivo del broker.</p></div>',unsafe_allow_html=True)
-    with c:st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">'+html.escape(result.get('broker',{}).get('name','Trade Republic'))+'</div><p>'+html.escape(result.get('broker',{}).get('plan','standard'))+' · '+html.escape(result.get('broker',{}).get('venue','sede del broker'))+'</p></div>',unsafe_allow_html=True)
+    with c:
+        broker=result.get('broker',{})
+        plan=broker.get('plan','standard');venue=broker.get('venue','BROKER_DEFAULT')
+        plan='Ordini singoli' if plan=='standard' else plan
+        venue='Sede del broker' if venue=='BROKER_DEFAULT' else venue
+        st.markdown('<div class="soft-card"><div class="caption">Il tuo broker</div><div class="value">'+html.escape(broker.get('name','Trade Republic'))+'</div><p>'+html.escape(plan)+' · '+html.escape(venue)+'</p></div>',unsafe_allow_html=True)
     scenario=result['costs']['scenario']
     fee_label='Commissione documentata' if scenario.get('official_broker_tariff') else 'Commissione ipotizzata'
     cost_description=scenario.get('fee_description') or euros(scenario['fixed_fee_per_order'])+' per operazione'
@@ -160,12 +169,12 @@ def fund_card(row,broker=None):
 
 
 def home():
-    st.markdown('''<section class="hero"><div><div class="kicker">Più comprensione. Scelte più consapevoli.</div><div class="hero-title" role="heading" aria-level="1">Investire, con<br><span>più chiarezza.</span></div><p class="hero-copy">Parti dalle tue preferenze. Esplora una proposta, capisci come si distribuisce il denaro e scopri quali costi considerare con il tuo broker.</p></div>''' + compass() + '''</section>''',unsafe_allow_html=True)
-    st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
+    st.markdown(introduction(),unsafe_allow_html=True)
     data=load_catalog()
     if data:
-        st.markdown(f'<div class="trust-row"><span class="trust-pill">{len(data["assets"])} strumenti con documenti verificati</span><span class="trust-pill">Costi visibili, ipotesi dichiarate</span><span class="trust-pill">Nessun acquisto automatico</span></div>',unsafe_allow_html=True)
-    st.subheader('Cominciamo da te')
+        st.markdown(f'<div class="trust-row"><span class="trust-pill"><span aria-hidden="true">✓</span> {len(data["assets"])} strumenti con documenti verificati</span><span class="trust-pill"><span aria-hidden="true">✓</span> Costi visibili, ipotesi dichiarate</span><span class="trust-pill"><span aria-hidden="true">✓</span> Nessun acquisto automatico</span></div>',unsafe_allow_html=True)
+    st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
+    st.markdown('<div class="journey-heading" id="il-tuo-percorso"><div class="kicker">Il tuo percorso</div><h2>Cominciamo da te.</h2><p>Le tue preferenze sono il punto di partenza. I numeri vengono dopo.</p></div>',unsafe_allow_html=True)
     saved=st.session_state.get('proposal_request',{})
     mode=st.radio('Da dove parti?',['Inizio da zero','Ho già investimenti'],horizontal=True,index=1 if saved.get('mode')=='existing' else 0,key='journey_mode')
     assets=data['assets'] if data else []
@@ -181,7 +190,6 @@ def home():
     plans=next(ids for ids in groups.values() if selected_broker in ids)
     broker=st.selectbox('Quale piano hai nel tuo conto?',plans,index=plans.index(saved_plan) if saved_plan in plans else 0,format_func=lambda x:broker_map[x]['plan'],key='selected_plan_'+selected_broker) if len(plans)>1 else selected_broker
     broker_info=broker_map[broker]
-    if broker_info.get('note'):st.write(broker_info['note'])
     update=broker_info.get('refresh',{})
     if update.get('checked_at'):
         checked=update['checked_at'][:10];following=(update.get('next_check_at') or '')[:10]
@@ -189,9 +197,13 @@ def home():
             st.warning('Il controllo automatico dei broker è in ritardo. Il gestore riceve gli avvisi del servizio cloud; le condizioni già scadute non vengono usate per nuove proposte.')
         elif update['status']=='retry_pending':
             st.warning('L’ultimo controllo di alcune fonti di questo broker non è riuscito. Nuovo tentativo automatico previsto entro il '+following+'. '+('Le condizioni ancora valide restano utilizzabili.' if broker_info.get('available') else 'Le nuove proposte per questo piano sono sospese finché la verifica non riesce. Puoi scegliere un altro broker.'))
-        else:st.write('Tariffe e disponibilità: controllo automatico del '+checked+'. Prossimo controllo entro il '+following+'.')
-    if broker_info.get('tariff'):
-        tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
+
+    if broker_info.get('tariff') or broker_info.get('note') or update.get('checked_at'):
+        with st.expander('Tariffe e verifiche del broker'):
+            if broker_info.get('note'):st.write(broker_info['note'])
+            if update.get('checked_at'):st.write('Tariffe e disponibilità: controllo automatico del '+checked+'. Prossimo controllo entro il '+following+'.')
+            if broker_info.get('tariff'):
+                tariff=broker_info['tariff'];st.markdown('[Tariffa ufficiale]('+tariff['source']+') · Verificata il '+tariff['source_checked_on']+'. Spread e condizioni del conto da confermare.')
     terms_confirmation=st.checkbox('Confermo di possedere questo piano e di rispettare i requisiti della tariffa selezionata',key='confirm_terms_'+broker) if broker_info.get('requires_account_terms_confirmation') else True
     if broker_info.get('account_costs'):
         with st.expander('Costi del conto e condizioni del piano'):
@@ -327,7 +339,11 @@ def strategy_statistics(proposal,request=None):
     d.metric('Costi simulati',euros(c['trading_cost'],2))
     frame=pd.DataFrame([{'Data':r['date'],'Valore':r['value']} for r in c['daily']])
     if not frame.empty:
-        chart=alt.Chart(frame).mark_line(strokeWidth=2.5,color=palette()[0]).encode(x=alt.X('Data:T',title=None),y=alt.Y('Valore:Q',title='Valore simulato (€)',scale=alt.Scale(zero=False)),tooltip=['Data:T',alt.Tooltip('Valore:Q',format=',.2f')]).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16).configure_legend(labelFontSize=16,titleFontSize=16)
+        baseline=float(frame['Valore'].min())
+        base=alt.Chart(frame).encode(x=alt.X('Data:T',title=None),y=alt.Y('Valore:Q',title='Valore simulato (€)',scale=alt.Scale(zero=False)),tooltip=[alt.Tooltip('Data:T',title='Data',format='%d/%m/%Y'),alt.Tooltip('Valore:Q',title='Valore simulato (€)',format=',.2f')])
+        fill=base.mark_area(color=alt.Gradient(gradient='linear',stops=[alt.GradientStop(color='#7122df',offset=0),alt.GradientStop(color='#fbf9fe',offset=1)],x1=0,x2=0,y1=0,y2=1),opacity=.16).encode(y2=alt.Y2(datum=baseline))
+        line=base.mark_line(strokeWidth=3,color=palette()[0])
+        chart=alt.layer(fill,line).properties(height=350,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#63556f',titleColor='#63556f',gridColor='#eee8f5',domain=False,ticks=False,labelPadding=10,titlePadding=15).configure_legend(labelFontSize=16,titleFontSize=16)
         st.altair_chart(chart,width='stretch')
     if (request or {}).get('mode')=='existing':
         st.write('Per il confronto partiamo dall’equivalente del patrimonio attuale, come nuovo investimento storico. Non ricostruiamo versamenti e operazioni personali passati.')

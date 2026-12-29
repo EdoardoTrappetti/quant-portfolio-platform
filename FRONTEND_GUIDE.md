@@ -9,7 +9,7 @@ Dalla radice del repository:
   --server.address 127.0.0.1 --server.port 8513 --theme.base light
 ```
 
-Aprire `http://127.0.0.1:8513`. Non serve avviare anche il server API: il front utilizza direttamente lo stesso servizio verificato. Il comando resta attivo nel terminale; Ctrl+C lo ferma. Non sono stati pubblicati siti né aperti tunnel.
+Aprire `http://127.0.0.1:8513`. Non serve avviare anche il server API: il front utilizza direttamente lo stesso servizio verificato. Il comando resta attivo nel terminale; Ctrl+C lo ferma. L’anteprima locale è distinta dal sito pubblicato su Streamlit.
 
 ## Esperienza
 
@@ -21,20 +21,22 @@ Aprire `http://127.0.0.1:8513`. Non serve avviare anche il server API: il front 
 
 Per le posizioni esistenti si inseriscono quantità, anche frazionate fino a otto decimali nella UI. Il backend conserva i controlli su quantità e budget. Se l'utente segnala titoli fuori elenco, il front non produce una rappresentazione incompleta del conto.
 
-Il riepilogo conserva l'importo, il profilo e la data del calcolo. Cambiare campi non ricalcola automaticamente: una proposta precedente rimane identificata come tale. La creazione di un nuovo risultato non invia ordini. Il limite generale del 65% per ETF si può rimuovere esplicitamente; rimangono i limiti del profilo.
+Il riepilogo conserva l'importo, il profilo e la data del calcolo. Cambiare campi non ricalcola automaticamente: una proposta precedente rimane identificata come tale. La creazione di un nuovo risultato non invia ordini. Il limite generale per ETF parte dal 65% ed è modificabile tra 1% e 100%; rimangono i limiti del profilo.
 
 ## Comunicazione e stile
 
 Viola, lavanda, forme morbide, superfici chiare e tipografia senza grazie. Decorazioni create in CSS, senza dipendenze da immagini o font remoti. Etichette leggibili per le esposizioni; nomi ufficiali e documenti restano consultabili nei dettagli. Non si apre con Sharpe, volatilità o proiezioni di rendimento. Colori accompagnati da testi e percentuali; layout con adattamento CSS agli schermi stretti e rispetto delle preferenze di movimento ridotto.
 
-I costi di operazione mostrati sono quelli dello scenario del motore (1 EUR e spread ipotizzato di 10 bps), non un preventivo completo Trade Republic. Le spese annue di gestione e le transazioni interne del fondo sono distinte e non vengono sottratte di nuovo dai rendimenti. Le condizioni effettive vanno verificate nel conto.
+Le commissioni seguono il piano del broker selezionato e la relativa fonte verificata; lo spread rimane un’ipotesi dichiarata. Il risultato non è un preventivo completo del broker. Le spese annue di gestione e le transazioni interne del fondo sono distinte e non vengono sottratte di nuovo dai rendimenti. Le condizioni effettive vanno verificate nel conto.
 
 ## File e manutenzione
 
 - `app.py`: ingresso del nuovo front.
 - `src/dashboard/investment_app.py`: pagine e collegamento al servizio.
 - `src/dashboard/presentation.py`: formattazione e modelli di visualizzazione in italiano.
-- `src/dashboard/style.css` e `.streamlit/config.toml`: identità visiva e tema.
+- `src/dashboard/style.css`: spaziature, tipografia, componenti e adattamento agli schermi.
+- `src/dashboard/visual_identity.py`: apertura, bussola vettoriale, messaggio sul rischio e palette viola.
+- `.streamlit/config.toml`: tema dei controlli nativi.
 - `research_app.py`: precedente dashboard storica conservata separatamente.
 - `tests/test_friendly_front.py`: percorsi utente, errori, quantità frazionate e separazione delle statistiche.
 
@@ -80,15 +82,11 @@ Il JSON è salvato in `data/processed/frontend_ready/api_runs/ID_DELLA_PROPOSTA/
 
 Io Investo usa lo stile viola/lavanda e la rosa dei venti su tutte le pagine e nei grafici. Il selettore delle alternative è stato rimosso; eventuali vecchie preferenze cromatiche della sessione vengono ignorate. Il nome rimane una scelta di identità, non una verifica di disponibilità del marchio.
 
-## Aggiornamento direttamente dal sito
+## Aggiornamento automatico e disponibilità
 
-Accanto a “Crea la mia proposta” compare il motivo del blocco (dati da aggiornare, aggiornamento in corso oppure conto incompleto). Subito sotto, **Aggiorna i dati** avvia in background la procedura reale già utilizzata dal progetto: elenco broker, KID, composizioni, prezzi, dati macro e verifiche finali. Si vede la fase attuale e l’esito; non serve un terminale per il refresh. **Ricontrolla la disponibilità** rilegge l’esito senza avviare altri download.
+Il pulsante pubblico «Aggiorna i dati» è stato rimosso. Sotto al modulo viene mostrata la data dell’ultimo aggiornamento mensile verificato. Il modello si aggiorna mensilmente; tariffe ed elenchi broker hanno controlli automatici settimanali, anticipati alle scadenze documentate e con nuovi tentativi in caso di errore. I prezzi recenti utilizzati nel calcolo degli importi sono indicati nel risultato. Le procedure sono documentate in `MONTHLY_DATA.md` e `WEEKLY_BROKERS.md`.
 
-L’aggiornamento continua cambiando pagina e si può riaprire dopo un ricaricamento. Un blocco condiviso sul processo impedisce download duplicati da più schede o sessioni locali. Durante il lavoro anche il servizio rifiuta nuove proposte. La cache del catalogo viene invalidata quando cambia lo stato: il calcolo torna disponibile solo dopo verifiche riuscite. Un processo interrotto o un fornitore non disponibile viene segnalato; non si usano dati inventati e non si rimuovono automaticamente strumenti problematici.
-
-Il sito e il Mac devono restare attivi. Per questo progetto l’interprete OpenBB già installato è configurato sul server in `config/frontend_update.json` (`market_python`); spostando il progetto, va aggiornato quel percorso o installato OpenBB nell’ambiente del servizio. Nessun percorso, comando o credenziale è accettato dal browser. I dettagli diagnostici restano in `data/processed/frontend_ready/site_update/`; l’interfaccia non espone le eccezioni dei fornitori.
-
-Il comando CLI di manutenzione rimane disponibile; non eseguirlo contemporaneamente a un aggiornamento dal sito. Nessun aggiornamento invia ordini o pubblica l’app su internet.
+Gli avvisi su tariffe non verificate, dati mancanti o aggiornamenti in corso rimangono visibili. Il motivo del blocco appare vicino a «Crea la mia proposta». «Ricontrolla la disponibilità» rilegge l’esito e non avvia download. Date, fonti e condizioni del broker sono consultabili in «Tariffe e verifiche del broker»; i requisiti del piano da confermare restano fuori dai dettagli richiudibili.
 
 ## Registro delle operazioni simulate
 
@@ -109,3 +107,15 @@ Testo base a 18 px, note secondarie almeno 16 px e indicatori su due righe per e
 ## Indicatore di caricamento
 
 L’icona sportiva nativa è sostituita da un piccolo grafico viola che oscilla, con etichetta «Calcolo». È un’animazione decorativa, senza quotazioni né percentuali di avanzamento inventate. Rimangono il comando Stop e lo stato accessibile del caricamento. Con la preferenza di sistema per movimento ridotto il grafico diventa statico. La personalizzazione CSS è limitata a `stStatusWidgetRunningIcon` di Streamlit.
+
+## Apertura e risultati
+
+L’apertura usa un titolo breve, una rosa dei venti su fondo viola profondo e un unico collegamento «Costruisci il tuo percorso», che porta al modulo nella stessa pagina. La bussola è decorativa: non contiene performance, prezzi o previsioni simulate. Non ci sono immagini o font remoti da scaricare.
+
+Nei risultati, gli strumenti sono ordinati per peso decrescente. Le barre rappresentano le quote effettive della proposta e usano gli stessi colori del grafico per ciascuna area; gli importi e le percentuali restano espressi in testo. Il grafico storico usa esclusivamente la serie della strategia già calcolata e conserva periodo, scala in euro e avvertenza sui rendimenti passati. Le statistiche avanzate restano una pagina secondaria.
+
+Verifica locale dell’interfaccia:
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p test_friendly_front.py
+```
