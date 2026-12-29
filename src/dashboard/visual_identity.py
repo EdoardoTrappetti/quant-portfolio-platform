@@ -1,5 +1,4 @@
 """Soft violet and sage identity: appearance never enters the investment request."""
-from collections import Counter
 import html
 import math
 
@@ -41,37 +40,31 @@ def compass():
 
 
 
-def catalog_preview(data):
-    """Visualize catalog counts, never example allocations or invented returns."""
+def proposal_preview():
+    """An explicitly illustrative format preview, never a calculated recommendation."""
     mark='<svg class="preview-compass" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" opacity=".3"/><path d="M20 5 24 16 35 20 24 24 20 35 16 24 5 20 16 16Z" fill="currentColor"/></svg>'
-    if not data or not data.get('assets'):
-        return ('<aside class="catalog-preview catalog-paused"><div class="preview-heading"><span>Il catalogo</span>'+mark+'</div>'
-                '<h2>Stiamo verificando i dati.</h2><p>La proposta sarà disponibile al termine dei controlli.</p></aside>')
-    counts=Counter()
-    for asset in data['assets']:
-        exposure=asset.get('exposure','')
-        category=('Azioni' if 'equity' in exposure else 'Obbligazioni' if 'bond' in exposure else
-                  'Materie prime' if asset.get('product_type')=='ETC' or exposure in ('gold','silver','copper','oil_wti') else 'Altri strumenti')
-        counts[category]+=1
-    total=sum(counts.values());circumference=2*math.pi*82;offset=0.;arcs=[];legend=[]
-    for index,(label,count) in enumerate(counts.items()):
-        color=THEMES[DEFAULT_THEME]['palette'][index]
-        length=circumference*count/total
-        arcs.append(f'<circle cx="120" cy="120" r="82" fill="none" stroke="{color}" stroke-width="22" stroke-dasharray="{max(length-6,0):.4f} {circumference-max(length-6,0):.4f}" stroke-dashoffset="{-offset:.4f}" transform="rotate(-90 120 120)"/>')
+    # Amounts demonstrate how to read the interface, before any trading costs.
+    # No ETF, broker tariff, expected return or executable order is implied.
+    examples=[('Azioni','Quote di aziende',60,600),
+              ('Obbligazioni','Prestiti a Stati o aziende',30,300),
+              ('Oro','Una materia prima',10,100)]
+    circumference=2*math.pi*82;offset=0.;arcs=[];rows=[]
+    for index,(label,meaning,share,amount) in enumerate(examples):
+        color=THEMES[DEFAULT_THEME]['palette'][index];length=circumference*share/100
+        arcs.append(f'<circle cx="120" cy="120" r="82" fill="none" stroke="{color}" stroke-width="22" stroke-dasharray="{length-6:.4f} {circumference-length+6:.4f}" stroke-dashoffset="{-offset:.4f}" transform="rotate(-90 120 120)"/>')
         offset+=length
-        legend.append(f'<div class="catalog-category"><span class="category-dot" style="background:{color}" aria-hidden="true"></span><span>{html.escape(label)}</span><strong>{count}</strong></div>')
-    brokers=list(dict.fromkeys(b.get('broker',b['label'].split(' · ')[0]) for b in data.get('brokers',[])))
-    broker_text=(f'<span class="preview-brokers"><strong>{len(brokers)}</strong> broker nel percorso</span>' if brokers else '<span>Condizioni del broker da verificare</span>')
-    return ('<aside class="catalog-preview"><div class="preview-heading"><div><span class="preview-eyebrow">Gli strumenti, prima delle scelte</span><h2>Un universo da esplorare.</h2></div>'+mark+'</div>'
-            '<div class="catalog-visual"><svg class="catalog-ring" viewBox="0 0 240 240" role="img" aria-label="'+str(total)+' strumenti nel catalogo">'+''.join(arcs)
-            +f'<text class="catalog-total" x="120" y="119" text-anchor="middle">{total}</text><text class="catalog-unit" x="120" y="145" text-anchor="middle">strumenti</text></svg>'
-            '<div class="catalog-categories">'+''.join(legend)+'</div></div>'
-            '<p class="catalog-explanation">Strumenti nel catalogo, non pesi di investimento.</p>'
-            '<div class="preview-bottom">'+broker_text+'<span>Documenti ufficiali consultabili</span></div></aside>')
+        rows.append(f'<div class="proposal-example-row"><span class="category-dot" style="background:{color}" aria-hidden="true"></span><div class="example-category"><strong>{label}</strong><span>{meaning}</span></div><div class="example-values"><strong>{amount} €</strong><span>{share}%</span></div></div>')
+    return ('<aside class="proposal-preview" aria-label="Anteprima illustrativa della proposta"><div class="preview-heading"><div><span class="preview-eyebrow">Anteprima illustrativa</span><h2>Una proposta, spiegata.</h2></div>'+mark+'</div>'
+            '<p class="preview-capital">Esempio su <strong>1.000 €</strong>, prima dei costi.</p>'
+            '<div class="proposal-example-visual"><svg class="proposal-example-ring" viewBox="0 0 240 240" role="img" aria-label="Esempio grafico: 60% azioni, 30% obbligazioni, 10% oro">'+''.join(arcs)
+            +'<text class="proposal-example-total" x="120" y="119" text-anchor="middle">1.000 €</text><text class="proposal-example-unit" x="120" y="145" text-anchor="middle">Esempio</text></svg>'
+            '<div class="proposal-example-breakdown">'+''.join(rows)+'</div></div>'
+            '<div class="preview-costs"><strong>Anche i costi saranno in chiaro.</strong><p>Costi delle operazioni e spese dei fondi, spiegati separatamente.</p></div>'
+            '<p class="proposal-preview-note">È un esempio grafico. Pesi, strumenti e costi della tua proposta dipenderanno dalle tue preferenze e dal broker.</p></aside>')
 
 
-def introduction(data=None):
-    """A complete first view with verified scope and a single main action."""
+def introduction():
+    """One main action and a clearly labeled preview of the proposal format."""
     return ('<section class="hero"><div class="hero-content"><div class="kicker">Il tuo percorso d’investimento</div>'
             '<h1 class="hero-title">Più chiarezza.<br><span class="hero-emphasis">Nelle tue scelte.</span></h1>'
             '<p class="hero-copy">Parti da ciò che conta per te. Confronta strumenti, costi e rischi, '
@@ -79,7 +72,7 @@ def introduction(data=None):
             '<div class="hero-actions"><a class="hero-action" href="#il-tuo-percorso" target="_self">Comincia da te</a>'
             '<a class="hero-secondary" href="#cosa-ti-mostriamo" target="_self">Scopri cosa puoi capire</a></div>'
             '<p class="hero-reassurance">La decisione resta tua. Qui non acquisti nulla.</p></div>'
-            +catalog_preview(data)+'</section>')
+            +proposal_preview()+'</section>')
 
 
 def benefits():

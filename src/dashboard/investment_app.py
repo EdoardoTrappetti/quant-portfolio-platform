@@ -170,7 +170,7 @@ def fund_card(row,broker=None):
 
 def home():
     data=load_catalog()
-    st.markdown(introduction(data),unsafe_allow_html=True)
+    st.markdown(introduction(),unsafe_allow_html=True)
     st.markdown(benefits(),unsafe_allow_html=True)
     st.markdown('<div class="risk-note"><strong>Capire il rischio è il primo passo.</strong><p>'+RISK_MESSAGE+'</p></div>',unsafe_allow_html=True)
     st.markdown('<div class="journey-heading" id="il-tuo-percorso"><div class="kicker">Il tuo percorso, su misura</div><h2>Cominciamo da te.</h2><p>Le tue preferenze, il tuo broker e una proposta da valutare con calma.</p></div>',unsafe_allow_html=True)

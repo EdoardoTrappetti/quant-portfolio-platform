@@ -110,7 +110,7 @@ L’icona sportiva nativa è sostituita da un piccolo grafico viola che oscilla,
 
 ## Apertura e risultati
 
-L’apertura usa un titolo breve e un’anteprima del catalogo reale. «Comincia da te» porta al modulo nella stessa pagina; il collegamento secondario spiega cosa leggere nella proposta. Il diagramma conta gli strumenti disponibili, senza mostrare performance o pesi di esempio. Non ci sono immagini o font remoti da scaricare.
+L’apertura usa un titolo breve e un’anteprima illustrativa del formato della proposta. «Comincia da te» porta al modulo nella stessa pagina; il collegamento secondario spiega cosa leggere nella proposta. L’anteprima è un esempio grafico su 1.000 EUR prima dei costi, con quote e importi leggibili; non è il risultato del modello e non contiene rendimenti o tariffe simulate. Non ci sono immagini o font remoti da scaricare.
 
 Nei risultati, gli strumenti sono ordinati per peso decrescente. Le barre rappresentano le quote effettive della proposta e usano gli stessi colori del grafico per ciascuna area; gli importi e le percentuali restano espressi in testo. Il grafico storico usa esclusivamente la serie della strategia già calcolata e conserva periodo, scala in euro e avvertenza sui rendimenti passati. Le statistiche avanzate restano una pagina secondaria.
 
@@ -128,8 +128,8 @@ Apertura, titoli dei passaggi, riepilogo e schede entrano con una breve dissolve
 
 Il collegamento iniziale scorre dolcemente al percorso. Con `prefers-reduced-motion: reduce` entrate, barre, scorrimento e movimenti al passaggio del puntatore sono disabilitati; valori, pulsanti e schermate restano pienamente utilizzabili. L’indicatore di caricamento conserva la propria versione statica già prevista. Le animazioni usano soltanto CSS, senza dipendenze o chiamate esterne.
 
-## Pagina iniziale e catalogo reale
+## Pagina iniziale e anteprima della proposta
 
-L’apertura presenta il catalogo effettivamente restituito dal servizio: il numero degli strumenti, le categorie e i broker presenti sono calcolati sui dati verificati. Il diagramma conta gli strumenti e dichiara che non rappresenta pesi di investimento; non contiene rendimenti o allocazioni di esempio. Se i dati non sono disponibili, i conteggi sono sostituiti da un messaggio di verifica.
+L’apertura mostra «Anteprima illustrativa»: un esempio su 1.000 EUR prima dei costi, suddiviso in 60% azioni, 30% obbligazioni e 10% oro. Quote e importi servono unicamente a mostrare come leggere il risultato; non sono una raccomandazione, una selezione di ETF, ordini eseguibili o un calcolo sul profilo dell’utente. Il richiamo ai costi non attribuisce commissioni o spread a un broker. La nota visibile chiarisce che pesi, strumenti e costi della proposta effettiva dipenderanno da preferenze e broker. L’anteprima rimane consultabile anche quando i dati reali sono in verifica, mentre il pulsante della proposta conserva i propri controlli e blocchi.
 
 Tre pannelli spiegano cosa leggere nella proposta: distribuzione, costi e sovrapposizioni. Il percorso usa un unico pannello con partenza e broker affiancati su desktop e impilati su telefono. Parametri, selezioni manuali, requisiti dei piani e motivi di blocco restano quelli del servizio. Dopo il modulo iniziale, alcuni strumenti reali del catalogo sono presentati come esempi da conoscere, con collegamento al KID quando disponibile; non sono una raccomandazione personalizzata.

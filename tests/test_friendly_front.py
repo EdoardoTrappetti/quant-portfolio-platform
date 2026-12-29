@@ -33,6 +33,8 @@ class SimpleFrontTests(unittest.TestCase):
  def test_landing_does_not_compute_or_lead_with_performance(self):
   app=self.app();self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called();self.assertEqual(len(app.metric),0)
   self.assertTrue(any(r.label=='Da dove parti?' for r in app.radio));self.assertTrue(any(b.label=='Crea la mia proposta' for b in app.button))
+  self.assertTrue(any('Anteprima illustrativa' in x.value and 'È un esempio grafico' in x.value for x in app.markdown))
+  self.assertNotIn('proposal',app.session_state)
   self.assertFalse(any(x.label=='Metodo da esplorare' for x in app.selectbox))
   self.assertFalse(any(b.label=='Aggiorna i dati' for b in app.button))
   self.assertTrue(any('Ultimo aggiornamento dei dati: **28 dicembre 2026**' in x.value for x in app.markdown))
