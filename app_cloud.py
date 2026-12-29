@@ -1,4 +1,4 @@
-"""Streamlit Community Cloud entry point; no laptop tunnel or autostart needed."""
+"""Cloud entry point for investment planning and official purchasing-power education."""
 import os
 for _key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "LOKY_MAX_CPU_COUNT"):
     os.environ.setdefault(_key, "1")
