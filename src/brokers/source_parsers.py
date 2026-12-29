@@ -15,6 +15,21 @@ def one(pattern,text):
 def normal(text):return ' '.join(text.replace('\xa0',' ').replace('−','-').split())
 
 def tariff(key,doc):
+ if key=='tr_tariff' and doc.raw.lstrip().startswith(b'['):
+  # Nuxt's linked public page payload: read labelled price rows, never numeric offsets.
+  import json
+  data=json.loads(doc.raw)
+  def deref(value):
+   if not isinstance(value,int) or isinstance(value,bool) or not 0<=value<len(data):raise FormatError('tr_public_payload_reference_invalid')
+   return data[value]
+  prices=[];order_labels=[]
+  for node in data:
+   if not isinstance(node,dict) or not {'label','value'}<=set(node):continue
+   label=deref(node['label']);value=deref(node['value'])
+   if label=='Commissione di regolamento operazione':prices.append(value)
+   if label=="Commissione sull'ordine":order_labels.append(value)
+  if len(set(prices))!=1 or not order_labels or set(order_labels)!={'Gratis'}:raise FormatError('tr_public_tariff_scope_changed')
+  matched=one(r'^([\d.,]+)\s*€$',prices[0]);return {'default':flat(matched[1])}
  text=normal(doc.text());low=text.lower()
  if key=='tr_tariff':
   m=one(r'Commissione di regolamento operazione\s*([\d.,]+)\s*€',text)
@@ -33,13 +48,15 @@ def tariff(key,doc):
   tables=[t for t in soup.find_all('table') if re.search(r'ETF\s*\(\s*Euronext Milan',normal(t.get_text(' ',strip=True)),re.I) and len(t.find_all('table'))==0]
   if len(tables)!=1:raise FormatError('fineco_online_table_changed')
   rows=tables[0].find_all('tr');header=rows[0].find_all(['td','th'],recursive=False)
-  if len(header)<2 or 'Euronext Milan' not in header[0].get_text():raise FormatError('fineco_milan_column_changed')
+  columns=[i for i,c in enumerate(header) if re.search(r'ETF\s*\(\s*Euronext Milan',normal(c.get_text(' ',strip=True)),re.I)]
+  if len(columns)!=1:raise FormatError('fineco_milan_column_changed')
+  column=columns[0]
   standard=[];under=[]
   for row in rows[1:]:
    cells=[normal(c.get_text(' ',strip=True)) for c in row.find_all(['td','th'],recursive=False)]
    if len(cells)<2:continue
-   if cells[0]=='Commissioni':standard.append(cells[1])
-   if 'Under 30' in cells[0]:under.append(cells[1])
+   if cells[0]=='Commissioni' and len(cells)>column:standard.append(cells[column])
+   if 'Under 30' in cells[0] and len(cells)>column:under.append(cells[column])
   if len(standard)!=1 or len(under)!=1:raise FormatError('fineco_age_rows_changed')
   m=one(r'([\d.,]+)%\s*\(min\.?\s*([\d.,]+)\s*€\s*[-–]\s*max\.?\s*([\d.,]+)\s*€\)',standard[0])
   u=one(r'^([\d.,]+)\s*€$',under[0])

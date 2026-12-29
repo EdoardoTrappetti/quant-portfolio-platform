@@ -112,6 +112,8 @@ def availability(asset,identifier,*,root=ROOT,as_of=None):
         rows=[r for r in source.get('entries',[]) if r['isin']==asset['isin']]
         if fresh(source,today) and rows:
             row=next((r for r in rows if r.get('currency')=='EUR'),rows[0]);eur=row.get('currency')=='EUR';identity=not row.get('identity_review_required')
+            in_period=not row.get('list_valid_from') or row['list_valid_from']<=str(today)<row['list_valid_until']
+            if not in_period:return {**base,'source':source['source'],'observed_on':source['observed_on'],'message':'La lista promozionale disponibile riguarda un periodo precedente o successivo: conferma la disponibilità attuale nel conto.'}
             return {**base,'status':'public_listed' if eur and identity else 'needs_account_confirmation',
                 'public_listed':bool(eur and identity),'source':source['source'],'observed_on':source['observed_on'],
                 'evidence_sha256':source.get('evidence_sha256'),'source_sha256':source.get('source_sha256'),

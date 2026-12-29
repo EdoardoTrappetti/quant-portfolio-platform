@@ -10,12 +10,12 @@ import requests
 from src.brokers.official_sources import Document,FormatError,official
 from src.brokers import source_parsers as parsers
 from src.brokers.refresh_planning_sources import refresh,due,SOURCES,STATUS
-from src.brokers.planning_catalog import fee_evidence
+from src.brokers.planning_catalog import fee_evidence,availability
 ROOT=Path(__file__).resolve().parents[1]
 NOW=datetime(2026,12,29,tzinfo=timezone.utc)
 SC="Costi d'ordine - gettex e Xetra Per operazione 1,99 €"
 FI='''Foglio informativo conto corrente trading Fineco
-<table><tr><td>Azioni ETF (Euronext Milan - Xetra)</td><td>Canada</td></tr>
+<table><tr><td></td><td>Azioni ETF (Euronext Milan - Xetra)</td><td>Canada</td></tr>
 <tr><td>Commissioni</td><td>0,19% (min. 2,95€ - max 19€)</td><td>0,19% (min. 12,95€ - max 25€)</td></tr>
 <tr><td>Clienti Under 30 1</td><td>2,95€</td><td>12,95€</td></tr></table>'''
 DE='Basic / Active / Trader Custody Trackers Core Selection di ETF1,2,3 € 0,00 Altre borse2,3 € 2,00 ETF quotati su Tradegate. Se un ordine viene effettuato si applica una commissione di gestione di 1,00 euro per tutti i prodotti.'
@@ -90,6 +90,9 @@ class WeeklyBrokerTests(unittest.TestCase):
   self.assertEqual(float(first['order_fee']),0);self.assertEqual(first['promotion']['valid_until_exclusive'],'2027-01-01')
   later=fee_evidence('fineco_trading',root=self.root,as_of=date(2027,1,2),isin='LU0290355717')
   self.assertEqual(float(later['order_fee']),2.95)
+  catalog=json.loads((self.root/'config/investment_catalog_frontend.json').read_text())
+  asset=next(a for a in catalog['assets'] if a['isin']=='LU0290355717')
+  self.assertEqual(availability(asset,'fineco_trading',root=self.root,as_of=date(2027,1,2))['status'],'needs_account_confirmation')
  def test_official_domains_and_ambiguous_fee_are_rejected(self):
   for url in ('http://www.degiro.it','https://evil.test','https://www.degiro.it@localhost','https://127.0.0.1'):
    with self.assertRaises(ValueError):official(url)
@@ -131,3 +134,13 @@ class WeeklyReleaseTests(unittest.TestCase):
     report['pending_sources']=[];path.write_text(json.dumps(report))
     session.get.side_effect=[Mock(json=lambda:{'private':True}),Mock(json=lambda:[existing])]
     self.assertEqual(notify(root,session=session)['status'],'resolved');self.assertEqual(session.patch.call_args.kwargs['json']['state'],'closed')
+
+
+class PublicPagePayloadTests(unittest.TestCase):
+ def test_trade_republic_uses_labelled_rows_not_hardcoded_positions(self):
+  payload=[{'label':1,'value':2},'Commissione di regolamento operazione','1,00 €',{'label':4,'value':5},"Commissione sull'ordine",'Gratis']
+  doc=Document('https://traderepublic.com/it-it?openModal=pricing-scheme',json.dumps(payload).encode(),'public_linked_page_data','https://traderepublic.com/it-it/_payload.json')
+  self.assertEqual(parsers.tariff('tr_tariff',doc),{'default':[{'fixed_fee':'1.00'}]})
+  payload[2]='1,50 €';doc.raw=json.dumps(payload).encode();self.assertEqual(parsers.tariff('tr_tariff',doc)['default'][0]['fixed_fee'],'1.50')
+  payload[1]='Unrelated fee';doc.raw=json.dumps(payload).encode()
+  with self.assertRaises(FormatError):parsers.tariff('tr_tariff',doc)

@@ -119,10 +119,10 @@ def refresh(root=ROOT,session=None,*,fetcher=None,now=None,attempts=3,sleep=time
     'error_codes':r.get('errors',[])}
   targets=list(tariff_profiles(key,profiles)) if kind=='tariff' else []
   if r['status']=='verified':
-   doc=r['doc'];value=r['value'];suffix='.pdf' if doc.raw.startswith(b'%PDF') else '.html'
+   doc=r['doc'];value=r['value'];suffix='.pdf' if doc.raw.startswith(b'%PDF') else '.json' if doc.data_source else '.html'
    document=archive/(doc.sha+suffix);document.parent.mkdir(parents=True,exist_ok=True)
    if not document.exists():document.write_bytes(doc.raw)
-   entry.update(source=doc.url,sha256=doc.sha,local_document=str(document.relative_to(root)),method=doc.method)
+   entry.update(source=doc.url,data_source=doc.data_source,sha256=doc.sha,local_document=str(document.relative_to(root)),method=doc.method)
    if kind=='tariff':
     from .broker_database import OrderCostRule
     for p,variant in targets:
@@ -134,7 +134,7 @@ def refresh(root=ROOT,session=None,*,fetcher=None,now=None,attempts=3,sleep=time
       if row.get('minimum_order_value_exclusive'):continue
       if row['components']!=components:changed.append({'profile':p['id'],'before':row['components'],'after':components})
       row.update(components=components,observed_on=day,valid_from=day,source=doc.url,source_sha256=doc.sha,
-       local_document=entry['local_document'],review_required=False,verification_method='automatic_scoped_official_document')
+       local_document=entry['local_document'],data_source=doc.data_source,review_required=False,verification_method='automatic_scoped_official_document')
      p['expected_components']=components
      from decimal import Decimal
      if all(set(c)=={'fixed_fee'} for c in components):

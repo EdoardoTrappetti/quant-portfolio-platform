@@ -30,6 +30,7 @@ class Document:
  url:str
  raw:bytes
  method:str='public_https'
+ data_source:str|None=None
  @property
  def sha(self):return hashlib.sha256(self.raw).hexdigest()
  def text(self):
@@ -55,7 +56,14 @@ class Fetcher:
      size+=len(chunk)
      if size>MAX_BYTES:raise FetchError('document_too_large')
      chunks.append(chunk)
-    return Document(url,b''.join(chunks))
+    raw=b''.join(chunks)
+    if urlparse(url).hostname=='traderepublic.com' and 'openModal=pricing-scheme' in url:
+     soup=BeautifulSoup(raw,'html.parser')
+     links=[urljoin(url,node['src']) for node in soup.select('script[src]') if '_payload.json' in node['src']]
+     links=[link for link in links if urlparse(link).path=='/it-it/_payload.json']
+     if len(set(links))==1:
+      published=self.get(links[0]);return Document(url,published.raw,'public_linked_page_data',published.url)
+    return Document(url,raw)
   raise FetchError('too_many_redirects')
  def render(self,url):
   if not self.browser:raise FetchError('browser_unavailable')
