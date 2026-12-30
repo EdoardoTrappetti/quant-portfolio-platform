@@ -58,3 +58,4 @@ uvicorn==0.54.0
 websockets==17.3
 xlrd==2.0.2
 yfinance==1.7.0
+reportlab==5.2.0

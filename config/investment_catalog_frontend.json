@@ -639,7 +639,7 @@
       "leverage": 1,
       "inverse": false,
       "replacement_for": "IE00BDVPNG13",
-      "exposure_change_note": "Robotica e automazione: esposizione più ampia dell’AI pura di WTAI."
+      "exposure_change_note": "Robotica e automazione: esposizione pi\u00f9 ampia dell\u2019AI pura di WTAI."
     },
     {
       "isin": "IE00BYZK4776",
@@ -678,6 +678,98 @@
       "inverse": false,
       "replacement_for": "IE00BDBRDM35",
       "exposure_change_note": "Stessa categoria globale aggregate EUR hedged, fondo e portafoglio sottostante diversi."
+    },
+    {
+      "isin": "IE00BFMXXD54",
+      "ticker": "VUAA",
+      "provider_symbol": "VUAA.MI",
+      "name": "Vanguard S&P 500 UCITS ETF USD Acc",
+      "exposure": "us_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "MILAN",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.vanguard.co.uk/professional/product/etf/equity/9694/IE00BFMXXD54",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00BFMXXD54-ETFP.html",
+      "mapping_note": "EUR Milan reference listing verified by ISIN; previous Xetra provider series lacked sufficient or consistent early history. No prices repaired or filled."
+    },
+    {
+      "isin": "IE00BK5BQV03",
+      "ticker": "VGVF",
+      "provider_symbol": "VGVF.DE",
+      "name": "Vanguard FTSE Developed World UCITS ETF USD Acc",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.vanguard.co.uk/professional/product/etf/equity/9675/IE00BK5BQV03",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
+    },
+    {
+      "isin": "IE00BP3QZ601",
+      "ticker": "IWQU",
+      "provider_symbol": "IWQU.MI",
+      "name": "iShares Edge MSCI World Quality Factor UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "MILAN",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/270054/ishares-msci-world-quality-factor-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": false,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00BP3QZ601-ETFP.html",
+      "mapping_note": "EUR Milan reference listing verified by ISIN; previous Xetra provider series lacked sufficient or consistent early history. No prices repaired or filled.",
+      "exclusion_reason": "Historical source quality unresolved on Xetra and Milan references; no repaired or filled observations are used."
+    },
+    {
+      "isin": "IE00B8FHGS14",
+      "ticker": "MVOL",
+      "provider_symbol": "MVOL.MI",
+      "name": "iShares Edge MSCI World Minimum Volatility UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "exchange": "MILAN",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251382/ishares-msci-world-minimum-volatility-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00B8FHGS14-ETFP.html",
+      "mapping_note": "EUR Milan reference listing verified by ISIN; previous Xetra provider series lacked sufficient or consistent early history. No prices repaired or filled."
+    },
+    {
+      "isin": "IE00B53L3W79",
+      "ticker": "SXRT",
+      "provider_symbol": "SXRT.DE",
+      "name": "iShares Core EURO STOXX 50 UCITS ETF EUR (Acc)",
+      "exposure": "europe_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "exchange": "XETRA",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253712/ishares-euro-stoxx-50-b-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false
     }
   ],
   "exposures": {
@@ -787,7 +879,7 @@
       ]
     },
     "healthcare_equity": {
-      "label": "Salute e sanità USA",
+      "label": "Salute e sanit\u00e0 USA",
       "aliases": [
         "healthcare",
         "salute",
@@ -795,7 +887,7 @@
       ]
     },
     "energy_equity": {
-      "label": "Società energetiche USA",
+      "label": "Societ\u00e0 energetiche USA",
       "aliases": [
         "energetico",
         "energia",
@@ -810,7 +902,7 @@
       ]
     },
     "italy_government_bonds": {
-      "label": "Bond governativi Italia 1–3 anni",
+      "label": "Bond governativi Italia 1\u20133 anni",
       "aliases": [
         "bond italia",
         "btp",
@@ -818,7 +910,7 @@
       ]
     },
     "us_government_bonds": {
-      "label": "Bond governativi USA 3–7 anni",
+      "label": "Bond governativi USA 3\u20137 anni",
       "aliases": [
         "bond usa",
         "treasury",
@@ -883,7 +975,7 @@
       ]
     },
     "eurozone_inflation_linked_bonds": {
-      "label": "Bond governativi Eurozona indicizzati all’inflazione",
+      "label": "Bond governativi Eurozona indicizzati all\u2019inflazione",
       "aliases": [
         "inflation linked",
         "obbligazioni indicizzate inflazione",

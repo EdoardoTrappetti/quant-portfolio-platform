@@ -238,6 +238,27 @@ class SimpleFrontTests(unittest.TestCase):
 
 
 
+
+ def test_catalog_selection_restricts_the_request_without_automatic_calculation(self):
+  app=self.app()
+  for ident in (A,B):
+   app.session_state['catalog_selection_pending']={'asset_id':ident,'broker':'trade_republic','action':'add'}
+   app.run();self.assertEqual(len(app.exception),0);self.backend.plan.assert_not_called()
+  chosen=next(w for w in app.multiselect if w.key=='selected_etfs_trade_republic')
+  self.assertEqual(chosen.value,[A,B])
+  self.button(app,'Crea la mia proposta').click().run()
+  self.assertEqual(self.backend.plan.call_args.args[0]['asset_ids'],[A,B])
+ def test_pdf_export_keeps_the_request_of_the_displayed_proposal(self):
+  with patch('src.dashboard.investment_app.build_pdf',return_value=b'%PDF-fixture') as export:
+   app=self.app();self.button(app,'Crea la mia proposta').click().run()
+   next(w for w in app.number_input if w.key=='amount_True').set_value(20000).run()
+   self.assertEqual(len(app.exception),0);self.assertEqual(self.backend.plan.call_count,1)
+   self.assertEqual(export.call_args.args[1]['capital'],10000)
+   self.assertTrue(any(b.label=='Scarica la proposta in PDF' for b in app.download_button))
+ def test_unknown_catalog_trigger_does_not_open_an_instrument(self):
+  with patch('src.dashboard.investment_app.render_catalog_carousel',return_value='not-a-catalog-asset'),patch('src.dashboard.investment_app.instrument_dialog') as dialog:
+   app=self.app();self.assertEqual(len(app.exception),0);dialog.assert_not_called();self.backend.plan.assert_not_called()
+
 class ViewModelTests(unittest.TestCase):
  def test_last_update_uses_verified_snapshot_date_with_italian_format(self):
   from src.dashboard.investment_app import last_data_update

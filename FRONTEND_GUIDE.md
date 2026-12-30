@@ -156,3 +156,25 @@ Per aggiornare manualmente solo questa fonte pubblica:
 La sezione «Quanto valgono i tuoi risparmi nel tempo?» è raccolta in un riquadro lavanda chiaro. Importo sul conto, potere d’acquisto finale e variazione reale usano gli stessi dati e lo stesso periodo già verificati. La nuova formulazione non modifica indici, arrotondamenti o calcolo dell’inflazione.
 
 Il catalogo usa un componente nativo Streamlit senza librerie esterne, scorrimento automatico o cattura della rotella verticale. Lo scorrimento resta orizzontale soltanto quando lo sceglie l’utente; il gesto verticale continua a muovere la pagina. Tab raggiunge i documenti; con il riquadro a fuoco, frecce e Home/End navigano nell’elenco. I comandi rispettano la preferenza di movimento ridotto e vengono disabilitati ai due estremi. I campi sono escapati e i link accettano solo HTTP(S). L’apertura dei KID e lo scorrimento non inviano selezioni né richieste di allocazione al servizio.
+
+
+## Schede degli strumenti e selezione
+
+Un clic sulla scheda o su «Scopri e scegli» apre una finestra con obiettivo/indice, costi del fondo, rischi principali, indicatore SRI del KID, durata raccomandata e documento ufficiale. Il collegamento al KID rimane separato. I pulsanti selezionano o rimuovono uno strumento; soltanto «Crea la mia proposta» avvia il calcolo. La selezione limita l’universo e non impone un peso positivo per ogni ETF. Disponibilità e conferme del broker restano quelle del motore esistente. Una selezione da dialogo viene applicata nel successivo giro della pagina, prima di creare i widget, e resta distinta per piano broker.
+
+Il catalogo operativo comprende 27 strumenti: aggiunti VUAA (Milano), VGVF (Xetra), MVOL (Milano) e SXRT (Xetra). Per ciascuno sono archiviati KID, composizione completa e prezzi verificati. IWQU/IS3Q resta escluso: le serie candidate presentavano anomalie o lacune storiche. Nessun dato è stato interpolato o corretto per far passare i controlli. I vecchi archivi prezzi e i precedenti esperimenti non vengono sovrascritti.
+
+## Riepilogo PDF
+
+«Scarica la proposta in PDF» sostituisce il TXT nell’interfaccia. Il report riporta logo, data/profilo/broker/orizzonte, allocazione, costi di scenario e informazioni essenziali di ogni strumento con peso positivo. Costi di gestione, transazioni interne del fondo e negoziazione sul broker restano separati; non viene applicata una seconda sottrazione alle performance. I link rimandano ai KID ufficiali, con data e impronta del documento. Le sintesi SRI e durata usano soltanto frasi esplicite del documento verificato: dati assenti o ambigui restano non disponibili, senza dedurli dal profilo dell’utente. Il PDF conserva i dati e le preferenze della proposta mostrata, anche dopo modifiche al modulo o aggiornamenti del catalogo. Non effettua nuovi download o ricalcoli durante l’esportazione.
+
+```sh
+.venv/bin/python -m streamlit run app.py
+.venv/bin/python -m unittest discover -s tests -p test_proposal_pdf.py
+```
+
+Da un riepilogo JSON già salvato dal servizio:
+
+```sh
+.venv/bin/python -m src.dashboard.proposal_pdf --proposal percorso/response.json --output io_investo_la_tua_proposta.pdf
+```

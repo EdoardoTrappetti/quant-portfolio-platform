@@ -1,8 +1,12 @@
-"""Read-only catalog navigation; never sends selections or trades to Python."""
+"""Catalog navigation and instrument-detail triggers; never submits trades."""
 import streamlit as st
 
 JAVASCRIPT = r"""
 export default function(component) {
+    const oldHosts = [...component.parentElement.querySelectorAll('.catalog-host')];
+    const savedPosition = oldHosts[0]?.querySelector('.instrument-rail')?.scrollLeft ?? Number(component.parentElement.dataset.catalogScroll || 0);
+    // Rendering may repeat after a Streamlit data update; own exactly one DOM tree.
+    oldHosts.forEach(old => { old.dispatchEvent(new Event('io-investo:dispose')); old.remove(); });
     const host = document.createElement('div');
     host.className = 'catalog-host';
     // Python constructs this markup from escaped fields and HTTP(S)-only KID links.
@@ -43,19 +47,38 @@ export default function(component) {
     }, {signal: abort.signal});
     const observer = new ResizeObserver(schedule);
     observer.observe(rail);
+    rail.scrollLeft = Number.isFinite(savedPosition) ? Math.max(0, savedPosition) : 0;
+    host.addEventListener('click', event => {
+        const card = event.target.closest('.instrument-card');
+        if (!card || event.target.closest('a')) return;
+        component.setTriggerValue('open_asset', card.dataset.assetId);
+    }, {signal: abort.signal});
     schedule();
-    return () => {
+    let disposed = false;
+    const dispose = () => {
+        if (disposed) return;
+        disposed = true;
+        component.parentElement.dataset.catalogScroll = String(rail.scrollLeft);
         abort.abort();
         observer.disconnect();
         cancelAnimationFrame(frame);
         host.remove();
     };
+    host.addEventListener('io-investo:dispose', dispose, {once:true});
+    return dispose;
 }
 """
 
 _carousel = st.components.v2.component('io_investo_catalog_carousel', js=JAVASCRIPT, isolate_styles=False)
 
 
+def _on_open_asset_change():
+    payload=st.session_state.get('catalog_carousel') or {}
+    ident=payload.get('open_asset')
+    if isinstance(ident,str):st.session_state['catalog_open_requested']=ident
+
+
 def render(markup):
     """Only pass catalog_spotlight's escaped markup, never raw user HTML."""
-    _carousel(data={'markup':markup},key='catalog_carousel',width='stretch',height='content')
+    result=_carousel(data={'markup':markup},key='catalog_carousel',width='stretch',height='content',on_open_asset_change=_on_open_asset_change)
+    return st.session_state.pop('catalog_open_requested',None) or getattr(result,'open_asset',None)

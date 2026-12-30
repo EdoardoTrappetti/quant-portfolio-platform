@@ -116,6 +116,31 @@
       "tracks": "Obbligazioni globali con copertura in euro",
       "summary": "Obbligazioni governative e societarie globali, con copertura valutaria verso l’euro.",
       "main_risk": "La copertura riduce il rischio di cambio ma non elimina i rischi di tasso, credito e prezzo."
+    },
+    "IE00BFMXXD54": {
+      "tracks": "S&P 500",
+      "summary": "Replica le grandi società quotate negli Stati Uniti. È un’alternativa ad altri ETF sullo stesso indice, non una nuova esposizione indipendente.",
+      "main_risk": "Rischio delle azioni statunitensi, concentrazione sulle società maggiori e oscillazioni del cambio."
+    },
+    "IE00BK5BQV03": {
+      "tracks": "FTSE Developed Index",
+      "summary": "Azioni di imprese grandi e medie dei paesi sviluppati. Non include tutti i mercati emergenti e può sovrapporsi a ETF su MSCI World.",
+      "main_risk": "Rischio dei mercati azionari sviluppati, concentrazione geografica e valute sottostanti."
+    },
+    "IE00BP3QZ601": {
+      "tracks": "MSCI World Sector Neutral Quality Index",
+      "summary": "Seleziona società dei paesi sviluppati secondo criteri di qualità degli utili e dei bilanci.",
+      "main_risk": "Esposizione a un singolo stile di investimento e rischio azionario. La serie storica di riferimento richiede revisione: non è selezionabile."
+    },
+    "IE00B8FHGS14": {
+      "tracks": "MSCI World Minimum Volatility Index",
+      "summary": "Seleziona azioni dei paesi sviluppati con un metodo che cerca di ridurre la volatilità dell’indice. Il nome non garantisce prezzi stabili o protezione del capitale.",
+      "main_risk": "Rischio azionario, valute sottostanti e possibilità che il metodo di selezione non riduca le oscillazioni come atteso."
+    },
+    "IE00B53L3W79": {
+      "tracks": "EURO STOXX 50",
+      "summary": "Replica 50 grandi società dell’Eurozona. Non rappresenta l’intero mercato europeo.",
+      "main_risk": "Rischio azionario e concentrazione su un gruppo ristretto di grandi imprese dell’Eurozona."
     }
   }
 }

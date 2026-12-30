@@ -12,6 +12,7 @@ from ..data_collection.etf_universe_pipeline import load_catalog,asset_id,digest
 from ..operations.investment_workflow import run
 from ..portfolio.personalized_allocation import load_profile
 from ..portfolio.fund_descriptions import describe
+from ..etf.kid_summary import verified_summary
 ROOT=Path(__file__).resolve().parents[2]
 
 class ServiceError(ValueError):
@@ -50,7 +51,7 @@ class InvestmentService:
             a=self.assets[row['asset_id']]
             rows.append({k:row.get(k) for k in ('asset_id','isin','ticker','name','exposure','product_type','eligible_for_planning','broker_public_listed','broker_account_eligibility','replacement_for','exposure_change_note') }|
                 {'label':self.catalog['exposures'][a['exposure']]['label'],'annual_cost_percent':row['kid']['annual_percent'],'annual_management_administration_percent':row['kid']['annual_percent'],'annual_internal_transaction_percent':row['kid'].get('internal_transaction_percent'),
-                 'kid_source':row['kid']['source'],'kid_date':row['kid']['document_date'],
+                 'kid_source':row['kid']['source'],'kid_date':row['kid']['document_date'],'kid_summary':verified_summary(row['kid'],a['isin'],self.root),
                  'composition_date':(row['composition'] or {}).get('holdings_date'),'composition_scope':row['composition_scope']})
         brokers=[]
         if (self.root/'config/broker_profiles.json').is_file():
@@ -151,7 +152,7 @@ class InvestmentService:
             profile=profile,exposures=exposures,choices=choices,root=self.root,output_root=job/'runs',gamma=gamma,max_weight=cap,
             horizon_years=horizon,inflation=inflation,window=window,dynamics=dynamics,**options)
         raw=json.loads(Path(summary['allocation']).read_text());(job/'advanced.json').write_text(json.dumps(raw,allow_nan=False))
-        view=self.present(raw,ident);(job/'response.json').write_text(json.dumps(view,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
+        view=self.present(raw,ident);view['preferences']={'mode':mode,'horizon_years':horizon,'max_weight':cap,'capital':capital,'contribution':contribution};(job/'response.json').write_text(json.dumps(view,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
         if raw['status']!='ok':
             if raw.get('operational_checks',{}).get('recent_quotes_status')=='unavailable':
                 raise ServiceError(503,'RECENT_QUOTES_UNAVAILABLE','I prezzi recenti non sono disponibili o richiedono una verifica. Riprova più tardi.',{'id':ident})
@@ -165,7 +166,7 @@ class InvestmentService:
             portfolio.append({'asset_id':row['asset_id'],'isin':m['isin'],'ticker':m['ticker'],'name':m['name'],'exposure':m['exposure'],
                 'label':self.catalog['exposures'][m['exposure']]['label'],'weight':row['weight'],'amount_eur':row['value'],
                 'quantity_model_units':row['quantity_model_units'],'quantity_is_executable':False,
-                'annual_cost_percent':m['kid']['annual_percent'],'annual_management_administration_percent':m['kid']['annual_percent'],'annual_internal_transaction_percent':m['kid'].get('internal_transaction_percent'),'kid_source':m['kid']['source'],'kid_date':m['kid']['document_date'],
+                'annual_cost_percent':m['kid']['annual_percent'],'annual_management_administration_percent':m['kid']['annual_percent'],'annual_internal_transaction_percent':m['kid'].get('internal_transaction_percent'),'kid_source':m['kid']['source'],'kid_date':m['kid']['document_date'],'kid_summary':verified_summary(m['kid'],a['isin'],self.root),
                 'description':describe(a,self.root),'replacement_note':a.get('exposure_change_note')})
         return {'schema_version':1,'id':ident,'status':'proposal_ready','as_of':raw['as_of'],'profile':raw['profile'],
             'currency':'EUR','portfolio':portfolio,'cash_target':0,'cash_after':raw['cash_after'],'decision':raw['allocation']['decision'],

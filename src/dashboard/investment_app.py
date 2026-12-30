@@ -14,6 +14,8 @@ from ..api.transaction_history import export_csv
 from ..operations.frontend_update import status as update_status,ACTIVE
 from .savings_education import render as render_savings_education
 from .catalog_carousel import render as render_catalog_carousel
+from .instrument_details import details as instrument_details,show as instrument_dialog,apply_pending
+from .proposal_pdf import build_pdf
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction,benefits,catalog_spotlight
 from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
 ROOT=Path(__file__).resolve().parents[2]
@@ -148,26 +150,12 @@ def render_result(result,request):
     strategy_statistics(result,request)
     st.subheader('E adesso?')
     st.write('Prenditi il tempo per valutare la distribuzione e i costi. Se decidi di procedere, cerca gli stessi strumenti nel tuo conto e controlla l’anteprima dell’ordine. Qui non viene effettuato alcun acquisto.')
-    st.download_button('Scarica il riepilogo',summary(result),file_name='io_investo_la_tua_proposta.txt',mime='text/plain',key='save_summary')
+    st.download_button('Scarica la proposta in PDF',build_pdf(result,request),file_name='io_investo_la_tua_proposta.pdf',mime='application/pdf',key='save_summary',on_click='ignore')
     link(advanced,label='Vedi lo storico delle operazioni simulate',icon=':material/query_stats:')
 
 
 def fund_card(row,broker=None):
-    info=row.get('description') or {}
-    st.markdown('**'+row['name']+'**')
-    if info.get('tracks'):st.write('**Cosa segue:** '+info['tracks'])
-    if info.get('summary'):st.write(info['summary'])
-    if info.get('main_risk'):st.write('**Da considerare:** '+info['main_risk'])
-    st.write(row.get('product_type',info.get('product_type','ETF'))+' · ISIN '+row['isin'])
-    if info.get('distribution_policy')=='Accumulating':st.write('I proventi vengono reinvestiti nel fondo.')
-    elif info.get('distribution_policy')=='Distributing':st.write('Lo strumento può distribuire proventi.')
-    if info.get('trading_currency'):st.write('Quotazione di riferimento: '+info['trading_currency']+'. '+info.get('currency_note',''))
-    if row.get('annual_management_administration_percent') is not None:st.write('Gestione e amministrazione: '+str(row['annual_management_administration_percent'])+'% all’anno, già nel valore del fondo.')
-    if broker:
-        state=row.get('broker_availability',{}).get(broker,{})
-        st.write(state.get('message','Disponibilità da verificare nel conto.'))
-        if state.get('broker_ticker'):st.write('Ticker sul broker: **'+state['broker_ticker']+'** · Prezzo di riferimento: '+row['ticker']+'. Cerca sempre per ISIN.')
-    if row.get('kid_source'):st.markdown('[Leggi il KID ufficiale]('+row['kid_source']+')')
+    instrument_details(row,broker)
 
 
 def home():
@@ -234,9 +222,11 @@ def home():
                 st.write('Se possiedi uno strumento fuori catalogo, occorre valutarlo separatamente: non lo omettiamo dal conto.')
                 invalid_account=st.checkbox('Possiedo anche strumenti non presenti in questo elenco',value=any(q>0 and k not in holding_byid for k,q in saved.get('account',{}).get('positions',{}).items()),key='other_holdings')
                 if invalid_account:st.info('Questa proposta non può rappresentare il conto completo. Prima va verificata anche quella parte: non generiamo pesi ignorandola.')
-        with st.expander('Vuoi scegliere tu le aree o gli strumenti?'):
-            custom=st.toggle('Scelgo i singoli ETF da confrontare',value=bool(saved.get('asset_ids')),key='custom_areas')
-            selected_ids=st.multiselect('Quali strumenti vuoi considerare?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=[i for i in saved.get('asset_ids',[]) if i in byid],key='selected_etfs_'+broker,placeholder='Cerca per nome o ticker') if custom else []
+        feedback=apply_pending(data,broker)
+        if feedback:st.session_state['catalog_selection_feedback']=feedback
+        with st.expander('Vuoi scegliere tu le aree o gli strumenti?',expanded=bool(st.session_state.get('custom_areas'))):
+            custom=st.toggle('Scelgo i singoli ETF da confrontare',key='custom_areas',**({} if 'custom_areas' in st.session_state else {'value':bool(saved.get('asset_ids'))}))
+            selected_ids=st.multiselect('Quali strumenti vuoi considerare?',list(byid),format_func=lambda x:f"{byid[x]['ticker']} · {byid[x]['name']}",default=None if 'selected_etfs_'+broker in st.session_state else [i for i in saved.get('asset_ids',[]) if i in byid],key='selected_etfs_'+broker,placeholder='Cerca per nome o ticker') if custom else []
             if custom:st.write('Ottimizziamo soltanto su questi strumenti. Puoi scegliere più ETF della stessa categoria; alcuni possono ricevere peso zero.')
             if assets:
                 with st.expander('Cosa contengono questi strumenti?'):
@@ -307,10 +297,14 @@ def home():
         old_request=st.session_state['proposal_request']
         if fingerprint(old_request)!=fingerprint(request):st.info('Hai modificato le preferenze. La proposta qui sotto resta quella precedente: premi “Crea la mia proposta” per aggiornarla.')
         render_result(st.session_state['proposal'],old_request)
-    else:
-        spotlight=catalog_spotlight(data)
-        if spotlight:render_catalog_carousel(spotlight)
-        link(method,label='Scopri il metodo e le fonti',icon=':material/lightbulb:')
+    feedback=st.session_state.pop('catalog_selection_feedback',None)
+    if feedback:st.success(feedback+' Puoi continuare a esplorare il catalogo o tornare al modulo per creare la proposta.')
+    spotlight=catalog_spotlight(data,selected)
+    if spotlight:
+        open_asset=render_catalog_carousel(spotlight)
+        catalog_rows={a['asset_id']:a for a in data['assets']}
+        if isinstance(open_asset,str) and open_asset in catalog_rows:instrument_dialog(catalog_rows[open_asset],broker,selected)
+    link(method,label='Scopri il metodo e le fonti',icon=':material/lightbulb:')
     footer()
 
 

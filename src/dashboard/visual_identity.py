@@ -76,12 +76,12 @@ def benefits():
     return '<section class="benefit-deck" id="cosa-ti-mostriamo" aria-label="Cosa puoi capire con Io Investo">'+''.join(cards)+'</section>'
 
 
-def catalog_spotlight(data):
+def catalog_spotlight(data,selected_ids=None):
     """All verified catalog entries, escaped for the read-only horizontal carousel."""
     if not data or not data.get('assets'):return ''
     from urllib.parse import urlsplit
     from .presentation import human_label
-    assets=data['assets'];chosen=[]
+    assets=data['assets'];chosen=[];selected=set(selected_ids or [])
     for exposure in ('developed_equity','eurozone_government_bonds','gold','developed_small_cap_equity'):
         match=next((i for i,a in enumerate(assets) if a.get('exposure')==exposure),None)
         if match is not None and match not in chosen:chosen.append(match)
@@ -93,7 +93,7 @@ def catalog_spotlight(data):
         try:valid_source=urlsplit(source).scheme.lower() in ('https','http') and bool(urlsplit(source).netloc)
         except ValueError:valid_source=False
         document=('<a href="'+html.escape(source,quote=True)+'" target="_blank" rel="noopener noreferrer">Leggi il KID</a>' if valid_source else '<span class="instrument-document-note">Documento non disponibile</span>')
-        cards.append('<article class="instrument-card" role="listitem" data-asset-id="'+e('asset_id')+'"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+html.escape(human_label(asset.get('exposure'),asset.get('label',asset['name'])))+'</h3><p>'+e('name')+'</p>'+document+'</article>')
+        cards.append('<article class="instrument-card'+(' instrument-selected' if asset.get('asset_id') in selected else '')+'" role="listitem" data-asset-id="'+e('asset_id')+'"><div class="instrument-top"><strong>'+e('ticker')+'</strong><span>'+e('product_type','ETF')+'</span></div><h3>'+html.escape(human_label(asset.get('exposure'),asset.get('label',asset['name'])))+'</h3><p>'+e('name')+'</p><div class="instrument-actions"><button type="button" class="instrument-open" aria-label="Scopri '+e('ticker')+'">'+('Nella tua selezione' if asset.get('asset_id') in selected else 'Scopri e scegli')+'</button>'+document+'</div></article>')
     arrow=lambda path:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
     return ('<section class="catalog-spotlight" aria-labelledby="catalog-title"><div class="section-intro"><span class="kicker">Il catalogo</span><h2 id="catalog-title">Scopri gli strumenti prima di scegliere</h2><p>Sfoglia tutti gli ETF e gli ETC del catalogo. La disponibilità dipende dal broker.</p></div>'
         '<div class="catalog-navigation"><p id="catalog-help">Scorri le schede con il dito, il trackpad o le frecce.</p><div class="catalog-controls"><span class="catalog-position" aria-live="polite" aria-atomic="true">'+str(len(cards))+' strumenti</span>'

@@ -58,5 +58,25 @@
   "IE00BG47KH54": {
     "url": "https://fund-docs.vanguard.com/ie00bg47kh54_priipskid_it.pdf",
     "reviewed_on": "2026-12-10"
+  },
+  "IE00BFMXXD54": {
+    "url": "https://fund-docs.vanguard.com/ie00bfmxxd54_priipskid_it.pdf",
+    "reviewed_on": "2026-12-30"
+  },
+  "IE00BK5BQV03": {
+    "url": "https://fund-docs.vanguard.com/ie00bk5bqv03_priipskid_it.pdf",
+    "reviewed_on": "2026-12-30"
+  },
+  "IE00BP3QZ601": {
+    "url": "https://www.ishares.com/gls-download/literature/kiid/eu-priips-ishares-edge-msci-world-quality-factor-ucits-etf-usd-acc-ie00bp3qz601-it.pdf",
+    "reviewed_on": "2026-12-30"
+  },
+  "IE00B8FHGS14": {
+    "url": "https://www.ishares.com/gls-download/literature/kiid/eu-priips-ishares-edge-msci-world-minimum-volatility-ucits-etf-usd-acc-ie00b8fhgs14-it.pdf",
+    "reviewed_on": "2026-12-30"
+  },
+  "IE00B53L3W79": {
+    "url": "https://www.ishares.com/gls-download/literature/kiid/eu-priips-ishares-core-euro-stoxx-50-ucits-etf-eur-acc-ie00b53l3w79-it.pdf",
+    "reviewed_on": "2026-12-30"
   }
 }
