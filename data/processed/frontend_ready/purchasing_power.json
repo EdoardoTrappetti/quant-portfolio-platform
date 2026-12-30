@@ -516,13 +516,13 @@
     }
   },
   "reference_backtest": {
-    "start": "2024-06",
+    "start": "2025-01",
     "end": "2026-11",
-    "months": 30,
+    "months": 23,
     "requested_start": "2023-12",
     "model_as_of": "2026-12-28",
     "universe": "All currently eligible catalog instruments; actual selected strategy may have a different common period",
-    "first_execution": "2024-06-03",
+    "first_execution": "2025-01-02",
     "final_valuation": "2026-12-01"
   },
   "scope": "Educational retrospective purchasing power from monthly average price levels, not an investment simulation or point-in-time trading input"
