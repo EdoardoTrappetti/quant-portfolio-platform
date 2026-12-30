@@ -193,3 +193,5 @@ I nuovi temi azionari concorrono sia al limite azionario sia al limite aggregato
 .venv/bin/python -m unittest discover -s tests -p test_broad_catalog.py
 .venv/bin/python -m streamlit run app.py
 ```
+
+Con il catalogo completo di 50 strumenti, il periodo comune attuale con training sufficiente è gennaio 2025 – novembre 2026 (23 mesi). Il grafico educativo è allineato a questo intervallo senza rinnovare le date di acquisizione o pubblicazione degli indici. Una selezione diversa può consentire una simulazione più lunga. I backtest precedenti restano invariati.
