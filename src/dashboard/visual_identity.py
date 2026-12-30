@@ -1,22 +1,67 @@
-"""Soft violet and sage identity: appearance never enters the investment request."""
+"""Base benchmark and petrol/sage preview; appearance never enters financial inputs."""
 import html
+import re
 
 THEMES = {
-    'Viola morbido · salvia': {
+    'Base': {
         'description': 'Viola morbido, sfondi caldi e dettagli salvia.',
         'ink': '#382d40', 'muted': '#6b5e70', 'accent': '#7255a5', 'accent2': '#567563',
-        'paper': '#fcfaf7', 'soft': '#eee7f5', 'soft2': '#f5f0f7', 'line': '#e4dde5', 'radius': '26px',
+        'paper': '#fcfaf7', 'soft': '#eee7f5', 'soft2': '#f5f0f7', 'line': '#e4dde5', 'grid': '#ece5ee', 'radius': '26px',
         'palette': ['#7255a5','#6e9184','#b4889b','#6f8eab','#b69a62','#8c7c9a','#59877f','#a1b5a2','#b77f70','#7c8aa4'],
     },
-
+    'Petrolio e salvia': {
+        'description': 'Blu petrolio, verde salvia e bianco caldo.',
+        'ink': '#183a40', 'muted': '#526b6b', 'accent': '#125e68', 'accent2': '#52745e',
+        'paper': '#fbfaf6', 'soft': '#e5efeb', 'soft2': '#f0f4ed', 'line': '#d8e2dc', 'grid': '#e3e9e2', 'radius': '26px',
+        'palette': ['#125e68','#83a58d','#748fa3','#b6a170','#65857b','#94a7b3','#9b8a6c','#466e77','#b7c3ad','#7c9a92'],
+    },
 }
-DEFAULT_THEME = next(iter(THEMES))
+DEFAULT_THEME = 'Petrolio e salvia'
 RISK_MESSAGE = 'Investire i tuoi risparmi può essere rischioso. Cerchiamo di ridurre quel rischio con scelte più consapevoli, senza poterlo eliminare o garantire risultati.'
 
 
 def theme_variables(name):
     theme=THEMES.get(name,THEMES[DEFAULT_THEME])
     return ':root {'+';'.join('--'+k+':'+v for k,v in theme.items() if isinstance(v,str) and k!='description')+';}'
+
+
+# Keep the benchmark CSS unchanged, including small decorative details and motion.
+# This map recolors only literal colors; layout, content and animations are shared.
+PETROL_COLORS = {
+ '382d40':'183a40','6b5e70':'526b6b','7255a5':'125e68','567563':'52745e',
+ 'fcfaf7':'fbfaf6','eee7f5':'e5efeb','f5f0f7':'f0f4ed','e4dde5':'d8e2dc','ece5ee':'e3e9e2',
+ 'eee5f1':'dfece5','7d60ab':'276f78','62458f':'0e4a53','e8dfec':'d7e3dd',
+ 'f0e5f7':'dcebe5','f6f0f8':'edf3ef','f5f5ee':'f8f6ec','e2d4ef':'d0e4dd',
+ 'f1edf3':'edf2ec','e0d7e5':'d4e0d7','5a4267':'355c55','baa5ca':'a4c0af',
+ '9c87af':'6a9992','a08bae':'759b93','8d799c':'6f948d','65596c':'526b6b',
+ '9bb2a0':'8aa58b','8264a8':'125e68','bca9ce':'acc6bb','b69cc9':'91aa93',
+ 'd7cbdc':'ccdbd0','b9a7ce':'97b5ac','e1d7e8':'d2e0d8','dcd0e8':'c8dad0',
+ 'f3edf8':'eaf1ec','fffdfb':'fffdf8','faf8fc':'f5f7ef','f1ede8':'eef1e8',
+ 'd5c7e4':'c0d3ca','e5dfd9':'d8e2dc','f1ebf4':'eef3eb',
+}
+
+
+def theme_styles(css,name):
+    """Render either the exact benchmark or the reversible color-only preview."""
+    name=name if name in THEMES else DEFAULT_THEME
+    if name!='Base':
+        def recolor(match):
+            prefix,color,alpha=match.groups()
+            return prefix+PETROL_COLORS.get(color.lower(),color)+(alpha or '')
+        css=re.sub(r'(#|%23)([a-fA-F0-9]{6})([a-fA-F0-9]{2})?',recolor,css)
+        css=re.sub(r'#fff\b','#fffdf9',css,flags=re.I)
+        # Native controls use the same palette as the custom cards and charts.
+        css+='''
+        [data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="select"]>div {background-color:var(--soft2)!important;color:var(--ink)!important;}
+        [data-baseweb="tag"] {background:var(--soft)!important;color:var(--ink)!important;}
+        [data-baseweb="popover"],[data-baseweb="menu"] {background:var(--paper)!important;color:var(--ink)!important;}
+        [data-baseweb="menu"] [aria-selected="true"] {background:var(--soft)!important;}
+        [data-baseweb="radio"]:has(input:checked)>div:first-child {background-color:var(--accent)!important;border-color:var(--accent)!important;}
+        [data-testid="stPopoverButton"] {color:var(--ink);border-color:var(--line);}
+        [data-testid="stPopoverButton"]:hover,[data-testid="stPopoverButton"][aria-expanded="true"] {background:var(--soft)!important;border-color:var(--accent)!important;}
+        [data-testid="stRadioCaption"] {opacity:1!important;}
+        '''
+    return css+theme_variables(name)
 
 
 def compass():

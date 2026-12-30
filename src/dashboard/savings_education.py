@@ -37,13 +37,14 @@ def _render(root):
     approximate=lambda v:euros(round(v/10)*10) if amount>=1000 else euros(v,2)
     change_label='Potere d’acquisto perso' if difference>0 else ('Potere d’acquisto guadagnato' if difference<0 else 'Variazione del potere d’acquisto')
     st.markdown('<div class="savings-summary"><div><span>Importo sul conto</span><strong>'+html.escape(euros(amount))+'</strong><p>La somma resta invariata.</p></div><div><span>Potere d’acquisto finale</span><strong>≈ '+html.escape(approximate(final))+'</strong><p>In euro di '+html.escape(month_label(start))+'.</p></div><div><span>'+change_label+'</span><strong>≈ '+html.escape(approximate(abs(difference)))+'</strong><p>Nel periodo analizzato.</p></div></div>',unsafe_allow_html=True)
+    theme=THEMES.get(st.session_state.get('site_palette',DEFAULT_THEME),THEMES[DEFAULT_THEME])
     frame=pd.DataFrame([{'Data':r['month']+'-01','Valore':r['nominal'],'Lettura':'Saldo in euro'} for r in rows]+[{'Data':r['month']+'-01','Valore':r['real'],'Lettura':'Potere d’acquisto'} for r in rows])
     frame['Importo']=[euros(value,2) for value in frame['Valore']]
     chart=alt.Chart(frame).mark_line(strokeWidth=3).encode(
         x=alt.X('Data:T',title=None,axis=alt.Axis(values=[alt.DateTime(year=int(rows[i]['month'][:4]),month=int(rows[i]['month'][5:]),date=1,utc=True) for i in (0,len(rows)//2,len(rows)-1)],labelFlush=True,labelBound=True,labelOverlap='greedy',labelExpr="['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'][month(datum.value)]+' '+year(datum.value)")),y=alt.Y('Valore:Q',title='Euro',axis=alt.Axis(labelExpr="replace(format(datum.value, ',.0f'), regexp(',', 'g'), '.')"),scale=alt.Scale(domain=[0,max(amount,max(r['real'] for r in rows))*1.05])),
-        color=alt.Color('Lettura:N',scale=alt.Scale(domain=['Saldo in euro','Potere d’acquisto'],range=['#6e9184',THEMES[DEFAULT_THEME]['accent']]),legend=alt.Legend(title=None,orient='bottom',columns=1,direction='vertical')),
+        color=alt.Color('Lettura:N',scale=alt.Scale(domain=['Saldo in euro','Potere d’acquisto'],range=[theme['palette'][1],theme['accent']]),legend=alt.Legend(title=None,orient='bottom',columns=1,direction='vertical')),
         strokeDash=alt.StrokeDash('Lettura:N',scale=alt.Scale(domain=['Saldo in euro','Potere d’acquisto'],range=[[5,4],[1,0]]),legend=None),
-        tooltip=[alt.Tooltip('Data:T',title='Mese dell’indice',format='%m/%Y'),'Lettura',alt.Tooltip('Importo:N',title='Valore')]).properties(height=280,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor='#6b5e70',titleColor='#6b5e70',gridColor='#ece5ee',domain=False).configure_legend(labelFontSize=16)
+        tooltip=[alt.Tooltip('Data:T',title='Mese dell’indice',format='%m/%Y'),'Lettura',alt.Tooltip('Importo:N',title='Valore')]).properties(height=280,background='transparent').configure_view(stroke=None).configure_axis(labelFontSize=16,titleFontSize=16,labelColor=theme['muted'],titleColor=theme['muted'],gridColor=theme['grid'],domain=False).configure_legend(labelFontSize=16)
     st.altair_chart(chart,width='stretch')
     period=month_label(start)+' – '+month_label(end)
     st.write('L’esempio copre il periodo **'+period+'**, lo stesso della simulazione storica, e non include interessi, versamenti o prelievi.')

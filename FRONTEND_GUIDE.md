@@ -195,3 +195,14 @@ I nuovi temi azionari concorrono sia al limite azionario sia al limite aggregato
 ```
 
 Con il catalogo completo di 50 strumenti, il periodo comune attuale con training sufficiente è gennaio 2025 – novembre 2026 (23 mesi). Il grafico educativo è allineato a questo intervallo senza rinnovare le date di acquisizione o pubblicazione degli indici. Una selezione diversa può consentire una simulazione più lunga. I backtest precedenti restano invariati.
+
+
+## Confronto delle palette: Base e Petrolio e salvia
+
+La precedente combinazione viola morbido/salvia è conservata con il nome **Base**, senza modificarne colori e grafica. **Petrolio e salvia** è la variante iniziale: blu petrolio per titoli, logo e azioni, dettagli salvia e sfondi bianco caldo. Il menu «Aspetto» permette di confrontare le due versioni nella stessa sessione. La preferenza è solo grafica, non viene inviata all’allocazione e non modifica una proposta già calcolata.
+
+Pulsanti, schede, caricamento, bussola e grafici condividono la palette selezionata. I testi mantengono contrasto leggibile; dati, vincoli e controlli restano identici. La preferenza di movimento ridotto continua a essere rispettata. I PDF mantengono per ora l’identità originale del documento già verificato.
+
+```sh
+.venv/bin/python -m streamlit run app.py
+```

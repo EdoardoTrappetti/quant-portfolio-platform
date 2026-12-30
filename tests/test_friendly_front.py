@@ -114,7 +114,17 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0)
   self.assertFalse(any(w.key=='visual_style' for w in app.radio))
   from src.dashboard.investment_app import palette
-  self.assertEqual(palette()[0],'#7255a5')
+  self.assertEqual(palette()[0],'#125e68')
+ def test_palette_switch_preserves_the_existing_proposal_and_does_not_recalculate(self):
+  app=self.app();self.button(app,'Crea la mia proposta').click().run()
+  request=copy.deepcopy(app.session_state['proposal_request'])
+  next(r for r in app.radio if r.key=='site_palette').set_value('Base').run()
+  self.assertEqual(len(app.exception),0);self.backend.plan.assert_called_once()
+  self.assertEqual(app.session_state['proposal_request'],request)
+  self.assertEqual(app.session_state['proposal']['id'],'a'*32)
+  next(r for r in app.radio if r.key=='site_palette').set_value('Petrolio e salvia').run()
+  self.assertEqual(len(app.exception),0);self.backend.plan.assert_called_once()
+  self.assertNotIn('site_palette',request)
  def history(self,ident='a'*32,capital=2000):
   return {'status':'ok','proposal_id':ident,'start':'2024-06-01','end':'2026-11-01','first_execution':'2024-06-03','final_valuation':'2026-12-01',
    'period_shortened':True,'complete_months':30,'model_unavailable_months':['2025-12'],
