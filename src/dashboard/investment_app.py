@@ -17,7 +17,7 @@ from .catalog_carousel import render as render_catalog_carousel
 from .instrument_details import details as instrument_details,show as instrument_dialog,apply_pending
 from .proposal_pdf import build_pdf
 from .visual_identity import THEMES,DEFAULT_THEME,RISK_MESSAGE,theme_variables,introduction,benefits,catalog_spotlight
-from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label
+from .presentation import PROFILES,euros,percent,result_rows,summary,find_isin,fingerprint,friendly_error,human_label,filter_catalog
 ROOT=Path(__file__).resolve().parents[2]
 
 
@@ -299,7 +299,10 @@ def home():
         render_result(st.session_state['proposal'],old_request)
     feedback=st.session_state.pop('catalog_selection_feedback',None)
     if feedback:st.success(feedback+' Puoi continuare a esplorare il catalogo o tornare al modulo per creare la proposta.')
-    spotlight=catalog_spotlight(data,selected)
+    query=st.text_input('Cerca nel catalogo',placeholder='Nome, ticker, ISIN o area di investimento',key='catalog_search') if data else ''
+    filtered=filter_catalog(data,query)
+    if data and query and not filtered.get('assets'):st.info('Nessuno strumento corrisponde alla ricerca. Prova con un nome, un ticker o un ISIN diverso.')
+    spotlight=catalog_spotlight(filtered,selected)
     if spotlight:
         open_asset=render_catalog_carousel(spotlight)
         catalog_rows={a['asset_id']:a for a in data['assets']}

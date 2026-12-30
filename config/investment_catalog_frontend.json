@@ -639,7 +639,7 @@
       "leverage": 1,
       "inverse": false,
       "replacement_for": "IE00BDVPNG13",
-      "exposure_change_note": "Robotica e automazione: esposizione pi\u00f9 ampia dell\u2019AI pura di WTAI."
+      "exposure_change_note": "Robotica e automazione: esposizione più ampia dell’AI pura di WTAI."
     },
     {
       "isin": "IE00BYZK4776",
@@ -770,6 +770,466 @@
       "product_type": "ETF",
       "leverage": 1,
       "inverse": false
+    },
+    {
+      "isin": "IE00BP3QZJ36",
+      "name": "iShares MSCI France UCITS ETF EUR (Acc)",
+      "exposure": "france_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/269829/ishares-msci-france-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/269829/ishares-msci-france-ucits-etf",
+      "metadata_sha256": "81d5f0e9d301f3baf29e3bb56f0abc5d007f7fc28f55b88c1acfb9b32d54297b",
+      "ticker": "IFRE",
+      "exchange": "XETRA",
+      "provider_symbol": "IS3U.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B5377D42",
+      "name": "iShares MSCI Australia UCITS ETF USD (Acc)",
+      "exposure": "australia_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251851/ishares-msci-australia-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/251851/ishares-msci-australia-ucits-etf",
+      "metadata_sha256": "59d39e4565b9bec675bcbc2bb5e8443af14151867623c4beed6b2e59437eb476",
+      "ticker": "SAUS",
+      "exchange": "MILAN",
+      "provider_symbol": "SAUS.MI",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B5WHFQ43",
+      "name": "iShares MSCI Mexico Capped UCITS ETF USD (Acc)",
+      "exposure": "mexico_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253734/ishares-msci-mexico-capped-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/253734/ishares-msci-mexico-capped-ucits-etf",
+      "metadata_sha256": "f1a965da342c3006b28f04f6cf7c2df5b047e1c42b3e65c2e11aa68d794f6ee2",
+      "ticker": "CEBG",
+      "exchange": "XETRA",
+      "provider_symbol": "CEBG.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE000I8KRLL9",
+      "name": "iShares MSCI Global Semiconductors UCITS ETF USD (Acc)",
+      "exposure": "semiconductor_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/319084/ishares-msci-global-semiconductors-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/319084/ishares-msci-global-semiconductors-ucits-etf",
+      "metadata_sha256": "a2b64ccee8fc181f495295c70c690f67e1072ddc1b4bb679b829c9af2ed617d2",
+      "ticker": "SEC0",
+      "exchange": "XETRA",
+      "provider_symbol": "SEC0.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B3WJKG14",
+      "name": "iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)",
+      "exposure": "technology_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "metadata_sha256": "3a0e74f903f1d547f79a3e5909b71e10e56291da38196c81976e6afc6ecf11d6",
+      "ticker": "QDVE",
+      "exchange": "XETRA",
+      "provider_symbol": "QDVE.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BYVQ9F29",
+      "name": "iShares NASDAQ 100 UCITS ETF EUR Hedged (Acc)",
+      "exposure": "nasdaq_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/304353/ishares-nasdaq-100-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/304353/ishares-nasdaq-100-ucits-etf",
+      "metadata_sha256": "d189803a736fe9f54a769689564c94f47539f456bccb7468200b74be75c31e41",
+      "ticker": "NQSE",
+      "exchange": "XETRA",
+      "provider_symbol": "NQSE.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BGL86Z12",
+      "name": "iShares Electric Vehicles and Driving Technology UCITS ETF USD (Acc)",
+      "exposure": "clean_mobility_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/307130/ishares-electric-vehicles-and-driving-technology-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/307130/ishares-electric-vehicles-and-driving-technology-ucits-etf",
+      "metadata_sha256": "f3db42cb1e319a5bf2f3b77e59e16a01c81bdca8e3c828a8143666065b3aaedc",
+      "ticker": "IEVD",
+      "exchange": "XETRA",
+      "provider_symbol": "IEVD.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BKTLJC87",
+      "name": "iShares Smart City Infrastructure UCITS ETF USD (Acc)",
+      "exposure": "infrastructure_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/310714/ishares-smart-city-infrastructure-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/310714/ishares-smart-city-infrastructure-ucits-etf",
+      "metadata_sha256": "2f60d23417defd4940e492ac1cc3526a35b386793c991029bf20edf1681531bf",
+      "ticker": "AYEU",
+      "exchange": "XETRA",
+      "provider_symbol": "AYEU.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BG0J4C88",
+      "name": "iShares Digital Security UCITS ETF USD (Acc)",
+      "exposure": "cybersecurity_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/297843/ishares-digital-security-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/297843/ishares-digital-security-ucits-etf",
+      "metadata_sha256": "732536270106a904a624836ad851da18e4c341e2d4aacf417609594e3adc0856",
+      "ticker": "LOCK",
+      "exchange": "XETRA",
+      "provider_symbol": "L0CK.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE000CFH1JX2",
+      "name": "iShares Global Water UCITS ETF USD (Acc)",
+      "exposure": "water_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/320493/ishares-global-water-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/320493/ishares-global-water-ucits-etf",
+      "metadata_sha256": "074c0b6dfd90aaf7f3f5065754d1d4e3b473b618124b2c7f7dbff82601e208d4",
+      "ticker": "H2OA",
+      "exchange": "AMSTERDAM",
+      "provider_symbol": "H2OA.AS",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BDFK1573",
+      "name": "iShares $ Treasury Bond 1-3yr UCITS ETF EUR Hedged (Acc)",
+      "exposure": "us_short_treasury_bonds_eur_hedged",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/296772/ishares-treasury-bond-1-3yr-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/296772/ishares-treasury-bond-1-3yr-ucits-etf",
+      "metadata_sha256": "05b2b53c01d634c4cfd0a20552a936c9646c8245e94f8c9c523afb4cfb1a1971",
+      "ticker": "2B7S",
+      "exchange": "XETRA",
+      "provider_symbol": "2B7S.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BKPT2S34",
+      "name": "iShares Global Inflation Linked Govt Bond UCITS ETF EUR Hedged (Acc)",
+      "exposure": "global_inflation_linked_bonds_eur_hedged",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/313317/ishares-global-inflation-linked-govt-bond-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/313317/ishares-global-inflation-linked-govt-bond-ucits-etf",
+      "metadata_sha256": "07f9d355531fab7fe4cd5ee621bc90757a166c3e3f51987aef4abd736d8a9447",
+      "ticker": "IS3V",
+      "exchange": "XETRA",
+      "provider_symbol": "IS3V.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B3VTML14",
+      "name": "iShares € Govt Bond 3-7yr UCITS ETF EUR (Acc)",
+      "exposure": "eurozone_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253458/ishares-euro-government-bond-37-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/253458/ishares-euro-government-bond-37-ucits-etf-acc-fund",
+      "metadata_sha256": "004445717624a086b4f02b007257e0bda1eba4e8e7d1be4ba04f988afb17a2fc",
+      "ticker": "SXRP",
+      "exchange": "XETRA",
+      "provider_symbol": "SXRP.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B3VTN290",
+      "name": "iShares € Govt Bond 7-10yr UCITS ETF EUR (Acc) EUR (Acc)",
+      "exposure": "eurozone_government_bonds",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253461/ishares-euro-government-bond-710-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/253461/ishares-euro-government-bond-710-ucits-etf-acc-fund",
+      "metadata_sha256": "e2847d6ccf91acce449217a7961a13f64b911fd6a23923bf7e835f676de93fa1",
+      "ticker": "SXRQ",
+      "exchange": "XETRA",
+      "provider_symbol": "SXRQ.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B6R52259",
+      "name": "iShares MSCI All Country World UCITS ETF USD (Acc)",
+      "exposure": "global_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/251850/ishares-msci-acwi-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/251850/ishares-msci-acwi-ucits-etf",
+      "metadata_sha256": "74f563c668141b96e8e7e2dace199f7d089e7003de5015bb80c6fd426bb3811f",
+      "ticker": "SSAC",
+      "exchange": "AMSTERDAM",
+      "provider_symbol": "SSAC.AS",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BFNM3J75",
+      "name": "iShares MSCI World Screened UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/305419/ishares-msci-world-screened-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/305419/ishares-msci-world-screened-ucits-etf",
+      "metadata_sha256": "0ef475ded422a2000e5f7f4259c9155332b8b42c809b6b85cf185923cb48e1fb",
+      "ticker": "SNAW",
+      "exchange": "XETRA",
+      "provider_symbol": "SNAW.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BFNM3P36",
+      "name": "iShares MSCI EM IMI Screened UCITS ETF USD (Acc)",
+      "exposure": "emerging_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/305397/ishares-msci-em-imi-screened-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/305397/ishares-msci-em-imi-screened-ucits-etf",
+      "metadata_sha256": "e207d3cea1b08ae495ee62ed6f94590a77b500260f55733415e5fa5fbac0a2d4",
+      "ticker": "AYEM",
+      "exchange": "XETRA",
+      "provider_symbol": "AYEM.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B53QDK08",
+      "name": "iShares MSCI Japan UCITS ETF USD (Acc)",
+      "exposure": "japan_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253732/ishares-msci-japan-b-ucits-etf-acc-fund",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/253732/ishares-msci-japan-b-ucits-etf-acc-fund",
+      "metadata_sha256": "d61f6b7c50e5b16468ab38ab7a5e938109f5a8b6dcc0040c3e250c0493cc5310",
+      "ticker": "SXR5",
+      "exchange": "XETRA",
+      "provider_symbol": "SXR5.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00B52SFT06",
+      "name": "iShares MSCI USA UCITS ETF USD (Acc)",
+      "exposure": "us_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/253740/ishares-msci-usa-b-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/253740/ishares-msci-usa-b-ucits-etf",
+      "metadata_sha256": "14b4f455e1b1d280d9233c92cfa0f80428c9ddeca9f8b7a037e1368d001cb6db",
+      "ticker": "CSUS",
+      "exchange": "AMSTERDAM",
+      "provider_symbol": "CSUS.AS",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BQN1K562",
+      "name": "iShares Edge MSCI Europe Quality Factor UCITS ETF EUR (Acc)",
+      "exposure": "europe_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/272024/ishares-msci-europe-quality-factor-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/272024/ishares-msci-europe-quality-factor-ucits-etf",
+      "metadata_sha256": "0135409041af2f647c85cfd2a8d3add7e0d102791f514e43d2603bfff9f1f242",
+      "ticker": "CEMQ",
+      "exchange": "XETRA",
+      "provider_symbol": "CEMQ.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BQN1K786",
+      "name": "iShares Edge MSCI Europe Momentum Factor UCITS ETF EUR (Acc)",
+      "exposure": "europe_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/272019/ishares-msci-europe-momentum-factor-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/272019/ishares-msci-europe-momentum-factor-ucits-etf",
+      "metadata_sha256": "97fe1d1c128c3926b91c08b3a97e6ab994bc0a5940c85d884268853ded04afc8",
+      "ticker": "CEMR",
+      "exchange": "XETRA",
+      "provider_symbol": "CEMR.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BQN1K901",
+      "name": "iShares Edge MSCI Europe Value Factor UCITS ETF EUR (Acc)",
+      "exposure": "europe_equity",
+      "fund_currency": "EUR",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/272058/ishares-msci-europe-value-factor-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/272058/ishares-msci-europe-value-factor-ucits-etf",
+      "metadata_sha256": "e18264d262e5572abf11a61f79eb8dfb0b8b7b247c87e687128208795b46752a",
+      "ticker": "CEMS",
+      "exchange": "XETRA",
+      "provider_symbol": "CEMS.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
+    },
+    {
+      "isin": "IE00BHZPJ569",
+      "name": "iShares MSCI World CTB Enhanced ESG UCITS ETF USD (Acc)",
+      "exposure": "developed_equity",
+      "fund_currency": "USD",
+      "trading_currency": "EUR",
+      "distribution_policy": "Accumulating",
+      "source": "https://www.ishares.com/uk/individual/en/products/307557/ishares-msci-world-ctb-enhanced-esg-ucits-etf",
+      "reviewed_on": "2026-12-30",
+      "enabled": true,
+      "product_type": "ETF",
+      "leverage": 1,
+      "inverse": false,
+      "listing_source": "https://www.ishares.com/uk/individual/en/products/307557/ishares-msci-world-ctb-enhanced-esg-ucits-etf",
+      "metadata_sha256": "4b430e07ee8c8631763a02701041ed04bb98a0dedaeb19e0c4d0ee76ad7fe8f3",
+      "ticker": "EDMW",
+      "exchange": "XETRA",
+      "provider_symbol": "EDMW.DE",
+      "mapping_note": "Verified EUR reference listing by exact ISIN. Reference prices do not certify the venue or availability of execution on a broker."
     }
   ],
   "exposures": {
@@ -879,7 +1339,7 @@
       ]
     },
     "healthcare_equity": {
-      "label": "Salute e sanit\u00e0 USA",
+      "label": "Salute e sanità USA",
       "aliases": [
         "healthcare",
         "salute",
@@ -887,7 +1347,7 @@
       ]
     },
     "energy_equity": {
-      "label": "Societ\u00e0 energetiche USA",
+      "label": "Società energetiche USA",
       "aliases": [
         "energetico",
         "energia",
@@ -897,12 +1357,12 @@
     "semiconductor_equity": {
       "label": "Semiconduttori",
       "aliases": [
-        "semiconduttori",
-        "semiconductors"
+        "Chip",
+        "Semiconduttori"
       ]
     },
     "italy_government_bonds": {
-      "label": "Bond governativi Italia 1\u20133 anni",
+      "label": "Bond governativi Italia 1–3 anni",
       "aliases": [
         "bond italia",
         "btp",
@@ -910,7 +1370,7 @@
       ]
     },
     "us_government_bonds": {
-      "label": "Bond governativi USA 3\u20137 anni",
+      "label": "Bond governativi USA 3–7 anni",
       "aliases": [
         "bond usa",
         "treasury",
@@ -975,7 +1435,7 @@
       ]
     },
     "eurozone_inflation_linked_bonds": {
-      "label": "Bond governativi Eurozona indicizzati all\u2019inflazione",
+      "label": "Bond governativi Eurozona indicizzati all’inflazione",
       "aliases": [
         "inflation linked",
         "obbligazioni indicizzate inflazione",
@@ -988,6 +1448,78 @@
         "small cap",
         "small caps",
         "piccole imprese globali"
+      ]
+    },
+    "france_equity": {
+      "label": "Azioni francesi",
+      "aliases": [
+        "Francia"
+      ]
+    },
+    "australia_equity": {
+      "label": "Azioni australiane",
+      "aliases": [
+        "Australia"
+      ]
+    },
+    "mexico_equity": {
+      "label": "Azioni messicane",
+      "aliases": [
+        "Messico"
+      ]
+    },
+    "technology_equity": {
+      "label": "Tecnologia statunitense",
+      "aliases": [
+        "Tecnologia",
+        "Settore informatico"
+      ]
+    },
+    "clean_mobility_equity": {
+      "label": "Mobilità elettrica",
+      "aliases": [
+        "Auto elettriche",
+        "Mobilità elettrica"
+      ]
+    },
+    "infrastructure_equity": {
+      "label": "Infrastrutture urbane",
+      "aliases": [
+        "Smart city",
+        "Infrastrutture"
+      ]
+    },
+    "cybersecurity_equity": {
+      "label": "Sicurezza digitale",
+      "aliases": [
+        "Cybersecurity",
+        "Sicurezza digitale"
+      ]
+    },
+    "water_equity": {
+      "label": "Aziende del settore idrico",
+      "aliases": [
+        "Acqua",
+        "Settore idrico"
+      ]
+    },
+    "us_short_treasury_bonds_eur_hedged": {
+      "label": "Titoli di Stato USA a breve con copertura in euro",
+      "aliases": [
+        "Treasury brevi coperti"
+      ]
+    },
+    "global_inflation_linked_bonds_eur_hedged": {
+      "label": "Obbligazioni globali legate all’inflazione con copertura in euro",
+      "aliases": [
+        "Inflazione globale coperta"
+      ]
+    },
+    "nasdaq_equity": {
+      "label": "Nasdaq 100 con copertura in euro",
+      "aliases": [
+        "Nasdaq",
+        "Nasdaq 100"
       ]
     }
   }

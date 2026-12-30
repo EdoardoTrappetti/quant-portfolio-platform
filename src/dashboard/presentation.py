@@ -17,8 +17,25 @@ LABELS={'developed_equity':'Azioni dei paesi sviluppati','us_equity':'Azioni deg
 'energy_equity':'Aziende dell’energia negli Stati Uniti','silver':'Argento','oil_wti':'Petrolio','copper':'Rame','gold':'Oro',
 'eurozone_inflation_linked_bonds':'Obbligazioni legate all’inflazione','developed_small_cap_equity':'Azioni di aziende più piccole nei paesi sviluppati',
 'italy_equity':'Azioni italiane','ai_equity':'Intelligenza artificiale, robotica e automazione','pharma_equity':'Innovazione sanitaria e farmaceutica',
-'global_aggregate_bonds_eur_hedged':'Obbligazioni globali con copertura in euro'}
+'global_aggregate_bonds_eur_hedged':'Obbligazioni globali con copertura in euro',
+'france_equity':'Azioni francesi','australia_equity':'Azioni australiane','mexico_equity':'Azioni messicane',
+'technology_equity':'Tecnologia statunitense','nasdaq_equity':'Nasdaq 100 con copertura in euro','semiconductor_equity':'Semiconduttori','clean_mobility_equity':'Mobilità elettrica',
+'infrastructure_equity':'Infrastrutture urbane','cybersecurity_equity':'Sicurezza digitale','water_equity':'Aziende del settore idrico',
+'us_short_treasury_bonds_eur_hedged':'Titoli di Stato USA a breve con copertura in euro',
+'global_inflation_linked_bonds_eur_hedged':'Obbligazioni globali legate all’inflazione con copertura in euro'}
 def human_label(exposure,fallback):return LABELS.get(exposure,fallback)
+
+def filter_catalog(data,query):
+    """Search public facts only; filtering never changes the chosen investments."""
+    import unicodedata
+    def fold(text):return ''.join(c for c in unicodedata.normalize('NFKD',str(text).casefold()) if not unicodedata.combining(c))
+    words=fold(query or '').split()
+    if not data or not words:return data
+    def matches(row):
+        facts=' '.join(str(row.get(k,'') or '') for k in ('name','ticker','isin','label','exposure'))+' '+str((row.get('description') or {}).get('tracks',''))
+        return all(word in fold(facts) for word in words)
+    return {**data,'assets':[a for a in data.get('assets',[]) if matches(a)],'catalog_query':str(query)}
+
 
 def euros(value,decimals=0):
     text=f'{float(value):,.{decimals}f}'.replace(',','_').replace('.',',').replace('_','.')

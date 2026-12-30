@@ -141,6 +141,124 @@
       "tracks": "EURO STOXX 50",
       "summary": "Replica 50 grandi società dell’Eurozona. Non rappresenta l’intero mercato europeo.",
       "main_risk": "Rischio azionario e concentrazione su un gruppo ristretto di grandi imprese dell’Eurozona."
+    },
+    "IE00BP3QZJ36": {
+      "tracks": "MSCI Developed - France Net Returns, in EUR (Official levels)",
+      "summary": "Società francesi grandi e medie selezionate dall’indice MSCI France.",
+      "main_risk": "Concentrazione su un solo paese e rischio azionario."
+    },
+    "IE00B5377D42": {
+      "tracks": "MSCI Australia Index (Net)",
+      "summary": "Società australiane grandi e medie selezionate dall’indice MSCI Australia.",
+      "main_risk": "Concentrazione geografica e settoriale, rischio azionario e cambio."
+    },
+    "IE00B5WHFQ43": {
+      "tracks": "MSCI Mexico Capped Index ( Net Return Index )",
+      "summary": "Società messicane selezionate dall’indice MSCI Mexico con limiti di concentrazione.",
+      "main_risk": "Rischi dei mercati emergenti, concentrazione su un paese e cambio."
+    },
+    "IE000I8KRLL9": {
+      "tracks": "MSCI ACWI IMI Semiconductors & Semiconductor Equipment ESG Screened Capped Index (USD)",
+      "summary": "Società della filiera mondiale dei semiconduttori. Non equivale a investire nell’intero mercato tecnologico.",
+      "main_risk": "Concentrazione settoriale, cicli della domanda, concorrenza tecnologica e cambio."
+    },
+    "IE00B3WJKG14": {
+      "tracks": "S&P 500 Capped 35/20 Information Technology Index NTR",
+      "summary": "Società del settore informatico appartenenti all’S&P 500. Non replica tutto l’S&P 500.",
+      "main_risk": "Concentrazione nella tecnologia statunitense e nelle società maggiori; rischio azionario e cambio."
+    },
+    "IE00BYVQ9F29": {
+      "tracks": "NASDAQ 100 Index",
+      "summary": "Indice Nasdaq 100, concentrato su grandi imprese non finanziarie quotate al Nasdaq. Questa classe usa una copertura valutaria in euro.",
+      "main_risk": "Concentrazione sulle grandi società e sulla tecnologia. La copertura valutaria può essere imperfetta e non protegge dai ribassi azionari.",
+      "currency_note": "Questa classe usa una copertura valutaria in euro, che può essere imperfetta e non protegge dalle variazioni degli investimenti sottostanti."
+    },
+    "IE00BGL86Z12": {
+      "tracks": "STOXX Global Electric Vehicles & Driving Technology NET Index (USD)",
+      "summary": "Società coinvolte nei veicoli elettrici e nelle tecnologie per la mobilità.",
+      "main_risk": "Tema ristretto, cambiamenti tecnologici e normativi, rischio azionario e cambio."
+    },
+    "IE00BKTLJC87": {
+      "tracks": "STOXX Global Smart City Infrastructure (USD)",
+      "summary": "Società legate a infrastrutture, servizi e tecnologie per le città.",
+      "main_risk": "Concentrazione tematica, sensibilità al ciclo economico, tassi e cambio."
+    },
+    "IE00BG0J4C88": {
+      "tracks": "STOXX Global Digital Security Open Net Index in USD (USD)",
+      "summary": "Società che forniscono prodotti e servizi per la sicurezza digitale.",
+      "main_risk": "Concentrazione tematica, concorrenza tecnologica, rischio azionario e cambio."
+    },
+    "IE000CFH1JX2": {
+      "tracks": "S&P Global Water Index (NET) (USD)",
+      "summary": "Società attive nell’acqua e nei servizi idrici. È un investimento in aziende, non nel prezzo dell’acqua.",
+      "main_risk": "Concentrazione settoriale, regolamentazione, rischio azionario e cambio."
+    },
+    "IE00BDFK1573": {
+      "tracks": "ICE U.S. Treasury 1-3 Year Bond Index",
+      "summary": "Titoli del Tesoro statunitense con scadenze tra uno e tre anni. Questa classe usa una copertura valutaria in euro.",
+      "main_risk": "Il prezzo può scendere quando cambiano i tassi. Restano rischio dell’emittente e imperfezioni della copertura valutaria.",
+      "currency_note": "Questa classe usa una copertura valutaria in euro, che può essere imperfetta e non protegge dalle variazioni degli investimenti sottostanti."
+    },
+    "IE00BKPT2S34": {
+      "tracks": "BBG World Government Inflation-Linked Bond Index (USD)",
+      "summary": "Titoli di Stato di più paesi sviluppati legati all’inflazione. Questa classe usa una copertura valutaria in euro.",
+      "main_risk": "Sensibilità ai tassi reali, rischio degli emittenti e della copertura. Non garantisce di compensare l’inflazione personale.",
+      "currency_note": "Questa classe usa una copertura valutaria in euro, che può essere imperfetta e non protegge dalle variazioni degli investimenti sottostanti."
+    },
+    "IE00B3VTML14": {
+      "tracks": "BBG Euro 3-7yr Term Index EUR",
+      "summary": "Titoli di Stato dell’area euro con scadenze tra tre e sette anni.",
+      "main_risk": "Sensibilità ai tassi e affidabilità degli emittenti: il capitale può diminuire."
+    },
+    "IE00B3VTN290": {
+      "tracks": "BBG EU Term 7-10 Year Index",
+      "summary": "Titoli di Stato dell’area euro con scadenze tra sette e dieci anni.",
+      "main_risk": "Le scadenze più lunghe possono amplificare le variazioni di prezzo dovute ai tassi. Resta il rischio degli emittenti."
+    },
+    "IE00B6R52259": {
+      "tracks": "MSCI All Country World Index (Net)",
+      "summary": "Azioni di paesi sviluppati ed emergenti attraverso l’indice MSCI ACWI.",
+      "main_risk": "Rischio azionario globale, mercati emergenti e cambio. Può sovrapporsi a fondi World o All-World."
+    },
+    "IE00BFNM3J75": {
+      "tracks": "MSCI World Screened Index",
+      "summary": "Azioni dei paesi sviluppati con le esclusioni previste dall’indice MSCI World Screened.",
+      "main_risk": "Rischio azionario e cambio. I filtri cambiano il paniere e non garantiscono rendimenti migliori."
+    },
+    "IE00BFNM3P36": {
+      "tracks": "MSCI EMERGING MARKET IMI SCREENED",
+      "summary": "Azioni grandi, medie e piccole dei mercati emergenti con le esclusioni previste dall’indice.",
+      "main_risk": "Rischi dei paesi emergenti, liquidità, concentrazione geografica e cambio."
+    },
+    "IE00B53QDK08": {
+      "tracks": "MSCI Japan Index (Net)",
+      "summary": "Società giapponesi grandi e medie dell’indice MSCI Japan.",
+      "main_risk": "Concentrazione su un paese e oscillazioni del cambio, oltre al rischio azionario."
+    },
+    "IE00B52SFT06": {
+      "tracks": "MSCI USA Index",
+      "summary": "Società statunitensi grandi e medie dell’indice MSCI USA.",
+      "main_risk": "Rischio azionario statunitense, concentrazione sulle società maggiori e cambio. Può sovrapporsi a ETF sull’S&P 500."
+    },
+    "IE00BQN1K562": {
+      "tracks": "MSCI Europe Sector Neutral Quality Net EUR Index",
+      "summary": "Società europee selezionate secondo i criteri di qualità dell’indice MSCI Europe Quality.",
+      "main_risk": "Il fattore qualità può restare indietro rispetto al mercato. Restano rischio azionario e cambio."
+    },
+    "IE00BQN1K786": {
+      "tracks": "MSCI Europe Momentum Index (EUR NET)",
+      "summary": "Società europee selezionate secondo il fattore momentum, legato all’andamento recente dei prezzi previsto dall’indice.",
+      "main_risk": "Il fattore momentum può subire inversioni rapide; restano rischio azionario e cambio."
+    },
+    "IE00BQN1K901": {
+      "tracks": "MSCI Europe Enhanced Value Net EUR Index",
+      "summary": "Società europee selezionate secondo i criteri value dell’indice MSCI Europe Enhanced Value.",
+      "main_risk": "Il fattore value può sottoperformare a lungo. Restano rischio azionario e cambio."
+    },
+    "IE00BHZPJ569": {
+      "tracks": "MSCI World ESG Enhanced CTB Index",
+      "summary": "Azioni dei paesi sviluppati selezionate con i criteri climatici e di sostenibilità dell’indice.",
+      "main_risk": "Rischio azionario e cambio. I criteri climatici modificano i pesi e non garantiscono rendimento o protezione del capitale."
     }
   }
 }

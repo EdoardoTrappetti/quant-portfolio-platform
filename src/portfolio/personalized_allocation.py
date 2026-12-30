@@ -22,7 +22,7 @@ from .universe_selection import build_selection,candidates,pairs,resolve,exact_a
 from .scalable_cost_allocation import allocate
 
 ROOT=Path(__file__).resolve().parents[2]
-THEMES={'ai_equity','pharma_equity','healthcare_equity','energy_equity','semiconductor_equity'}
+THEMES={'ai_equity','pharma_equity','healthcare_equity','energy_equity','semiconductor_equity','technology_equity','clean_mobility_equity','infrastructure_equity','cybersecurity_equity','water_equity','nasdaq_equity'}
 
 
 def load_profile(path,name,gamma=None):

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "catalog": "config/investment_catalog_frontend.json",
   "profiles": "config/risk_profiles.json",
-  "cache": "data/processed/frontend_catalog_extension/20261230/price_cache",
+  "cache": "data/processed/frontend_catalog_extension/20261230_50/price_cache",
   "cache_start": "2010-01-01",
   "cache_end": "2026-12-28",
   "vintages": "data/processed/operational_runs/20261228T180209232705_af8d0257/macro/macro_candidates_vintages.csv",

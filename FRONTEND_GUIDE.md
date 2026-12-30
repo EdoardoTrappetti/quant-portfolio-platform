@@ -178,3 +178,18 @@ Da un riepilogo JSON già salvato dal servizio:
 ```sh
 .venv/bin/python -m src.dashboard.proposal_pdf --proposal percorso/response.json --output io_investo_la_tua_proposta.pdf
 ```
+
+
+## Catalogo ampliato a 50 strumenti
+
+Il catalogo operativo contiene 50 ETF/ETC verificati, con ricerca per nome, ticker, ISIN e area. Le 23 aggiunte includono Francia, Australia, Messico, semiconduttori, tecnologia/Nasdaq, mobilità elettrica, sicurezza digitale, infrastrutture, acqua, titoli di Stato USA brevi coperti in EUR, governativi euro a diverse scadenze e inflation linked globali coperti. Le alternative World/USA/Europa/emergenti non sono presentate come rischi indipendenti.
+
+Ogni aggiunta conserva KID ufficiale, costi, SRI/durata, composizione completa e un’esatta quotazione EUR verificata per ISIN. Le serie candidate anomale sono conservate fuori dal catalogo operativo; non sono stati interpolati prezzi, abbassate soglie o sostituiti costi mancanti con zero. Le nuove serie hanno una cartella separata; i vecchi prezzi, le date del modello e gli esperimenti restano invariati. Le quotazioni di riferimento possono essere Xetra, Milano o Amsterdam; non certificano la sede di esecuzione del broker.
+
+I nuovi temi azionari concorrono sia al limite azionario sia al limite aggregato dei temi e al relativo limite per singolo strumento. Le classi con copertura in euro sono dichiarate nelle schede, senza attribuire la copertura alla semplice quotazione EUR. La ricerca nel catalogo non modifica la selezione già effettuata.
+
+```sh
+.venv/bin/python -m src.operations.frontend_readiness
+.venv/bin/python -m unittest discover -s tests -p test_broad_catalog.py
+.venv/bin/python -m streamlit run app.py
+```

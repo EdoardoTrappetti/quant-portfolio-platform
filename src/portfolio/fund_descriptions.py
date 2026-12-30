@@ -13,5 +13,5 @@ def describe(asset,root=ROOT):
         'isin':asset['isin'],'product_type':asset.get('product_type','ETF'),
         'fund_currency':asset.get('fund_currency'),'trading_currency':asset.get('trading_currency'),
         'distribution_policy':asset.get('distribution_policy'),'source':asset.get('source'),
-        'currency_note':'La quotazione in euro non elimina il rischio delle valute degli investimenti sottostanti.',
+        'currency_note':rows.get(asset['isin'],{}).get('currency_note','La quotazione in euro non elimina il rischio delle valute degli investimenti sottostanti.'),
         'is_personalized_recommendation':False}
