@@ -11,9 +11,9 @@ THEMES = {
     },
     'Petrolio e salvia': {
         'description': 'Blu petrolio, verde salvia e bianco caldo.',
-        'ink': '#183a40', 'muted': '#526b6b', 'accent': '#125e68', 'accent2': '#52745e',
-        'paper': '#fbfaf6', 'soft': '#e5efeb', 'soft2': '#f0f4ed', 'line': '#d8e2dc', 'grid': '#e3e9e2', 'radius': '26px',
-        'palette': ['#125e68','#83a58d','#748fa3','#b6a170','#65857b','#94a7b3','#9b8a6c','#466e77','#b7c3ad','#7c9a92'],
+        'ink': '#173e4b', 'muted': '#526974', 'accent': '#145b70', 'accent2': '#52745e',
+        'paper': '#fbfaf6', 'soft': '#e7f0f2', 'soft2': '#eef4f5', 'line': '#d2dfe2', 'grid': '#dfe8ea', 'radius': '26px',
+        'palette': ['#145b70','#83a58d','#748fa3','#b6a170','#65857b','#94a7b3','#9b8a6c','#466e77','#b7c3ad','#7c9a92'],
     },
 }
 DEFAULT_THEME = 'Petrolio e salvia'
@@ -28,21 +28,21 @@ def theme_variables(name):
 # Keep the benchmark CSS unchanged, including small decorative details and motion.
 # This map recolors only literal colors; layout, content and animations are shared.
 PETROL_COLORS = {
- '382d40':'183a40','6b5e70':'526b6b','7255a5':'125e68','567563':'52745e',
- 'fcfaf7':'fbfaf6','eee7f5':'e5efeb','f5f0f7':'f0f4ed','e4dde5':'d8e2dc','ece5ee':'e3e9e2',
- 'eee5f1':'dfece5','7d60ab':'276f78','62458f':'0e4a53','e8dfec':'d7e3dd',
+ '382d40':'173e4b','6b5e70':'526974','7255a5':'145b70','567563':'52745e',
+ 'fcfaf7':'fbfaf6','eee7f5':'e7f0f2','f5f0f7':'eef4f5','e4dde5':'d2dfe2','ece5ee':'dfe8ea',
+ 'eee5f1':'dfece5','7d60ab':'287489','62458f':'104657','e8dfec':'d7e3dd',
  'f0e5f7':'dcebe5','f6f0f8':'edf3ef','f5f5ee':'f8f6ec','e2d4ef':'d0e4dd',
  'f1edf3':'edf2ec','e0d7e5':'d4e0d7','5a4267':'355c55','baa5ca':'a4c0af',
- '9c87af':'6a9992','a08bae':'759b93','8d799c':'6f948d','65596c':'526b6b',
- '9bb2a0':'8aa58b','8264a8':'125e68','bca9ce':'acc6bb','b69cc9':'91aa93',
+ '9c87af':'6a9992','a08bae':'759b93','8d799c':'6f948d','65596c':'526974',
+ '9bb2a0':'8aa58b','8264a8':'145b70','bca9ce':'acc6bb','b69cc9':'91aa93',
  'd7cbdc':'ccdbd0','b9a7ce':'97b5ac','e1d7e8':'d2e0d8','dcd0e8':'c8dad0',
- 'f3edf8':'eaf1ec','fffdfb':'fffdf8','faf8fc':'f5f7ef','f1ede8':'eef1e8',
- 'd5c7e4':'c0d3ca','e5dfd9':'d8e2dc','f1ebf4':'eef3eb',
+ 'f3edf8':'eaf1ec','fffdfb':'fffdf8','faf8fc':'f5f7ef','f1ede8':'e9f0f1',
+ 'd5c7e4':'c0d3ca','e5dfd9':'d2dfe2','f1ebf4':'eef4f5',
 }
 
 
 def theme_styles(css,name):
-    """Render either the exact benchmark or the reversible color-only preview."""
+    """Render the preserved Base design or the petrol and sage variant."""
     name=name if name in THEMES else DEFAULT_THEME
     if name!='Base':
         def recolor(match):
@@ -50,18 +50,52 @@ def theme_styles(css,name):
             return prefix+PETROL_COLORS.get(color.lower(),color)+(alpha or '')
         css=re.sub(r'(#|%23)([a-fA-F0-9]{6})([a-fA-F0-9]{2})?',recolor,css)
         css=re.sub(r'#fff\b','#fffdf9',css,flags=re.I)
-        # Native controls use the same palette as the custom cards and charts.
         css+='''
-        [data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="select"]>div {background-color:var(--soft2)!important;color:var(--ink)!important;}
-        [data-baseweb="tag"] {background:var(--soft)!important;color:var(--ink)!important;}
-        [data-baseweb="popover"],[data-baseweb="menu"] {background:var(--paper)!important;color:var(--ink)!important;}
-        [data-baseweb="menu"] [aria-selected="true"] {background:var(--soft)!important;}
-        [data-baseweb="radio"]:has(input:checked)>div:first-child {background-color:var(--accent)!important;border-color:var(--accent)!important;}
-        [data-testid="stPopoverButton"] {color:var(--ink);border-color:var(--line);}
-        [data-testid="stPopoverButton"]:hover,[data-testid="stPopoverButton"][aria-expanded="true"] {background:var(--soft)!important;border-color:var(--accent)!important;}
-        [data-testid="stRadioCaption"] {opacity:1!important;}
+        /* A larger petrol surface, balanced by warm white cards and sage accents. */
+        .hero {background:linear-gradient(125deg,#123e4e,#1b596b);border-color:#1b596b;}
+        .hero-title {color:#fffdf9!important;}
+        .hero-title .hero-emphasis {color:#b4d2c4!important;}
+        .hero .kicker {color:#b8d0bc;}
+        .hero-copy {color:#f0f3ef;}
+        .hero-secondary {color:#fffdf9!important;text-decoration-color:#b4d2c4;}
+        .hero-reassurance {color:#e0eae5;}
+        .hero .hero-action {background:#fffdf9;color:#164b5b!important;}
+        .hero .hero-action:hover {background:#e5efea;}
+        .st-key-planning {border-top:4px solid var(--accent)!important;}
+        .catalog-spotlight {background:#e9f0f1;}
         '''
-    return css+theme_variables(name)
+    return css+native_theme_styles(name)+theme_variables(name)
+
+
+def native_theme_styles(name):
+    """Use semantic controls for both React Aria and older Streamlit widgets."""
+    control='#f1ebf4' if name=='Base' else '#eef4f5'
+    return """
+    [data-testid^="stBaseButton-primary"] {background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;}
+    [data-testid^="stBaseButton-primary"]:hover:not(:disabled) {filter:brightness(.92);}
+    [data-testid^="stBaseButton-primary"]:disabled {opacity:.55;}
+    [data-testid="stNumberInputContainer"],
+    [data-testid="stSelectbox"] [role="group"],
+    [data-testid="stMultiSelect"] [role="group"],
+    [data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="select"]>div {background:CONTROL!important;color:var(--ink)!important;border-color:var(--line)!important;}
+    [data-testid="stNumberInputField"],
+    [data-testid="stNumberInputStepUp"],[data-testid="stNumberInputStepDown"],
+    [data-testid="stSelectbox"] input[role="combobox"],
+    [data-testid="stSelectbox"] button,
+    [data-testid="stMultiSelect"] input,
+    [data-testid="stTextInput"] input,[data-testid="stDateInput"] input {background:CONTROL!important;color:var(--ink)!important;}
+    [data-testid="stNumberInputContainer"]:focus-within,
+    [data-testid="stSelectbox"] [role="group"]:focus-within {border-color:var(--accent)!important;outline-color:var(--accent)!important;}
+    [role="listbox"],[role="option"],[data-baseweb="popover"],[data-baseweb="menu"] {background:var(--paper)!important;color:var(--ink)!important;}
+    [role="option"][aria-selected="true"],[role="option"][data-focused="true"],
+    [data-baseweb="menu"] [aria-selected="true"],[data-baseweb="tag"] {background:var(--soft)!important;color:var(--ink)!important;}
+    [data-testid="stRadioOption"][data-selected="true"]>div>div:first-child,
+    [data-baseweb="radio"]:has(input:checked)>div:first-child {background-color:var(--accent)!important;border-color:var(--accent)!important;}
+    [data-testid="stPopoverButton"] {color:var(--ink);border-color:var(--line);}
+    [data-testid="stPopoverButton"]:hover,[data-testid="stPopoverButton"][aria-expanded="true"] {background:var(--soft)!important;border-color:var(--accent)!important;}
+    [data-testid="stRadioCaption"] {opacity:1!important;}
+    """.replace('CONTROL',control)
+
 
 
 def compass():

@@ -206,3 +206,5 @@ Pulsanti, schede, caricamento, bussola e grafici condividono la palette selezion
 ```sh
 .venv/bin/python -m streamlit run app.py
 ```
+
+La variante Petrolio e salvia usa ora un riquadro iniziale blu petrolio più deciso e campi azzurri chiari, con salvia nei dettagli. La configurazione nativa di Streamlit segue il petrolio anche nei pulsanti dei moduli e nei menu; la scelta Base ripristina i colori originali dei controlli. Il foglio di stile Base resta conservato.

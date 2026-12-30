@@ -114,7 +114,7 @@ class SimpleFrontTests(unittest.TestCase):
   self.assertEqual(len(app.exception),0)
   self.assertFalse(any(w.key=='visual_style' for w in app.radio))
   from src.dashboard.investment_app import palette
-  self.assertEqual(palette()[0],'#125e68')
+  self.assertEqual(palette()[0],'#145b70')
  def test_palette_switch_preserves_the_existing_proposal_and_does_not_recalculate(self):
   app=self.app();self.button(app,'Crea la mia proposta').click().run()
   request=copy.deepcopy(app.session_state['proposal_request'])
